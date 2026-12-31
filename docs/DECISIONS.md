@@ -22,3 +22,9 @@
 - Preserve the two delivery windows. A finite authenticated relay window and one later press channel explain the constraint. Failed conditions still lapse. Adrian’s examination and decision append to the player review. The finale belongs to the larger game.
 - Replaced the silent presentation with Sound-generated score and effects. Keep dispatch speech in subtitles until voice performance can be auditioned. Reuse existing materials and limit packed map resolution to protect initial transfer.
 - The immutable HTTP headers alone allowed repeated large transfers in Chrome. Use a versioned Cache Storage fallback for the two large files. Keep the static, single-threaded export and explicit deployment gate.
+
+## Final sprint · 31 December 2026
+
+- Preserve 002B as v0.2b-fallback. The specified Firebase site is authorised for static Hosting only. The final hour is reserved for verification and submission preparation.
+- Supersede the deferred finale. Separate legal authentication from personal playback and keep the audit recipient independent of the escape preparation. The register and tape can corroborate each other or stand alone. Protect the refusal path.
+- The final cut reuses the terrace. Escaping the fall does not restore Elias’s relay authority. Retain explicit replay and expose the contingency only in the post-credits review.

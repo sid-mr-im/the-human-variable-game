@@ -7,7 +7,7 @@ const Book := Session.Book
 static func interaction(s: Session, station: String) -> String:
 	if s.actor()=="adrian":
 		if station=="file":
-			return "My copy. The inquiry called it a malfunction. I advised him to settle before they could put him on the stand. He never forgave me."
+			return "My copy of the routing order. The inquiry called it a malfunction. I advised him to settle before they could put him on the stand. He never forgave me."
 		if station=="notice" and s.knows("adrian","notice"):
 			return Book.ENGINEER[s.transfer].notice + "\n\n" + adrian(s)
 		return "The transfer board is ahead. I need to see what the archive has put on record."
@@ -77,7 +77,7 @@ static func adrian(s: Session) -> String:
 	# Counsel has his own file and the public board. The press log stays private.
 	var lead := "Adrian   /   “I represented Nia’s father. I let them call it a malfunction.”"
 	if s.transfer == "file":
-		return lead + "\n“Now there’s a public discrepancy. I want the original index.”"
+		return lead + "\n“A public discrepancy. The register could authenticate my copy of the routing order.”"
 	if s.transfer == "leave":
-		return lead + "\n“The cart’s gone. I still have the inquiry’s exhibit list.”"
-	return lead + "\n“My exhibit list says dispatch audio. The inquiry’s list skips that line. Someone signed the change.”"
+		return lead + "\n“The cart’s gone. If they keep the register, I can still check the routing order.”"
+	return lead + "\n“My copy of the routing order names Saye. I need the register to prove it.”"

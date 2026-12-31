@@ -19,3 +19,7 @@
 Walk with WASD, Shift to run, mouse to look and E to interact. Space skips an establishing shot or outcome. Click to recapture the pointer. Inspect a phone, transfer sheet or relevant shelf. Speak to Leon or Inez to see the available decisions and their costs. Escape pauses a participant dialogue. Back to room resumes investigation. Open the booth from either side. Its deck stays idle until the press decision grants access. The review is for the player. After review, choose Play as Adrian to examine his file and public register. Inspecting the register permits a preservation request or a private note. Replay starts a new operation.
 
 Access, public exposure, a private source, and personal disclosure remain distinct. Verification, publication, quantified trust and the confrontation are later work.
+
+## Final broadcast
+
+After Adrian’s investigation, choose Final broadcast. Draft a contingency and an audit recipient as Elias. Change either before committing. Nia can publish the excerpt only if she obtained it. Reporting the record alone protects the voices. A preserved register independently authenticates the decision to divert the buses. The signed audit identifies Elias. The confrontation, credits and reveal each accept Space. Replay creates a separate session.

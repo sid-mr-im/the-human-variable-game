@@ -16,4 +16,8 @@ At 18:42 on the tower’s last evening, former behavioural systems architect Eli
 
 Leon needs to catch his train. Inez has a duty to protect the press register. A witnessed hearing alone lets Mara hear the tape and learn who Nia’s father was. The voice and discrepancy are leads. Neither settles responsibility.
 
-At 18:56 Adrian, the father’s former counsel, checks the public transfer notice against his own case file. He advised a settlement and now regrets it. At 18:57 he can put his name on a preservation request or keep his notes private. The request is a recorded action, with its disposition still open. Adrian’s surname is unresolved. No family relationship with Mara is established. The larger conspiracy and apparent death, credits and survival reveal remain reserved for the long-form story.
+At 18:56 Adrian, the father’s former counsel, checks the public transfer notice against his own case file. He advised a settlement and now regrets it. At 18:57 he can put his name on a preservation request or keep his notes private. The request is a recorded action, with its disposition still open. Adrian’s surname is unresolved. No family relationship with Mara is established. ## Final sprint
+
+The counsel file contains a disputed routing order. The register can authenticate it. The dispatch recording independently proves what the operators heard. Director Saye’s responsibility can be established without disclosing the voices. The missing minutes alone permit an inquiry but do not identify the author of the diversion.
+
+At 23:41 Elias positions a service lift or cradle beneath the parapet. At 23:42 he sends the signed audit to counsel or press. Adrian traces the signature to Elias and revokes his relay authority. Nia decides what to publish. The loss is real even when the prepared equipment saves Elias. The credit sequence separates the apparent death from the 00:06 reveal.

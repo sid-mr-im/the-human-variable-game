@@ -70,6 +70,10 @@ func actor() -> String:
 		_: return "elias"
 
 
+func mail_for_mara() -> bool:
+	return not _knowledge.mara.is_empty()
+
+
 func mail() -> Array[String]:
 	var lines: Array[String] = []
 	if actor() in ["mara","nia"]:
@@ -193,4 +197,75 @@ func resolve_counsel(id: String) -> bool:
 	counsel_active = false
 	var summary := "Adrian requested preservation of the transfer register." if id=="request" else "Adrian kept his inquiry notes private."
 	_record("adrian."+id,"18:57",summary,["adrian.notice"])
+	return true
+
+
+# The legal file contains a carbon copy of the routing order, not the tape.
+# Only the preservation request makes the signed register available for comparison.
+var route := ""
+var release := ""
+var editorial := ""
+var ending := ""
+var survived := false
+
+
+func prepare_exit(id: String) -> bool:
+	if stage != Stage.RESOLVED or counsel_decision.is_empty() or not route.is_empty():
+		return false
+	if id not in ["lift","cradle"]:
+		return false
+	route = id
+	var text := "Park the service lift one floor below the parapet." if id=="lift" else "Lock the window cradle beneath the parapet."
+	_record("exit","23:41",text,[])
+	return true
+
+
+func commit_broadcast(id: String) -> bool:
+	if route.is_empty() or not release.is_empty() or id not in ["open","escrow"]:
+		return false
+	release = id
+	_record("broadcast","23:42","Open the relay audit to press." if id=="open" else "Deposit the relay audit with counsel.",["exit"])
+	# The relay displays the origin of the actual messages on its public status strip.
+	var causes := ["broadcast","first."+_sent[0]]
+	_record("origin","23:46","Adrian matched the relay signature to Elias Venn.",causes)
+	for person: String in ["nia","mara","adrian"]:
+		_knowledge[person]["sender"] = "origin"
+	if counsel_decision=="request":
+		_record("register","23:47","The preserved register authenticates Adrian’s routing order.",["adrian.request"])
+		_knowledge.adrian["order"] = "register"
+		_knowledge.nia["order"] = "register"
+	return true
+
+
+func publish(id: String) -> bool:
+	if release.is_empty() or not editorial.is_empty() or id not in ["publish","protect"]:
+		return false
+	if id=="publish" and not knows("nia","recording"):
+		return false
+	editorial = id
+	var causes := ["origin","nia."+decision]
+	if knows("nia","order"):
+		causes.append("register")
+	var text := "Nia reported the missing minutes."
+	if id=="publish":
+		text = "Nia released the dispatch excerpt."
+	elif knows("nia","recording"):
+		text = "Nia withheld the audio and reported the missing minutes."
+	_record("press","23:51",text,causes)
+	ending = "inquiry"
+	if knows("nia","order"):
+		ending = "order"
+		if editorial=="publish":
+			ending = "proof"
+	elif editorial=="publish":
+		ending = "voices"
+	_record("defeat","23:58","Adrian revoked Venn’s relay authority. The newsroom kept control.",["origin","press"])
+	return true
+
+
+func reveal() -> bool:
+	if ending.is_empty() or survived:
+		return false
+	survived = true
+	_record("survival","00:06","Elias reached the service lift." if route=="lift" else "Elias reached the window cradle.",["exit","defeat"])
 	return true

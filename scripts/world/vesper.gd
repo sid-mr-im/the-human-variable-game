@@ -16,6 +16,8 @@ var pale := Forms.finish("d2c8b5")
 var light := Forms.finish("ffce82", 0.1, 2.2)
 var body := Terrace.new()
 var train := Node3D.new()
+var environment: Environment
+var sunlight: DirectionalLight3D
 
 
 
@@ -37,6 +39,7 @@ func _atmosphere() -> void:
 	material.set_shader_parameter("light_dir",SUN.normalized())
 	sky.sky_material = material
 	var env := Environment.new()
+	environment = env
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -55,6 +58,7 @@ func _atmosphere() -> void:
 	world.environment = env
 	add_child(world)
 	var sun := DirectionalLight3D.new()
+	sunlight = sun
 	sun.light_color = Color("ffd09e")
 	sun.light_energy = 2.3
 	sun.shadow_enabled = true

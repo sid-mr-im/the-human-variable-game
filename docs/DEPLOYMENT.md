@@ -27,7 +27,7 @@ Review every bundled resource, including PCK contents, licence notices and the o
 
 ## Deploy only with explicit user authorisation
 
-No release or preview has been authorised. Use an authenticated Firebase CLI and an existing approved Spark project. Set FIREBASE_PROJECT_ID locally to the confirmed project ID. Inspect the target before executing the final command. Stop on an unexpected site, billing request or failed acceptance check.
+The final sprint authorises Hosting only on the-human-variable, project number 944434674685. Use an authenticated Firebase CLI and an existing approved Spark project. Set FIREBASE_PROJECT_ID locally to the confirmed project ID. Inspect the target before executing the final command. Stop on an unexpected site, billing request or failed acceptance check.
 
 ```bash
 firebase --version
@@ -37,6 +37,10 @@ firebase deploy --only hosting --project "${FIREBASE_PROJECT_ID:?Set the approve
 ```
 
 Record CLI version, release ID, content directory, previous good release, time and live URL. Avoid deploying other services. No project credential belongs in a command, file or screenshot.
+
+## Verified fallback
+
+Firebase CLI 16.0.1 matched project number 944434674685 to the-human-variable. Billing was disabled. The 002B build v-10d8cade52ab1974e286 was released on 31 December 2026. Public HTML, WASM, PCK, JS and worklets matched local bytes. An anonymous 1080p Chrome visit entered, locked the pointer and ran without recorded errors. Source tag v0.2b-fallback points to de5e92d. Preserve builds/002b-fallback/ and the previous release in Hosting history. Roll back only with explicit authorisation. Use the Hosting console to select the prior release by date and verify its digest in the public base URL. Alternatively use the retained directory in a separate Hosting configuration targeting only that directory.
 
 ## Verify and roll back
 

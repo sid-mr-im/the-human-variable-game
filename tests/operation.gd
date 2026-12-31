@@ -13,6 +13,7 @@ func run(assertion: Callable) -> void:
 	check = assertion
 	_invalid()
 	_recovery()
+	_finales()
 	# The order of two simultaneous deliveries changes log order only.
 	for i in Book.FIRST.size():
 		var first := [Book.FIRST[i]]
@@ -129,3 +130,35 @@ func _branch(first: Array, pending: String, outcome: String, next: String) -> vo
 			check.call(not seen.has(event.id),"unique event IDs")
 			seen[event.id] = true
 		routes[pick] = routes.get(pick,0)+1
+
+
+func _finales() -> void:
+	var results := {}
+	for has_tape in [true,false]:
+		for legal in ["retain","request"]:
+			for escape in ["lift","cradle"]:
+				for recipient in ["open","escrow"]:
+					for action in ["publish","protect"]:
+						var s := Session.new()
+						s.execute(["cut_mara"],"case")
+						s.resolve_engineer("file")
+						s.dispatch("case")
+						s.resolve_press("audit" if has_tape else "decline")
+						check.call(not s.prepare_exit(escape) and not s.reveal(),"no early contingency or survival")
+						s.start_counsel()
+						s.inspect_public_notice()
+						s.resolve_counsel(legal)
+						var before := s.history()
+						check.call(not s.commit_broadcast(recipient) and not s.prepare_exit("invalid"),"no unsecured broadcast")
+						check.call(s.prepare_exit(escape) and not s.prepare_exit(escape),"exit once")
+						check.call(s.commit_broadcast(recipient) and not s.commit_broadcast(recipient),"broadcast once")
+						check.call(s.knows("nia","order")==(legal=="request"),"register gates proof")
+						if not has_tape and action=="publish":
+							check.call(not s.publish(action) and s.ending.is_empty(),"no invented audio")
+							continue
+						check.call(s.publish(action) and not s.publish(action),"one editorial decision")
+						check.call(s.reveal() and not s.reveal(),"survival once")
+						check.call(s.history().slice(0,before.size())==before,"preserve earlier history")
+						check.call(not s.knows("elias","recording") and not s.knows("adrian","recording"),"no new press leakage")
+						results[s.ending] = true
+	check.call(results.size()==4,"four evidence outcomes")

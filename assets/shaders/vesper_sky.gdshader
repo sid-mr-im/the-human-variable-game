@@ -1,6 +1,7 @@
 shader_type sky;
 uniform sampler2D panorama : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 light_dir;
+uniform float night = 0.0;
 void sky() {
 	vec3 d = normalize(light_dir);
 	float azimuth = atan(EYEDIR.x,-EYEDIR.z)-atan(d.x,-d.z);
@@ -17,5 +18,7 @@ void sky() {
 	sky = 0.85*sky/(1.0+0.34*energy);
 	sky += vec3(3.4,1.4,0.35)*exp(-dist*8.2);
 	sky += vec3(12.0,9.5,6.4)*(1.0-smoothstep(0.016,0.018,dist));
-	COLOR = mix(vec3(0.19,0.18,0.17),sky,smoothstep(-0.32,-0.01,altitude));
+	vec3 daylight = mix(vec3(0.19,0.18,0.17),sky,smoothstep(-0.32,-0.01,altitude));
+	vec3 midnight = vec3(0.018,0.035,0.078) + 0.08*photo*vec3(0.21,0.38,0.6);
+	COLOR = mix(daylight,midnight,night);
 }

@@ -70,3 +70,7 @@ Inspect motion for skating, clipping, lift, arm stiffness, sudden yaw and contro
 Use the 002A commands above with the new browser suite. Run node tests/browser_1080.cjs --deny-storage for a direct cold load with Cache Storage blocked. Verify that the music advances and the WebAudio output contains signal after entry. The WebAudio analyser runs only in the harness. Compare the server's second request log with the cold load. Cached responses served by Cache Storage can be absent from Resource Timing.
 
 The route harness now walks up to each colleague and uses E. It exercises a revised audit, Adrian’s preservation request, transfer release and refusal, seal and claim, witnessed playback, and recovery by recount. Space interrupts cuts. Review the witness-cut.png frame and the success, failure and notice screenshots. The engine suite also crosses the sliding door, checks the empty deck, verifies repeated input and distinguishes public and private facts. See 002B.md for results.
+
+## Finale
+
+The operation suite tests both routes down, both audit recipients, both counsel choices and both publication choices with and without playback. A missing tape blocks audio publication. The graphical sequence checks skip through confrontation, credits and reveal, then verifies a new run starts cleanly. The browser harness takes the full proof route through the confrontation and skips the separate refusal sequence. It retains the original four transfer routes and checks the entry gesture, WebAudio, recapture, resize and repeated payload transfers.

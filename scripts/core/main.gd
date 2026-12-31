@@ -5,7 +5,10 @@ const Session := preload("res://scripts/architect/archive_operation.gd")
 const Relay := preload("res://scripts/ui/relay.gd")
 const INTRO_SECONDS := 5.2
 const REACH := 2.05
-enum Mode { OPENING, WALK, RELAY, CUT }
+enum Mode { OPENING, WALK, RELAY, CUT, FINALE }
+const Finale := preload("res://scripts/world/finale_stage.gd")
+var finale: Finale
+var shot := 0
 const Room := preload("res://scripts/world/transfer_room.gd")
 const Soundscape := preload("res://scripts/core/soundscape.gd")
 const Story := preload("res://scripts/architect/transfer_story.gd")
@@ -42,6 +45,7 @@ func _ready() -> void:
 	relay.visible = false
 	relay.exit_requested.connect(_close_relay)
 	relay.stage_changed.connect(_transition)
+	relay.finale_requested.connect(_start_finale)
 	relay.counsel_requested.connect(_start_counsel)
 	relay.volume_changed.connect(sound.volume)
 	add_child(sound)
@@ -75,11 +79,14 @@ func _process(delta: float) -> void:
 		if not sound.active:
 			sound.resume()
 		if inspect_web: _report_web()
-		if mode != Mode.RELAY:
+		if mode != Mode.RELAY and mode != Mode.FINALE:
 			captured = JavaScriptBridge.eval("document.pointerLockElement===document.querySelector('canvas')",true)
 			player.enabled = captured and mode == Mode.WALK
-	sound.update(delta,player.velocity.length() if player.enabled else 0.0,mode==Mode.RELAY or mode==Mode.CUT)
+	sound.update(delta,player.velocity.length() if player.enabled else 0.0,mode==Mode.RELAY or mode==Mode.CUT or mode==Mode.FINALE)
 	elapsed += delta
+	if mode == Mode.FINALE:
+		_frame_finale()
+		return
 	if mode == Mode.CUT:
 		_frame_cut()
 		return
@@ -115,7 +122,7 @@ func finish_opening() -> void:
 func _capture(active: bool) -> void:
 	captured = active
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.inRelay="+str(mode == Mode.RELAY),true)
+		JavaScriptBridge.eval("window.inRelay="+str(mode in [Mode.RELAY,Mode.FINALE]),true)
 		if not active:
 			JavaScriptBridge.eval("if(document.pointerLockElement) document.exitPointerLock()",true)
 	else:
@@ -150,6 +157,9 @@ func _input(event: InputEvent) -> void:
 		_capture(false)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_capture(true)
+	elif mode == Mode.FINALE:
+		if event.is_action_pressed("skip"):
+			_next_finale()
 	elif mode == Mode.CUT:
 		if event.is_action_pressed("skip"):
 			_finish_cut()
@@ -180,6 +190,72 @@ func _input(event: InputEvent) -> void:
 					opening.fov = 49
 					opening.make_current()
 			_open_relay()
+
+
+func _start_finale() -> void:
+	if operation.ending.is_empty() or operation.survived or finale:
+		return
+	mode = Mode.FINALE
+	relay.visible = false
+	hud.visible = true
+	_capture(false)
+	terrace_pose = player.transform
+	terrace_yaw = player.pivot.rotation.y
+	terrace_pitch = player.arm.rotation.x
+	player.indoor = true
+	finale = Finale.new()
+	add_child(finale)
+	finale.setup(operation,player,opening,$Vesper)
+	sound.change(Session.Stage.RESOLVED)
+	shot = 0
+	beat = -1
+	elapsed = 0
+	_frame_finale()
+
+
+func _frame_finale() -> void:
+	if elapsed >= Finale.STEP:
+		shot += 1
+		elapsed = 0
+		if shot >= finale.lines.size():
+			_next_finale()
+			return
+	finale.frame(shot,elapsed/Finale.STEP)
+	if beat!=shot:
+		beat = shot
+		hud.subtitle(finale.lines[shot])
+		if not finale.credits and shot==13:
+			sound.cue("step")
+		if not finale.credits and shot==14:
+			sound.target = -42
+		if not finale.credits and shot==16:
+			sound.target = -14
+
+
+func _next_finale() -> void:
+	if mode != Mode.FINALE:
+		return
+	if finale.next_scene():
+		elapsed = 0
+		shot = 0
+		beat = -1
+		if finale.reveal:
+			sound.change(Session.Stage.PLAN)
+			sound.cue("door")
+		else:
+			sound.target = -15
+		_frame_finale()
+		return
+	finale.restore()
+	finale.queue_free()
+	finale = null
+	player.indoor = false
+	player.transform = terrace_pose
+	player.pivot.rotation.y = terrace_yaw
+	player.arm.rotation.x = terrace_pitch
+	player.camera.make_current()
+	relay._refresh()
+	_open_relay()
 
 
 func _start_counsel() -> void:
@@ -361,7 +437,7 @@ func _report_web() -> void:
 			if item.is_visible_in_tree() and not item.disabled:
 				var center := item.get_global_rect().get_center()/relay.size
 				buttons[item.name] = [center.x,center.y]
-	var info := {"mode":mode,"station":room.closest(player.position) if room else "",
+	var info := {"mode":mode,"shot":shot,"chapter":("reveal" if finale.reveal else ("credits" if finale.credits else "confrontation")) if finale else "","station":room.closest(player.position) if room else "",
 		"audio":sound.music.get_playback_position(),"yaw":player.pivot.rotation.y,
 		"y":player.position.y,"w":Input.is_action_pressed("forward"),
 		"collisions":player.get_slide_collision_count(),"x":player.position.x,

@@ -24,6 +24,10 @@ Everything in the browser pack can be extracted. Only ship assets licensed for t
 - Original Sound instrumental and effects generated for this project. Runtime assets in audio/ are score, city, machine, phone, step, door and deck. Converted local stereo WAVs at 48 kHz to 112 kbps stereo score and 56 kbps mono effects using @breezystack/lamejs 1.2.7. No encoder is shipped. Keep WAVs and signed continuation files in ignored builds/. The deck is a machine effect, with the words provided by the script.
 - Project original geometry, prop assemblies, contact shading, lighting and labels. The interior furnishings and figures remain placeholders for production art. The floor and supporting surfaces reuse terrace maps. Packed paving data imports at 1K, dirt, timber and concrete packed data at 512 px. Source maps remain intact.
 
+## Final sprint
+
+Mint CC0 [Man in Gray Suit](https://mint.gg/free-3d-models/man-in-gray-suit) and [News Reporter Character](https://mint.gg/free-3d-models/news-reporter-character) supply Adrian and Nia. No attribution required. Import as adrian.glb and nia.glb with the same 512 px texture settings as the 002B staff. The original terrace rig supplies Elias's movement. The new figures are static poses. The existing soundtrack and effects are reused. The suit's packed map imports at 512 px.
+
 ## Optional acquisition, excluded from release
 
 No additional download is needed for the playable export. [Renderpeople](https://renderpeople.com/free-3d-people/) free rigged FBX bundle renderpeople_free_rigged_people_FBX.zip required interactive verification. Store it in builds/002a/acquisition/ only after checking its terms. For motion trials use [Mixamo](https://www.mixamo.com/) clips Idle, Walking and Running on Y Bot, FBX Binary, Without Skin, 30 fps, no keyframe reduction, In Place where available. Stage Idle.fbx, Walking.fbx and Running.fbx in builds/002a/acquisition/motion/. Retarget, inspect contacts, align loop phases, confirm redistribution rights and replace keyed cycles only after review. No such files or captured movement are in the release. The CMU 07_01.amc request timed out.

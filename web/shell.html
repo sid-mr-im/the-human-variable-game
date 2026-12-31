@@ -62,7 +62,11 @@ window.addEventListener('blur',pause)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.terraceReady=()=>{
  meter.hidden=true
- notice.textContent='WASD to move　·　Shift to run　·　E to interact　·　Esc for cursor'
+ notice.textContent='Reach the relay. Get the blackout recording to Nia before midnight.'
+ const guide=document.createElement('p')
+ guide.style.cssText='max-width:760px;line-height:1.7;font-size:16px'
+ guide.textContent='Desktop Chrome or Firefox · WebGL 2 · Keyboard and mouse. WASD to move, Shift to run, E to interact, Space to skip a scene. Esc releases the cursor. Click to resume. Replay from the review.'
+ notice.after(guide)
  start.hidden=false
  start.onclick=()=>{
   window.terraceActive=true

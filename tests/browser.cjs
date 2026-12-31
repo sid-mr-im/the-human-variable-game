@@ -34,7 +34,7 @@ await p.addInitScript(()=>{
  }
  window.framesMs=[];let last;function tick(t){if(last)framesMs.push(t-last);last=t;requestAnimationFrame(tick)}requestAnimationFrame(tick)})
 const state=()=>p.evaluate(()=>window.thv)
-const until=async condition=>p.waitForFunction(condition,null,{timeout:35000})
+const until=async condition=>p.waitForFunction(condition,null,{timeout:65000})
 const click=async id=>{
  await p.waitForFunction(id=>window.thv?.buttons[id],id,{timeout:12000})
  const [x,y]=(await state()).buttons[id]
@@ -65,6 +65,35 @@ const review=async skip=>{
  await until(()=>thv.mode===3)
  if(skip)await p.keyboard.press('Space')
  await until(()=>thv.mode===2)
+}
+const finish=async (full,withTape=true)=>{
+ await click('finale')
+ await click(full?'lift':'cradle')
+ await click(full?'open':'escrow')
+ await shot('strategy'+(full?'':'-private'))
+ await click('broadcast')
+ if(!withTape && (await state()).buttons.publish)throw Error('Unauthorised audio')
+ await click(withTape?'publish':'protect')
+ await until(()=>thv.chapter==='confrontation')
+ if(full){
+  await shot('contingency')
+  await until(()=>thv.shot===3)
+  await shot('accusation')
+  await until(()=>thv.shot===13)
+  await shot('edge')
+  await until(()=>thv.chapter==='credits')
+ }else{
+  await p.keyboard.press('Space')
+  await until(()=>thv.chapter==='credits')
+ }
+ await shot('credits')
+ await p.keyboard.press('Space')
+ await until(()=>thv.chapter==='reveal')
+ await shot('reveal'+(full?'':'-private'))
+ await p.keyboard.press('Space')
+ await until(()=>thv.mode===2 && thv.buttons.replay)
+ await shot('ending'+(full?'':'-private'))
+ console.log('PASS finale',full?'proof':'inquiry')
 }
 let t=Date.now()
 await p.goto((process.env.THV_URL || 'http://127.0.0.1:8070/')+'index.html?qa')
@@ -142,7 +171,7 @@ await click("adrian")
 await explore("adrian",true)
 await shot("notice")
 await click("request")
-await until(()=>thv.buttons?.replay)
+await finish(true)
 await click('replay')
 await until(()=>thv.stage===0)
 await click('shelf_mara');await click('later_receipt');await click('commit')
@@ -158,6 +187,10 @@ await click('decline');await click('commit')
 await until(()=>thv.stage===4)
 await review(true)
 await shot('failure')
+await click('adrian')
+await explore('adrian',true)
+await click('retain')
+await finish(false,false)
 for(const [first,queued,engineer,followup,press] of [
  ['shelf_mara','receipt','seal','receipt','claim'],
  ['booth','cut_nia','host','cut_nia','witness'],

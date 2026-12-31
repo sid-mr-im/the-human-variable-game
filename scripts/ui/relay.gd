@@ -12,9 +12,13 @@ signal exit_requested
 signal replay_requested
 signal stage_changed
 signal counsel_requested
+signal finale_requested
 signal volume_changed(value: float)
 const Story := preload("res://scripts/architect/transfer_story.gd")
 var station := ""
+var strategy := false
+var channel := ""
+var contingency := ""
 var volume := 0.7
 
 var session: Session
@@ -31,6 +35,9 @@ var _primary: Button
 
 func begin(operation: Session) -> void:
 	session = operation
+	strategy = false
+	channel = ""
+	contingency = ""
 	first.clear()
 	later = ""
 	choice = ""
@@ -47,7 +54,13 @@ func visit(id: String) -> void:
 
 
 func cancel() -> void:
-	if session.actor() in ["elias","review"]:
+	if strategy and not session.release.is_empty():
+		paused = not paused
+		_refresh()
+	elif strategy:
+		strategy = false
+		_refresh()
+	elif session.actor() in ["elias","review"]:
 		exit_requested.emit()
 	else:
 		paused = not paused
@@ -105,10 +118,16 @@ func _refresh() -> void:
 		_button(layout,"resume","Resume decision",cancel)
 		return
 
+	if strategy:
+		_final_strategy(layout)
+		return
 	if session.actor() in ["mara","nia","adrian"]:
 		_participant(layout)
 		return
 
+	if session.survived:
+		_final_review(layout)
+		return
 	var header := HBoxContainer.new()
 	layout.add_child(header)
 	var names := ["ELIAS VENN     /     ARCHITECT","","ELIAS VENN     /     ARCHITECT","","OPERATION REVIEW     /     THE LAST TRANSFER"]
@@ -305,11 +324,102 @@ func _resolution(footer: Node) -> void:
 		UI.label(_right,"Adrian represented Nia’s father. He still has his copy of the inquiry file.",23,UI.AMBER,true)
 	else:
 		UI.label(_right,session.history().back().text,23,UI.AMBER,true)
-	_status.text = "Operation complete. Replaying starts a separate attempt."
+	_status.text = "The transfer is over. Investigate the register, then return to Elias for the final broadcast."
 	if session.counsel_decision.is_empty():
 		_button(footer,"adrian","Play as Adrian",counsel_requested.emit)
+	else:
+		_button(footer,"finale","Final broadcast",_start_strategy)
 	_button(footer,"replay","Replay operation",replay_requested.emit)
 	_primary.text = "Return to terrace"
+
+
+func _start_strategy() -> void:
+	strategy = true
+	_refresh()
+
+
+func _set_draft(id: String) -> void:
+	if id in ["lift","cradle"]:
+		contingency = id
+	else:
+		channel = id
+	_refresh()
+
+
+func _final_strategy(layout: VBoxContainer) -> void:
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation",24)
+	if session.release.is_empty():
+		UI.label(layout,"23:41    /    ELIAS VENN    /    MERIDIAN TERRACE",23,UI.AMBER)
+		UI.label(layout,"The last broadcast",49)
+		UI.label(layout,"At midnight the tower shuts down. I can open the relay once. If they turn on me, they’ll have the key.",27,UI.PAPER,true)
+		layout.add_child(columns)
+		_left = _column(columns)
+		_right = _column(columns)
+		UI.label(_left,"ONE FLOOR BELOW THE PARAPET",22,UI.MINT)
+		UI.label(_left,"A maintenance crew left two ways down. I can park one beneath the north rail. The street won’t see it.",25,UI.PAPER,true)
+		_button(_left,"lift","Hold the service lift",_set_draft.bind("lift"),contingency=="lift")
+		_button(_left,"cradle","Lock the window cradle",_set_draft.bind("cradle"),contingency=="cradle")
+		UI.label(_right,"WHO GETS THE AUDIT?",22,UI.MINT)
+		UI.label(_right,"Every message is signed. The newsroom can publish the origin. Counsel can put it before a judge.",25,UI.PAPER,true)
+		_button(_right,"open","Open the audit to the press",_set_draft.bind("open"),channel=="open")
+		_button(_right,"escrow","Deposit it with counsel",_set_draft.bind("escrow"),channel=="escrow")
+		_primary = _button(layout,"broadcast","Commit preparations",_broadcast,false,true)
+		_primary.disabled = contingency.is_empty() or channel.is_empty()
+		UI.label(layout,"Choose a way down and an audit recipient. Esc returns to the transfer review.",22,UI.DIM)
+		return
+	UI.label(layout,"23:51    /    NIA    /    NEWSROOM",23,UI.AMBER)
+	UI.label(layout,"The signature",49)
+	UI.label(layout,"Adrian matched the relay’s signature to Elias Venn. The messages came from him.",28,UI.PAPER,true)
+	layout.add_child(columns)
+	_left = _column(columns)
+	_right = _column(columns)
+	UI.label(_left,"WHAT I CAN PROVE",22,UI.MINT)
+	UI.label(_left,Book.PRESS[session.decision].event,27,UI.PAPER,true)
+	if session.knows("nia","order"):
+		UI.label(_left,"The preserved register verifies the routing order. Director Saye signed it.",25,UI.PAPER,true)
+	else:
+		UI.label(_left,"Adrian has a copy of the order. Without the register, we can’t verify the signature.",25,UI.PAPER,true)
+	UI.label(_right,"WHAT I CAN PUT ON AIR",22,UI.MINT)
+	if session.knows("nia","recording"):
+		UI.label(_right,"Dad’s voice will be public. So will the risk to the people who helped me.",25,UI.PAPER,true)
+		_button(_right,"publish","Broadcast the excerpt",_publish.bind("publish"))
+	else:
+		UI.label(_right,"I have no recording. I can report the missing minutes and the inquiry’s false account.",25,UI.PAPER,true)
+	_button(_right,"protect","Report the record only",_publish.bind("protect"))
+	UI.label(layout,"The newsroom will confront Elias on the terrace.",22,UI.DIM)
+
+
+func _broadcast() -> void:
+	if session.prepare_exit(contingency) and session.commit_broadcast(channel):
+		_refresh()
+
+
+func _publish(id: String) -> void:
+	if session.publish(id):
+		strategy = false
+		finale_requested.emit()
+
+
+func _final_review(layout: VBoxContainer) -> void:
+	UI.label(layout,"AFTER THE CREDITS    /    YOUR OPERATION",23,UI.AMBER)
+	UI.label(layout,"What survived",46)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation",24)
+	layout.add_child(columns)
+	_left = _column(columns)
+	_right = _column(columns)
+	UI.label(_left,"THE TRANSFER",21,UI.MINT)
+	UI.label(_left,Book.ENGINEER[session.transfer].event,26,UI.PAPER,true)
+	UI.label(_left,Book.PRESS[session.decision].event,25,UI.PAPER,true)
+	UI.label(_left,"Adrian preserved the register." if session.counsel_decision=="request" else "Adrian kept his notes private.",25,UI.PAPER,true)
+	UI.label(_left,preload("res://scripts/architect/finale.gd").RESULTS[session.ending],25,UI.AMBER,true)
+	UI.label(_right,"THE CONTINGENCY",21,UI.MINT)
+	UI.label(_right,"The relay exposed Elias publicly." if session.release=="open" else "Counsel took the relay audit to court.",25,UI.PAPER,true)
+	UI.label(_right,"Adrian revoked the key. Elias lost the relay even though he survived.",25,UI.PAPER,true)
+	UI.label(_right,"The service lift was waiting below the rail." if session.route=="lift" else "The window cradle was locked below the rail.",25,UI.PAPER,true)
+	UI.label(_right,"Try a different transfer or change what Adrian preserves. A new run starts with an empty record.",23,UI.DIM,true)
+	_button(layout,"replay","Replay operation",replay_requested.emit,false,true)
 
 
 func _advance() -> void:
