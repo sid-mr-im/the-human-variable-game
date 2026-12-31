@@ -47,3 +47,8 @@ The emergency was unspecified in the original brief. The Director’s Cut
 stages a storm surge in Eastbank. The buses are evacuation transport to
 higher ground. The delay costs lives when the road floods. Leave the
 shelter pair’s fate open. No change to the evidence gates or responsibility.
+
+The relay should express a hypothesis about people. Start with how Mara
+can keep the reel and how Nia can get access. Explain the corresponding
+message and cost before the player commits. Revision uses the actual
+transfer outcome. Distinguish a failed condition from a closed desk.

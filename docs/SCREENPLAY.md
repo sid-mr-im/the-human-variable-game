@@ -64,7 +64,10 @@ the ability to finish the operation.
 
 ## 4 · Relay, 18:42, Elias alone
 
-He opens a private channel. His plan is constrained by the shift change.
+He opens a private channel. The player sees the intended chain before
+choosing a lead. Mara has the authority to keep the reel. Nia must convince
+the desk to let her hear it. The plan names the consequence of each choice,
+the risk to the people involved and the action it depends on.  His plan is constrained by the shift change.
 The first two leads can reach Mara, Nia or both. A discrepancy gives Mara
 grounds to file, a shelf label lets her seal a reel, a booth reservation lets
 her stay. Nia needs a matching lead. A conditional case number or slip can

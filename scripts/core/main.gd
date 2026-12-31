@@ -631,7 +631,8 @@ func _load_menu() -> void:
 	if slot == 1:
 		warning = "Recovered the previous checkpoint."
 	var complete: bool = slot >= 0 and saved.session.survived
-	JavaScriptBridge.eval("window.menuReady(%d,%s,%s)" % [slot,str(complete),JSON.stringify(warning)],true)
+	var cursor_needed: bool = slot >= 0 and saved.session.actor() in ["elias","review"] and saved.session.stage != Session.Stage.PLAN
+	JavaScriptBridge.eval("window.menuReady(%d,%s,%s,%s)" % [slot,str(complete),JSON.stringify(warning),str(cursor_needed)],true)
 
 
 func _volume_changed(value: float) -> void:

@@ -18,6 +18,25 @@ signal dialogue(text: String)
 signal committed
 signal volume_changed(value: float)
 const Story := preload("res://scripts/architect/transfer_story.gd")
+const LEAD_COPY := {
+	"cut_mara":"Show Mara the missing nine minutes",
+	"shelf_mara":"Tell Mara which shelf holds the reel",
+	"booth":"Book a private listening session for both",
+	"cut_nia":"Give Nia the two conflicting records",
+	"shelf_nia":"Tell Nia where to find the reel"
+}
+const FOLLOW_UP := {
+	"case":"Send the case number for a public hearing",
+	"receipt":"Send the slip to claim a sealed reel",
+	"cut_nia":"Send the conflicting records",
+	"shelf_nia":"Send the shelf number, 6B"
+}
+const PATHS := {
+	"file":"If Mara reports the gap, Nia can request a public hearing.",
+	"seal":"If Mara seals the reel, Nia can claim it privately.",
+	"host":"If Mara stays, they can listen together.",
+	"hold":"If Mara orders a recount, Nia can use shelf 6B."
+}
 var station := ""
 var strategy := false
 var channel := ""
@@ -156,7 +175,7 @@ func _refresh() -> void:
 	UI.label(header,"Sound   ",20,UI.DIM)
 	header.add_child(slider)
 	UI.label(header,"     %s     /     Esc   Terrace" % Book.TIMES[session.stage],22,UI.DIM)
-	var title := ["The last transfer","","One message left","",
+	var title := ["Get Nia into the listening booth","","What can Nia use now?","",
 			"Reel recovered" if session.knows("nia","recording") else "The desk has closed"]
 	UI.label(layout,title[session.stage],44)
 	var columns := HBoxContainer.new()
@@ -185,19 +204,19 @@ func _volume(value: float) -> void:
 
 
 func _planning() -> void:
-	UI.label(_left,"18:42   /   ARCHIVE      ·      %d OF 2 SIGNED MESSAGES" % first.size(),21,UI.MINT)
-	UI.label(_left,"Elias\n“The last cart leaves at 18:46. Two messages before Mara signs. One more for Nia after.”",28,UI.PAPER,true)
-	UI.label(_left,"“Mara runs the transfer. She’ll protect her crew. A signed report puts her name on the record.”",23,UI.DIM,true)
+	UI.label(_left,"BEFORE THE CART LEAVES    ·    %d OF 2 MESSAGES" % first.size(),21,UI.MINT)
+	UI.label(_left,"Mara can keep the reel here. She’ll need a reason to risk her crew’s jobs.",26,UI.PAPER,true)
+	UI.label(_left,"The gap gives Mara grounds to file a report. The shelf number lets her seal the reel. A booking gives her a reason to stay.",22,UI.DIM,true)
 	for id: String in Book.FIRST:
 		var active := first.has(id)
-		var prefix := "SEND    " if active else "+     "
-		var button := _button(_left,id,prefix+Book.LEADS[id].label,_toggle.bind(id),active)
+		var prefix := "✓    " if active else "+     "
+		var button := _button(_left,id,prefix+LEAD_COPY[id],_toggle.bind(id),active)
 		if not active and first.size() >= 2:
 			button.disabled = true
 			button.tooltip_text = "Two sends before shift change. Withdraw a draft to free a slot."
-	UI.label(_right,"18:49   /   PRESS CHANNEL      ·      ONE FOLLOW-UP",21,UI.MINT)
-	UI.label(_right,"“Nia’s a reporter. They blamed her father. She’ll want to hear the tape herself.”",26)
-	UI.label(_right,"A case number opens a hearing. A claim slip opens a seal. A shelf number works during a recount or in a booked booth.",23,UI.DIM,true)
+	UI.label(_right,"AFTER MARA DECIDES    ·    ONE MESSAGE",21,UI.MINT)
+	UI.label(_right,"Nia needs a reason for the press desk to let her hear the tape.",26,UI.PAPER,true)
+	UI.label(_right,"A report gives her a case number. A sealed reel needs a claim slip. You can change this message after Mara acts.",22,UI.DIM,true)
 	_followups(Book.LATER)
 	if later in ["receipt","case"]:
 		UI.label(_right,"IF THAT FAILS    /    SAME DELIVERY SLOT",19,UI.AMBER)
@@ -212,8 +231,9 @@ func _planning() -> void:
 	_primary.text = "Send & play as Mara"
 	_status.text = session.validate(first,later,alternate)
 	_primary.disabled = not _status.text.is_empty()
-	if not _primary.disabled:
-		_status.text = _forecast()
+	if not first.is_empty():
+		var rationale := _forecast()
+		_status.text = rationale if not _primary.disabled else rationale+" Choose a follow-up."
 
 
 func _forecast() -> String:
@@ -227,15 +247,21 @@ func _forecast() -> String:
 		if not needed.is_empty() and not first.any(func(lead): return Book.LEADS[lead].fact == needed and Book.LEADS[lead].to.has("mara")):
 			continue
 		var possible := facts.duplicate()
-		var queued := later if Book.LEADS[later].get("requires",result)==result else alternate
+		var queued := later if not later.is_empty() and Book.LEADS[later].get("requires",result)==result else alternate
 		if not queued.is_empty():
 			possible.append(Book.LEADS[queued].fact)
 		var rule: Array = Book.ROUTES[result]
 		if rule.slice(1).any(func(fact): return possible.has(fact)):
-			paths.append({"file":"Mara files","seal":"Mara seals","host":"Mara stays","hold":"Mara delays"}[result])
+			paths.append(PATHS[result])
 	if paths.is_empty():
-		return "No route yet. Revise the last message after Mara acts, or risk losing the tape."
-	return "Nia can listen if " + " or ".join(paths) + ". Mara can still send the cart."
+		if first.has("cut_mara"):
+			return "The gap lets Mara file a report. Nia would need the case number or the same records."
+		if first.has("shelf_mara"):
+			return "Mara can seal the reel. Nia would need the claim slip."
+		if first.has("booth"):
+			return "Mara can stay with Nia. Nia would need the records or the shelf number."
+		return "Mara may delay for a recount. Nia would need the shelf number to listen."
+	return " ".join(paths) + " Mara can still send the cart."
 
 
 func _backup(id: String) -> void:
@@ -259,13 +285,15 @@ func _toggle(id: String) -> void:
 func _followups(options: Array) -> void:
 	for id: String in options:
 		var active := later == id
-		var copy: String = Book.LEADS[id].label.trim_prefix("Nia       /    ")
+		var copy: String = FOLLOW_UP[id]
 		if session.stage == Stage.PLAN and id in ["case","receipt"]:
 			var needed := "cut_mara" if id=="case" else "shelf_mara"
 			if not first.has(needed):
-				copy += "   ·   missing Mara’s lead"
+				copy += "   ·   unavailable so far"
+		if session.stage == Stage.REVISE and not session.condition_met(id):
+			copy += "   ·   unavailable"
 		if first.has(id):
-			copy += "     ·     already selected"
+			copy += "     ·     already sent"
 		var button := _button(_right,"later_"+id,("QUEUE    " if active else "+     ")+copy,_reserve.bind(id),active)
 		button.disabled = first.has(id)
 
@@ -375,17 +403,26 @@ func _revision() -> void:
 	_history()
 	UI.label(_right,"18:49    /    FOLLOW-UP FOR NIA",21,UI.MINT)
 	UI.label(_right,Book.ENGINEER[session.transfer].notice,27,UI.PAPER,true)
-	UI.label(_right,"Elias\n“The desk closes soon. Can Nia use what I queued?”",22,UI.DIM,true)
+	var reason := {
+		"file":"The report makes a public hearing possible. Nia needs the case number or the conflicting records.",
+		"seal":"Only the claim slip will open the seal. Nia can listen alone, but Mara’s initials are on it.",
+		"host":"Mara is waiting in Booth 4. Nia must bring the records or the shelf number.",
+		"hold":"The desk is still open. Give Nia the shelf number so she can use her press card.",
+		"leave":"The cart is gone. No message can reopen this desk. Nia can still investigate the record."
+	}
+	UI.label(_right,reason[session.transfer],23,UI.DIM,true)
 	_followups(session.remaining())
 	_primary.text = "Send & play as Nia"
-	_status.text = "Mara’s decision is final. The first delivery stays in effect."
+	_status.text = "Mara’s choice stands. You can change only the last message."
+	if session.transfer=="leave":
+		_status.text = "The desk is closed. The public register may still help."
 	if session.delivery_for(later)!=later and not session.delivery_for(later).is_empty():
-		_status.text = "The condition failed. Your backup will send " + Book.LEADS[session.backup].label + "."
+		_status.text = "Mara took a different route. Nia will get your backup instead."
 		_primary.text = "Use backup"
 	elif not session.condition_met(later):
-		_status.text = "Condition unmet. Choose another message or continue without sending one."
+		_status.text = "Mara took a different route. Choose another message or continue without sending."
 		_status.add_theme_color_override("font_color",UI.AMBER)
-		_primary.text = "Let it lapse & continue"
+		_primary.text = "Continue without sending"
 
 
 func _resolution(footer: Node) -> void:

@@ -92,11 +92,12 @@ volume.oninput=()=>{write('thv.volume',volume.value);theme.volume=Number(volume.
 cover.classList.toggle('still',motion.checked)
 motion.onchange=()=>{cover.classList.toggle('still',motion.checked);write('thv.motion',String(motion.checked))}
 window.menuAction=''
-window.menuReady=(slot,completed,warning)=>{
+window.menuReady=(slot,completed,warning,cursorNeeded)=>{
+ window.resumeNeedsCursor=cursorNeeded
  window.validSlot=slot
  resume.hidden=slot<0
  replay.hidden=!completed
- notice.textContent=window.storageWarning||warning||''
+ window.menuWarning=warning
 }
 // Chromium may evict the two large responses from its ordinary HTTP cache.
 // Only the digest-named payloads qualify. The HTML always revalidates.
@@ -129,6 +130,7 @@ function grab(){
  canvas.focus()
  canvas.requestPointerLock()?.catch(()=>{}) // Browser may require another click after Escape.
 }
+document.addEventListener('pointerlockchange',()=>{if(window.inRelay && document.pointerLockElement)document.exitPointerLock()})
 canvas.addEventListener('pointerdown',grab,true)
 canvas.addEventListener('click',grab)
 window.addEventListener('keydown',e=>{if(e.code==='KeyW' && !e.repeat)grab()})
@@ -147,6 +149,7 @@ window.addEventListener('pagehide',pause)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.terraceReady=()=>{
  meter.hidden=true
+ notice.textContent=window.storageWarning||window.menuWarning||""
  document.querySelector("#menu").hidden=false
  start.hidden=false
  resume.onclick=()=>enter('continue')
@@ -156,6 +159,7 @@ window.terraceReady=()=>{
   enter(start.textContent==='Resume'?'resume':'new')
  }
  function enter(action){
+  if(action==="continue")window.inRelay=window.resumeNeedsCursor
   window.menuAction=action
   window.terraceActive=true
   cover.hidden=true

@@ -82,3 +82,11 @@ with accelerated finale skips, plus seal and claim. The fourth route
 stalled when the game stopped receiving W input in the press room.
 Browser automation received a focus recovery retry. The fourth ending
 has headless coverage. Check the actual keyboard handoff separately.
+
+
+The plan now starts with the objective of getting Nia into the booth.
+The left column explains what Mara could do. The right column explains
+the credentials Nia could use. The forecast names possible outcomes.
+The revision view explains what actually applies to that transfer.
+The restored relay needs a free cursor. The shell now reads the intended
+input mode before requesting pointer lock.
