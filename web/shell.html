@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Human Variable</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body,html,canvas,main{width:100%;height:100%;margin:0;overflow:hidden;background:#101a20;color:#eee8dc;font:18px system-ui;overscroll-behavior:none}
+canvas{display:block;outline:none;touch-action:none}main{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at bottom,#4b403b,#101a20 76%)}
+[hidden]{display:none}h1{font-size:clamp(24px,4vw,64px);font-weight:300;letter-spacing:.16em}small{color:#efc98f;letter-spacing:.2em}
+button{background:#a4e1d3;color:#101a20;border:none;padding:13px 29px;cursor:pointer;font:inherit}progress{accent-color:#a4e1d3;width:100%}
+#full{position:fixed;right:12px;bottom:10px;background:#101a2099;color:white;font-size:19px;padding:4px 10px;opacity:.6}
+</style></head><body>
+<canvas id="canvas" tabindex="0" oncontextmenu="return false"></canvas>
+<main id="cover"><small>VESPER　 /　 18:42</small><h1>THE HUMAN VARIABLE</h1><progress id="meter"></progress>
+<p id="notice" role="status">Loading Meridian Terrace…</p><button hidden id="start">Enter terrace</button></main>
+<a style="position:fixed;bottom:14px;left:16px;font:12px system-ui;color:#b5c4c6" href="../notices.txt" target="_blank" rel="noopener" id="notices">Godot licences</a>
+<button id="full" title="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button>
+<script src="$GODOT_URL"></script><script>
+const canvas=document.querySelector('canvas'), start=document.querySelector('#start'), cover=document.querySelector('main'),
+ meter=document.querySelector('progress'), notice=document.querySelector('#notice'), full=document.querySelector('#full')
+window.terraceActive=false
+window.inRelay=false
+function grab(){
+ if(window.inRelay || !window.terraceActive || document.pointerLockElement)return
+ canvas.focus()
+ canvas.requestPointerLock()?.catch(()=>{}) // Browser may require another click after Escape.
+}
+canvas.addEventListener('click',grab)
+function pause(){
+ if(!window.terraceActive)return
+ window.terraceActive=false
+ if(document.pointerLockElement)document.exitPointerLock()
+ start.textContent='Resume'
+ cover.hidden=false
+ document.getElementById("notices").hidden=false
+}
+window.addEventListener('blur',pause)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+window.terraceReady=()=>{
+ meter.hidden=true
+ notice.textContent='WASD to move　·　Shift to run　·　E to interact　·　Esc for cursor'
+ start.hidden=false
+ start.onclick=()=>{
+  window.terraceActive=true
+  cover.hidden=true
+  document.getElementById("notices").hidden=true
+  canvas.focus()
+  if(!window.inRelay){
+   grab()
+   for(const type of ['mousedown','mouseup'])canvas.dispatchEvent(new MouseEvent(type,{button:0,bubbles:true}))
+  }
+ }
+}
+full.hidden=!document.fullscreenEnabled
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.hidden=true}canvas.focus()}
+function fail(err){meter.hidden=true;notice.textContent='Enable WebGL 2 and WebAssembly in a desktop browser. '+err}
+try{
+ const missing=Engine.getMissingFeatures({threads:false})
+ if(missing.length)fail(missing.join(', '))
+ else new Engine($GODOT_CONFIG).startGame({canvas,onProgress:(n,t)=>{if(t){meter.max=t;meter.value=n;notice.textContent='Loading Meridian Terrace · '+Math.floor(100*n/t)+'%'}}}).catch(fail)
+}catch(e){fail(e)}
+</script></body></html>

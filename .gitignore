@@ -1,0 +1,14 @@
+.godot/
+.import/
+builds/
+*.tmp
+.DS_Store
+.firebase/
+.firebaserc
+firebase-debug*.log
+.env
+.env.*
+*.pem
+*service-account*.json
+*firebase-adminsdk*.json
+node_modules/

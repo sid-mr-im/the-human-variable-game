@@ -1,0 +1,45 @@
+# Browser release runbook
+
+Target desktop Chromium and Firefox with WebGL 2, WebAssembly and keyboard and mouse. Windows is the development host. Use the default single-threaded Web preset and Compatibility renderer. Serve static files over HTTP locally and HTTPS after authorisation. No mandatory backend, paid resources or billing.
+
+## Build and play locally
+
+From the repository root in WSL Bash, use Godot Standard 4.8 stable, Python 3, curl and sha256sum. Set GODOT_BIN if the launcher finds multiple engines. The first build can download the 1.35 GB [official template archive](https://godotengine.org/download/archive/4.8-stable/), check its pinned digest and extract both matching no-thread templates under builds/002a/acquisition/templates/. These are local build inputs.
+
+```bash
+./tools/godot version
+./tools/godot test
+./tools/build-web
+./tools/serve-web
+```
+
+Open http://127.0.0.1:8070/ and click Enter terrace. Stop with Ctrl+C. Never launch the HTML from disk. For other ports use `python3 -m http.server 8080 --bind 127.0.0.1 --directory builds/web` without simulated compression.
+
+The build imports resources, exports into a staging directory and packages only the HTML, generated engine notices, runtime, worklets, WASM and PCK. Use the wrapper for release builds. The editor preset alone skips versioning. Keep the previous builds/web-backup-* directory until verification. Baseline source archives in builds/002a/ are local recovery aids. Extract into a separate directory for comparison.
+
+## Cache and public contents
+
+firebase.json points solely at builds/web. Revalidate / and /index.html. A content digest names a shared v-* directory for all runtime files. The shell resolves files relative to that directory. Changed payloads get a new URL together. Serve these immutable files for one year. Keep service workers disabled. Refresh an old open tab if a release changed during loading.
+
+Serve WASM as application/wasm and PCK as application/octet-stream. Keep source files uncompressed and let the server negotiate encoding. Never force Content-Encoding on raw bytes. The loopback server simulates gzip. Check the [actual Hosting headers](https://firebase.google.com/docs/hosting/full-config) and [cache behaviour](https://firebase.google.com/docs/hosting/manage-cache) before treating local transfer estimates as live costs.
+
+Review every bundled resource, including PCK contents, licence notices and the optional test probe. All client data is recoverable. Exclude raw acquisitions, references, builds, tests, private files and tokens. Keep Firebase login state outside this repository. Check project identity, the default Hosting site, release history and [Spark usage](https://firebase.google.com/docs/hosting/usage-quotas-pricing) before release and after traffic. Estimate visits using measured bytes per visit including repeats. If quota is tight reduce transfer or defer release. Never upgrade billing.
+
+## Deploy only with explicit user authorisation
+
+No release or preview has been authorised. Use an authenticated Firebase CLI and an existing approved Spark project. Set FIREBASE_PROJECT_ID locally to the confirmed project ID. Inspect the target before executing the final command. Stop on an unexpected site, billing request or failed acceptance check.
+
+```bash
+firebase --version
+firebase hosting:sites:list --project "${FIREBASE_PROJECT_ID:?Set the approved Spark project ID}"
+find builds/web -type f -print
+firebase deploy --only hosting --project "${FIREBASE_PROJECT_ID:?Set the approved Spark project ID}"
+```
+
+Record CLI version, release ID, content directory, previous good release, time and live URL. Avoid deploying other services. No project credential belongs in a command, file or screenshot.
+
+## Verify and roll back
+
+1. From a fresh profile visit the exact live URL. Inspect status, content type, transfer encoding, cache headers and payload version for HTML, scripts, WASM and PCK. Confirm all files resolve over HTTPS and no resource returns an HTML fallback. Repeat with a warm cache. Check console and network errors.
+2. Run the gameplay and accessibility checklist in TESTING.md on Chromium and Firefox. Record memory, download, timing, screenshots and results. Verify the hosted release before submitting its URL.
+3. For a bad release pause submission. With explicit rollback authorisation select the previous verified version in Firebase Hosting release history and choose Roll back. Follow [Firebase release management](https://firebase.google.com/docs/hosting/manage-hosting-resources). If unavailable, restore the complete verified local directory and its matching firebase.json and obtain authorisation to redeploy it. Never mix individual files. Recheck fresh and returning clients and record the restored release.

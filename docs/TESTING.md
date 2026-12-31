@@ -1,0 +1,66 @@
+# Verification
+
+Use the HTTP export as the release gate. See DEPLOYMENT.md. The following native commands support development.
+
+Use WSL Bash from the repository. Run one Godot process at a time for reproducible measurements. The normal game starts in a 1600 × 900 window with a 1920 × 1080 design viewport. The window size can be overridden for testing.
+
+```bash
+./tools/godot version
+./tools/godot import
+./tools/godot editor
+./tools/godot game
+./tools/godot headless --quit-after 60
+./tools/godot test
+./tools/godot game --resolution 1920x1080 --script res://tests/run.gd
+./tools/godot game --resolution 1280x720 --script res://tests/capture.gd
+./tools/godot game --resolution 1920x1080 --script res://tests/performance.gd
+```
+
+## Historical native evidence for 001 · 31 December 2026
+
+- Static checks passed for Bash syntax, LF, exact-case referenced resources and preservation of the brief after CRLF conversion. The initial repository had no commits or main scene. The original VS Code and Git ignore settings were retained.
+- Windows console Godot 4.8.stable.official.6b1d9928d imported the UNC project, loaded the configured main scene headlessly and ran it graphically using Forward+ and Vulkan on the RTX 5060 Laptop GPU.
+- Both test runs passed 13,883 checks. This count includes repeated assertions over 50 distinct first-window plans with a reserve and 542 combinations including engineer responses and follow-ups. Simultaneous deliveries are counted without ordering. Four successful routes and refusal are reachable. Tests check actor isolation, invalid actions, repeated commits, recovery, revisions, history and prior-only causal references.
+- Engine checks cover floor, north rail and terminal collision, physical W and Shift bindings, release, click recapture, simulated focus loss, pitch, yaw, camera sweep and recovery, skip, natural handoff, proximity, pointer clicks, pause, replay and UI input ownership. Graphical captures in builds/checks/ show the opening, terrace, relay, plan, both participants, revision and review. Inspection caught an array type mismatch on the press screen. The corrected route finished.
+- Windowed 1920 × 1080 camera sweep after 90 warm-up frames, 360 measured frames. Final sample averaged 165.0 FPS, median 6.06 ms and p95 6.29 ms, with 462 peak draw calls. This measures engine frame intervals for one view sweep. Startup, extended play and exported build performance remain unmeasured.
+- Windows export templates were absent from the Windows Godot profile. No export preset or release was made. This submission plan was superseded.
+
+## Hands-on checks still due
+
+1. Watch the opening, then relaunch and skip with Space. Confirm the message remains readable. Walk with WASD, hold Shift to run and look with the mouse. Check sensitivity and the camera near benches, trees, pillars and rails. Press Esc and click to recapture. Try Alt+Tab on Windows.
+2. Move to the illuminated relay facing the tower and press E. Use the mouse to select actions and confirm. Esc returns to the terrace as Elias or pauses a participant. Check that holding a movement key leaves the player still while in a menu.
+3. Send the altered index to Mara and reserve the case number. File, keep the queue and request a hearing. Compare the public record with a second attempt using the shelf, sealing and the claim slip. Try the missed-contact recovery in GAMEPLAY.md and a refusal. Confirm that moving between roles never exposes the other inbox.
+4. Review the numbered causes. Return to the terrace and reopen the relay to verify persistence. Replay explicitly to start over. Quitting the application ends the in-memory session.
+
+## 002A release gate
+
+Run ./tools/build-web and ./tools/serve-web from DEPLOYMENT.md. Use a separate terminal with Node, playwright-core 1.66.1, installed Chrome and the matching Playwright Firefox on a graphical desktop. Run one browser at a time. From the repository root with those dependencies available run the following.
+
+```bash
+node tests/browser.cjs
+node tests/browser.cjs --firefox
+node tests/browser_1080.cjs
+```
+
+The 1080p test opens the ordinary URL, skips the cinematic and samples repeated changes of direction. The route harness uses local HTTP by default. For authorised hosted verification set THV_URL to the verified site root ending in /. It uses real keys and button clicks with opt-in read-only state sampling. Inspect builds/browser/ and its firefox/ subdirectory for screenshots and performance.log. Check the success and refusal text and distinguish simulated blur fallback from an actual tab switch. Check for missing requests, warnings and errors. Inspect the cached transfer sizes, including any large resource fetched again. Test direct entry without ?qa too.
+
+- Verify visible load progress, unsupported graphics messaging, explicit audio activation when media exists, skippable opening, click to recapture after browser Escape, focus pause, safe resume, responsive sizing, fullscreen where available and no scrolling.
+- Exercise walking, running, orbit, obstacles, interaction during motion, planning, Mara, revision, Nia, success, replay and refusal. Check actor privacy and committed history after interruptions. Future persistent features must survive denied storage and quota failure by continuing in memory.
+- Measure browser frame intervals, engine FPS, memory, time to entry, network bytes and sustained performance at 1080p on representative hardware. Aim for 60 FPS, minimum 30 and under 50 MB compressed. Browser frame callbacks can exceed rendered frames. Heap samples exclude some WebAssembly and GPU allocations. Keep browser, local engine and hosted evidence distinct.
+- Before submission repeat on the authorised hosted URL in both browser families. Check quota, MIME, cache consistency across upgrades and live recovery. Native success cannot establish readiness.
+
+## Development diagnostics
+
+```bash
+for rate in 30 60 120
+do
+    ./tools/godot headless --fixed-fps "$rate" --script res://tests/locomotion.gd -- "$rate"
+done
+./tools/godot game --resolution 1280x720 --script res://tests/stride.gd
+./tools/godot game --resolution 1920x1080 --script res://tests/traversal.gd
+./tools/godot game --resolution 1920x1080 --fixed-fps 30 --script res://tests/terrace_views.gd -- after
+./tools/godot game --resolution 1280x720 --fixed-fps 30 --script res://tests/terrace_views.gd -- motion
+ffmpeg -framerate 30 -i builds/002a/motion/%04d.png -c:v libx264 -pix_fmt yuv420p builds/002a/locomotion.mp4
+```
+
+Inspect motion for skating, clipping, lift, arm stiffness, sudden yaw and controller drift, including turns and transitions. Compare builds/002a/before/ and after/ at corresponding angles. Do not overwrite the baseline. Results and limitations are in 002A.md.

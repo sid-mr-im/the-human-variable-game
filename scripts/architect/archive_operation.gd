@@ -1,0 +1,164 @@
+extends RefCounted
+## One operation session. Each mutation checks its stage before committing anything.
+## Only the ordered first -> engineer -> later -> press edges exist in this proof.
+
+const Book := preload("res://data/plans/archive.gd")
+enum Stage { PLAN, ENGINEER, REVISE, PRESS, RESOLVED }
+var stage := Stage.PLAN
+var reserved := ""
+var transfer := ""
+var decision := ""
+var _knowledge := {"mara":{}, "nia":{}}
+var _history: Array[Dictionary] = []
+var _sent: Array[String] = []
+
+
+func history() -> Array[Dictionary]:
+	return _history.duplicate(true)
+
+
+func knows(actor: String, fact: String) -> bool:
+	return _knowledge.has(actor) and _knowledge[actor].has(fact)
+
+
+func _record(id: String, time: String, text: String, causes: Array) -> void:
+	_history.append({"id":id, "time":time, "text":text, "causes":causes.duplicate()})
+
+
+func _deliver(id: String, first: bool, causes: Array) -> void:
+	var lead: Dictionary = Book.LEADS[id]
+	var event := ("first." if first else "later.") + id
+	_record(event, "18:42" if first else "18:49", lead.label, causes)
+	for actor: String in lead.to:
+		_knowledge[actor][lead.fact] = event
+	_sent.append(id)
+
+
+func validate(first: Array, later: String) -> String:
+	if stage != Stage.PLAN:
+		return "The first delivery is already committed."
+	if first.is_empty() or first.size() > 2:
+		return "Choose one or two initial actions."
+	var seen := {}
+	for id in first:
+		if not Book.FIRST.has(id) or seen.has(id):
+			return "Choose different initial actions from the list."
+		seen[id] = true
+	if not Book.LATER.has(later) or first.has(later):
+		return "Reserve one new follow-up for Nia."
+	return ""
+
+
+func execute(first: Array, later: String) -> bool:
+	if not validate(first,later).is_empty():
+		return false
+	for id: String in first:
+		_deliver(id,true,[])
+	reserved = later
+	_record("queue","18:42","Queued    /    " + Book.LEADS[later].label,[])
+	stage = Stage.ENGINEER
+	return true
+
+
+func actor() -> String:
+	match stage:
+		Stage.ENGINEER: return "mara"
+		Stage.PRESS: return "nia"
+		Stage.RESOLVED: return "review"
+		_: return "elias"
+
+
+func mail() -> Array[String]:
+	var lines: Array[String] = []
+	if _knowledge.has(actor()):
+		for fact in _knowledge[actor()]:
+			lines.append(Book.MAIL[fact])
+	return lines
+
+
+func engineer_choices() -> Array[String]:
+	var choices: Array[String] = []
+	if stage == Stage.ENGINEER:
+		for id: String in Book.ENGINEER:
+			var needed: String = Book.ENGINEER[id].get("needs","")
+			if needed.is_empty() or knows("mara",needed):
+				choices.append(id)
+	return choices
+
+
+func resolve_engineer(id: String) -> bool:
+	if not engineer_choices().has(id):
+		return false
+	var result: Dictionary = Book.ENGINEER[id]
+	var causes := []
+	if result.has("needs"):
+		causes.append(_knowledge.mara[result.needs])
+	transfer = id
+	_record("mara."+id,"18:46",result.event,causes)
+	stage = Stage.REVISE
+	return true
+
+
+func remaining() -> Array[String]:
+	var ids: Array[String] = []
+	if stage == Stage.REVISE:
+		for id: String in Book.LATER:
+			if not _sent.has(id):
+				ids.append(id)
+	return ids
+
+
+func condition_met(id: String) -> bool:
+	return Book.LATER.has(id) and Book.LEADS[id].get("requires",transfer) == transfer
+
+
+func dispatch(id: String) -> bool:
+	if not remaining().has(id):
+		return false
+	var origin := "queue"
+	if id != reserved:
+		origin = "revision"
+		_record(origin,"18:48","Replaced queue    /    "+Book.LEADS[id].label,["queue","mara."+transfer])
+	var causes := [origin,"mara."+transfer]
+	if condition_met(id):
+		_deliver(id,false,causes)
+	else:
+		_record("lapsed."+id,"18:49","Condition unmet. No follow-up delivered.",causes)
+	stage = Stage.PRESS
+	return true
+
+
+func _press_routes() -> Dictionary:
+	# Map each valid action to the receipts that actually enable it.
+	var routes := {}
+	var requires: Dictionary = {
+		"file":["audit","case","cut"], "seal":["claim","slip"],
+		"host":["witness","cut","shelf"], "hold":["desk","shelf"],
+	}
+	if requires.has(transfer):
+		var route: Array = requires[transfer]
+		for fact in route.slice(1):
+			if knows("nia",fact):
+				routes[route[0]] = [_knowledge.nia[fact]]
+				if transfer == "host":
+					routes[route[0]].append(_knowledge.nia.invite)
+				break
+	routes["decline"] = []
+	return routes
+
+
+func press_choices() -> Array:
+	return _press_routes().keys() if stage == Stage.PRESS else []
+
+
+func resolve_press(id: String) -> bool:
+	if not press_choices().has(id):
+		return false
+	var causes: Array = _press_routes()[id]
+	causes.push_front("mara."+transfer)
+	decision = id
+	_record("nia."+id,"18:54",Book.PRESS[id].event,causes)
+	if id != "decline":
+		_knowledge.nia["recording"] = "nia."+id
+	stage = Stage.RESOLVED
+	return true

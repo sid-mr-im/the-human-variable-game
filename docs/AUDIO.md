@@ -1,0 +1,13 @@
+# Sound
+
+**Direction** — Original work only. Intimate piano, solo violin and low cello against open, slowly shifting strings. Space and silence matter. Keep melody, arrangement and recordings independent of the emotional reference in brief §10.
+
+**Proposed motif** — A rising fourth, a falling half step and a delayed answer. Let the terrace breathe, regularise the pulse for Elias, give the answer to an exposed string for a participant. Layer restrained electronics during execution. Bring the parts together for disclosure. Leave the answer out at loss and revoice it after credits. Keep any original rap or beats diegetic or in selected montages away from speech.
+
+**Production pending** — Distant rail and traffic, wind, device cues, original score and voices. Route Music, Ambience, Dialogue, Sound effects and Interface to Master with independent levels and fades. Test relative levels and missing assets. Silence is preferable to abrasive placeholders.
+
+**001 status** — Silent. The dispatch excerpt is text. The generation integration available in this session lacked a supported local download path. No take was commissioned or embedded. Buses, volume settings and recorded playback remain to be implemented.
+
+## Web playback
+
+The original orchestral score remains a first-class feature. Keep cues local to the export and count them against transfer and decoded memory budgets. Test imported formats and bus effects on Chromium and Firefox before relying on them. Activate playback from Enter terrace, suspend on focus loss and restore from a deliberate Resume gesture. Avoid duplicate starts and continue silently if playback is denied or media is missing. Persist preferences only where browser storage works. The current terrace is silent, so audible playback remains unverified.

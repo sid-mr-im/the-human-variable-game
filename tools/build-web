@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p builds
+[[ "$(./tools/godot version)" == 4.8.stable.* ]] || { echo 'Requires Godot 4.8 stable' >&2; exit 1; }
+templates=builds/002a/acquisition/templates
+if [[ ! -s "$templates/web_nothreads_release.zip" || ! -s "$templates/web_nothreads_debug.zip" ]]; then
+    mkdir -p "$templates"
+    package="$templates.tpz"
+    if [[ ! -f "$package" ]]; then
+        curl --fail --location --retry 2 -o "$package.part" https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+        mv "$package.part" "$package"
+    fi
+    echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  $package" | sha256sum -c -
+    python3 - "$package" "$templates" <<'PYTHON'
+import sys, zipfile
+from pathlib import Path
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    for kind in ("release","debug"):
+        name=f"web_nothreads_{kind}.zip"
+        Path(sys.argv[2],name).write_bytes(archive.read("templates/"+name))
+PYTHON
+fi
+stage="$(mktemp -d builds/export-XXXXXXXX)"
+./tools/godot import
+./tools/godot headless --export-release Web "res://$stage/index.html"
+./tools/godot headless --script res://tools/notices.gd -- "res://$stage/notices.txt"
+python3 tools/package_web.py "$stage"

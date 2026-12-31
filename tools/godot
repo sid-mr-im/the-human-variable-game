@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Run from any directory. Keep a single authoritative project on the WSL filesystem.
+set -euo pipefail
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+mode="${1:-game}"
+if (( $# )); then shift; fi
+case "$mode" in
+    editor) args=(--editor) ;;
+    game) args=() ;;
+    headless) args=(--headless) ;;
+    import) args=(--headless --import) ;;
+    test) args=(--headless --script res://tests/run.gd) ;;
+    version) args=(--version) ;;
+    *) echo "Usage: tools/godot [editor|game|headless|import|test|version] [Godot arguments...]" >&2; exit 2 ;;
+esac
+
+engine="${GODOT_BIN:-}"
+if [[ -z "$engine" ]]; then
+    shopt -s nullglob
+    candidates=(/mnt/c/Users/*/Tools/Godot/Godot_v*_win64_console.exe)
+    if (( ${#candidates[@]} == 0 )); then
+        candidates=(/mnt/c/Users/*/Tools/Godot/Godot_v*_win64.exe)
+    fi
+    if (( ${#candidates[@]} == 1 )); then
+        engine="${candidates[0]}"
+    elif (( ${#candidates[@]} > 1 )); then
+        printf 'Multiple engines found. Set GODOT_BIN to one of these paths.\n%s\n' "${candidates[*]}" >&2
+        exit 2
+    else
+        engine="$(command -v godot4 || command -v godot || true)"
+    fi
+fi
+if [[ ! -x "$engine" || -d "$engine" ]]; then
+    echo "Set GODOT_BIN to the executable's absolute Bash path." >&2
+    exit 1
+fi
+cd "$root"
+if [[ "${engine,,}" == *.exe ]]; then
+    root="$(wslpath -w "$root")"
+fi
+if [[ "$mode" == test ]]; then
+    # Godot can log a script error and still return a successful exit code.
+    "$engine" --path "$root" "${args[@]}" "$@" 2>&1 | awk '
+        { print }
+        /ERROR:|^FAIL / { failed=1 }
+        /^CHECKS [0-9]+ +FAILURES 0[[:space:]]*$/ { complete=1 }
+        END { if (failed || !complete) exit 1 }
+    '
+    exit 0
+fi
+exec "$engine" --path "$root" "${args[@]}" "$@"

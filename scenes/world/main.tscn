@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/vesper.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/characters/elias.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/terrace_hud.gd" id="4"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Vesper" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Elias" parent="." instance=ExtResource("3")]
+position = Vector3(0, 0.015, 3.35)
+
+[node name="Opening" type="Camera3D" parent="."]
+current = true
+fov = 42.0
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4")
