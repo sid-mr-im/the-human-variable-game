@@ -67,6 +67,7 @@ func _plan(first: Array) -> void:
 		var s := Session.new()
 		check.call(s.execute(first,pending),"valid delivery")
 		check.call(not s.execute(first,pending),"no repeat delivery")
+		check.call(not s.start_counsel(),"no counsel before review")
 		var desired := ["hold","leave"]
 		if "cut_mara" in first: desired.append("file")
 		if "shelf_mara" in first: desired.append("seal")
@@ -115,6 +116,12 @@ func _branch(first: Array, pending: String, outcome: String, next: String) -> vo
 		check.call(attempt.history() == s.history(),"reproducible log")
 		check.call(attempt.resolve_press(pick) and not attempt.resolve_press(pick),"resolve once")
 		check.call(attempt.knows("nia","recording") == (pick != "decline"),"only retrieval grants recording")
+		check.call(attempt.knows("mara","recording") == (pick=="witness"),"only a witness shares playback")
+		check.call(attempt.knows("mara","father") == (pick=="witness"),"personal disclosure requires witness")
+		if pick=="decline":
+			check.call(attempt.start_counsel() and attempt.inspect_public_notice(),"adrian can inspect public board on refusal")
+			check.call(attempt.resolve_counsel("retain") and not attempt.resolve_counsel("request"),"adrian can protect private notes")
+			check.call(not attempt.knows("adrian","recording") and not attempt.knows("elias","notice"),"no private transfer")
 		var seen := {}
 		for event in attempt.history():
 			for prior in event.causes:

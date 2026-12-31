@@ -24,6 +24,17 @@ or perform destructive operations without authorisation.
 
 Proceed autonomously with ordinary development decisions.
 
+Current assignment, milestone 002B, supersedes the historical assignment in §16.
+Keep the 002A terrace and browser target. Stage The Last Transfer as a physical
+operation. Elias composes and revises two windows. Mara handles the cart. Nia
+investigates the public desk and conditional playback. Adrian can examine the
+public register after review. Their knowledge and consequences stay separate.
+Use skippable scenes, original adaptive sound, and a local conclusion that leads
+into the larger conspiracy. Preserve the independent long-term finale in §7.
+Verify the actual HTTP export on Chromium and Firefox. Push checkpoints without
+overwriting remote work. Public deployment, preview, rollback and billing remain
+outside the current authorisation. See 002B.md for results and limitations.
+
 ============================================================
 1. DEVELOPMENT ENVIRONMENT
 ============================================================

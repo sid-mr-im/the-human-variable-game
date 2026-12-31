@@ -9,6 +9,7 @@ const HIGH := 0.52
 @onready var camera: Camera3D = $Pivot/Arm/Camera
 @onready var figure := $Figure
 var enabled := false
+var indoor := false
 var follow_distance := 3.36
 
 
@@ -19,6 +20,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	# Retract immediately on obstruction. Only the return to full distance eases.
+	if indoor:
+		return
 	var safe := arm.get_hit_length()
 	if safe <= 0.0 and not enabled:
 		return

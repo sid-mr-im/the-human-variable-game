@@ -64,3 +64,9 @@ ffmpeg -framerate 30 -i builds/002a/motion/%04d.png -c:v libx264 -pix_fmt yuv420
 ```
 
 Inspect motion for skating, clipping, lift, arm stiffness, sudden yaw and controller drift, including turns and transitions. Compare builds/002a/before/ and after/ at corresponding angles. Do not overwrite the baseline. Results and limitations are in 002A.md.
+
+## 002B checks
+
+Use the 002A commands above with the new browser suite. Run node tests/browser_1080.cjs --deny-storage for a direct cold load with Cache Storage blocked. Verify that the music advances and the WebAudio output contains signal after entry. The WebAudio analyser runs only in the harness. Compare the server's second request log with the cold load. Cached responses served by Cache Storage can be absent from Resource Timing.
+
+The route harness now walks up to each colleague and uses E. It exercises a revised audit, Adrian’s preservation request, transfer release and refusal, seal and claim, witnessed playback, and recovery by recount. Space interrupts cuts. Review the witness-cut.png frame and the success, failure and notice screenshots. The engine suite also crosses the sliding door, checks the empty deck, verifies repeated input and distinguishes public and private facts. See 002B.md for results.

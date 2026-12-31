@@ -6,6 +6,11 @@ const fs = require('fs')
   try {
     const page = await browser.newPage({viewport:{width:1920,height:1080}})
     const errors = []
+    if(process.argv.includes('--deny-storage')){
+      await page.addInitScript(()=>Object.defineProperty(window,'caches',{
+        get(){throw new DOMException('Storage denied','SecurityError')}
+      }))
+    }
     page.on('pageerror', error => errors.push(error.message))
     page.on('requestfailed', request => errors.push(request.url()))
     page.on('console', msg => { if (msg.type()==='error') errors.push(msg.text()) })

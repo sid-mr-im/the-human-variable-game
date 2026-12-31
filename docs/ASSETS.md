@@ -1,6 +1,6 @@
-# Public asset register · 002A
+# Public asset register · 002A and 002B
 
-Everything in the browser pack can be extracted. Only ship assets licensed for that exposure. Keep source downloads under ignored builds/002a/acquisition/ and references out of exports. No project distribution licence has been chosen. Check event-specific rules before release.
+Everything in the browser pack can be extracted. Only ship assets licensed for that exposure. Keep source downloads under ignored builds/002a/acquisition/ and references out of exports. The GitHub repository contains the original Apache 2.0 licence. Check event-specific rules before release.
 
 | Source and creator | Original files and use |
 | --- | --- |
@@ -13,10 +13,16 @@ Everything in the browser pack can be extracted. Only ship assets licensed for t
 | [Island Tree 01](https://polyhaven.com/a/island_tree_01) · Rob Tuytel and Rico Cilliers, [Shrub 02](https://polyhaven.com/a/shrub_02) · Rico Cilliers | island_tree_01 and shrub_02. tools/art/prepare_foliage.py reduces meshes for tree.glb and shrub.glb, instanced with cutout leaf materials. |
 | [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky) · Greg Zaal and Jarod Guest | kloppenheim_06_puresky_2k.hdr aligned with the sun. City geometry remains fully three-dimensional. |
 | [Metal001](https://ambientcg.com/view?id=Metal001) · Lennart Demes, ambientCG, CC0 | Metal001_1K-JPG.zip, Color, Roughness and NormalGL JPEGs for hardware |
-| Project original | Vesper, tower, train, architecture, relay, shaders, authored animation, interface, text and operation. Procedural detail remains visible. No soundtrack bundled. |
+| Project original | Vesper, tower, train, architecture, relay, shaders, authored animation, interface, text and operation. Procedural detail remains visible. No soundtrack bundled in 002A. |
 | [Godot](https://godotengine.org/license/) and upstream contributors | Unmodified 4.8 Web runtime and fallback font. tools/notices.gd exports engine and component notices to notices.txt. Review before distribution. |
 
 [Poly Haven materials, models and sky are CC0](https://polyhaven.com/license). CC0 permits adaptation and redistribution without required attribution. Material source files in assets/materials/terrace/ retain the format ID_MAP_SIZE.jpg with diff, nor_gl and arm at 1k except the 2k tiles and wood using col for diffuse. Model sources are ID_1k.gltf and ID.bin. Maps in assets/environments/meridian/ use the same convention with separate branches and leaves. island_tree_01_leaves_alpha_1k.png and shrub_02_alpha_1k.png became ID_alpha.png. The sunset city panorama was rejected to preserve parallax.
+
+## 002B runtime assets
+
+- Mint CC0 [Office Worker Character](https://mint.gg/free-3d-models/office-worker-character), [Female Office Worker](https://mint.gg/free-3d-models/female-office-worker) and [Businesswoman Character](https://mint.gg/free-3d-models/businesswoman-character). No attribution required. Download each GLB from its page, name them leon.glb, inez.glb and mara.glb respectively, then import in Godot. The extracted diffuse, normal and ORM maps use 512 px VRAM compression. These are static posed figures. Elias retains the 002A rig. No captured motions bundled.
+- Original Sound instrumental and effects generated for this project. Runtime assets in audio/ are score, city, machine, phone, step, door and deck. Converted local stereo WAVs at 48 kHz to 112 kbps stereo score and 56 kbps mono effects using @breezystack/lamejs 1.2.7. No encoder is shipped. Keep WAVs and signed continuation files in ignored builds/. The deck is a machine effect, with the words provided by the script.
+- Project original geometry, prop assemblies, contact shading, lighting and labels. The interior furnishings and figures remain placeholders for production art. The floor and supporting surfaces reuse terrace maps. Packed paving data imports at 1K, dirt, timber and concrete packed data at 512 px. Source maps remain intact.
 
 ## Optional acquisition, excluded from release
 

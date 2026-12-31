@@ -18,6 +18,32 @@ const canvas=document.querySelector('canvas'), start=document.querySelector('#st
  meter=document.querySelector('progress'), notice=document.querySelector('#notice'), full=document.querySelector('#full')
 window.terraceActive=false
 window.inRelay=false
+// Chromium may evict the two large responses from its ordinary HTTP cache.
+// Only the digest-named payloads qualify. The HTML always revalidates.
+const bundle = new URL(document.baseURI)
+if (bundle.origin === location.origin && /\/v-[0-9a-f]{20}\/$/.test(bundle.pathname) && window.isSecureContext) {
+ const network = window.fetch.bind(window)
+ const files = ['index.pck','index.wasm'].map(name=>new URL(name,bundle).href)
+ window.fetch = async (input,options) => {
+  const url = new URL(input instanceof Request ? input.url : input,document.baseURI).href
+  if (!files.includes(url) || options?.method || options?.headers || input instanceof Request)
+   return network(input,options)
+  let store
+  try {
+   store = await caches.open('thv-runtime')
+   const match = await store.match(url)
+   if (match) return match
+  } catch {}
+  const response = await network(input,options)
+  if (store && response.status === 200 && !response.redirected) {
+   store.put(url,response.clone()).then(async()=>{
+    for (const entry of await store.keys())
+     if (!files.includes(entry.url)) await store.delete(entry)
+   }).catch(()=>{})
+  }
+  return response
+ }
+}
 function grab(){
  if(window.inRelay || !window.terraceActive || document.pointerLockElement)return
  canvas.focus()

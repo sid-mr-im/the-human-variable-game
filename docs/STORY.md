@@ -12,6 +12,8 @@ At 18:42 on the tower’s last evening, former behavioural systems architect Eli
 
 **Playable prototype timeline** — 18:42 relay, 18:46 transfer decision, 18:48 revision, 18:49 delivery or lapse, 18:51 press desk, 18:54 review. If the reel is heard, one voice asks about Eastbank and another keeps buses at the Exchange. Only the witnessed route has Nia identify her father to Mara. The excerpt alone does not name the decision maker. District names, the shelf number and these personal details are provisional.
 
-## Long-term character direction
+## 002B continuity
 
-Adrian is a proposed playable, morally compromised lawyer and intellectual adversary with independent goals. His proposed surname Vale remains unresolved. Mara Vale keeps her name and no relationship is established. Give supporting characters lives outside the conspiracy, grounded humour and eventually physical interactive chapters. Preserve knowledge boundaries when changing perspective.
+Leon needs to catch his train. Inez has a duty to protect the press register. A witnessed hearing alone lets Mara hear the tape and learn who Nia’s father was. The voice and discrepancy are leads. Neither settles responsibility.
+
+At 18:56 Adrian, the father’s former counsel, checks the public transfer notice against his own case file. He advised a settlement and now regrets it. At 18:57 he can put his name on a preservation request or keep his notes private. The request is a recorded action, with its disposition still open. Adrian’s surname is unresolved. No family relationship with Mara is established. The larger conspiracy and apparent death, credits and survival reveal remain reserved for the long-form story.

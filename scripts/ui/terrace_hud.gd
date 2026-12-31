@@ -35,6 +35,9 @@ func _fade(panel: Control, alpha: float) -> void:
 
 func update_view(intro: bool, elapsed: float, captured: bool, near: bool,
 		camera: Camera3D, target: Vector3, time: String) -> void:
+	tag.text = "E     Open archive relay"
+	tag.add_theme_font_size_override("font_size",22)
+	marker.reset_size()
 	stamp.text = "V E S P E R     /     " + time
 	title.position = Vector2(74,size.y-title.size.y-87+14*(1.0-smoothstep(0,1,elapsed)))
 	_fade(title,smoothstep(0.18,1.18,elapsed)*(1-smoothstep(3.1,4.45,elapsed)))
@@ -63,3 +66,38 @@ func update_view(intro: bool, elapsed: float, captured: bool, near: bool,
 	strip.reset_size()
 	strip.position = Vector2((size.x-strip.size.x)*0.5,size.y-strip.size.y-38)
 	_fade(strip,opacity if not hint.is_empty() else 0.0)
+
+
+func subtitle(line: String) -> void:
+	title.hide()
+	message.hide()
+	marker.hide()
+	controls.text = "Space   Skip"
+	var strip := controls.get_parent() as PanelContainer
+	strip.modulate.a = 1
+	strip.show()
+	strip.reset_size()
+	strip.position = Vector2((size.x-strip.size.x)/2,size.y-78)
+	tag.text = line
+	tag.add_theme_font_size_override("font_size",28)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	marker.show()
+	marker.reset_size()
+	marker.position = Vector2((size.x-marker.size.x)/2,size.y-marker.size.y-116)
+
+
+func indoor(prompt: String, captured: bool, mara: bool, counsel: bool) -> void:
+	title.hide()
+	message.hide()
+	tag.text = prompt
+	tag.add_theme_font_size_override("font_size",22)
+	marker.reset_size()
+	marker.show()
+	marker.position = Vector2((size.x-marker.size.x)/2,size.y-marker.size.y-90)
+	var strip := controls.get_parent() as PanelContainer
+	strip.modulate.a = 1
+	strip.show()
+	var location := "TRANSFER ROOM" if mara else ("LEGAL RECORDS" if counsel else "PRESS GALLERY")
+	controls.text = location + "    /    W A S D   Move     E   Interact     Esc   Cursor" if captured else "Click to resume"
+	strip.reset_size()
+	strip.position = Vector2((size.x-strip.size.x)/2,size.y-78)

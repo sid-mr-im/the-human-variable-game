@@ -15,11 +15,11 @@ From the repository root in WSL Bash, use Godot Standard 4.8 stable, Python 3, c
 
 Open http://127.0.0.1:8070/ and click Enter terrace. Stop with Ctrl+C. Never launch the HTML from disk. For other ports use `python3 -m http.server 8080 --bind 127.0.0.1 --directory builds/web` without simulated compression.
 
-The build imports resources, exports into a staging directory and packages only the HTML, generated engine notices, runtime, worklets, WASM and PCK. Use the wrapper for release builds. The editor preset alone skips versioning. Keep the previous builds/web-backup-* directory until verification. Baseline source archives in builds/002a/ are local recovery aids. Extract into a separate directory for comparison.
+Set THV_PORT=8071 before ./tools/serve-web if port 8070 is occupied. Match THV_URL to that origin for browser tests. The build imports resources, exports into a staging directory and packages only the HTML, generated engine notices, runtime, worklets, WASM and PCK. Use the wrapper for release builds. The editor preset alone skips versioning. Keep the previous builds/web-backup-* directory until verification. Baseline source archives in builds/002a/ are local recovery aids. Extract into a separate directory for comparison.
 
 ## Cache and public contents
 
-firebase.json points solely at builds/web. Revalidate / and /index.html. A content digest names a shared v-* directory for all runtime files. The shell resolves files relative to that directory. Changed payloads get a new URL together. Serve these immutable files for one year. Keep service workers disabled. Refresh an old open tab if a release changed during loading.
+firebase.json points solely at builds/web. Revalidate / and /index.html. A content digest names a shared v-* directory for all runtime files. The shell resolves files relative to that directory. Changed payloads get a new URL together. Serve these immutable files for one year. Keep service workers disabled. The shell also stores the versioned WASM and PCK in Cache Storage when available. The exact URL is the key. A successful new store prunes older payloads. Failed cache access falls back to HTTP. A storage-denied visit can repeat the full transfer. Refresh an old open tab if a release changed during loading.
 
 Serve WASM as application/wasm and PCK as application/octet-stream. Keep source files uncompressed and let the server negotiate encoding. Never force Content-Encoding on raw bytes. The loopback server simulates gzip. Check the [actual Hosting headers](https://firebase.google.com/docs/hosting/full-config) and [cache behaviour](https://firebase.google.com/docs/hosting/manage-cache) before treating local transfer estimates as live costs.
 

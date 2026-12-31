@@ -16,7 +16,23 @@ p.on('pageerror',e=>{errors++;console.log(e.message)})
 p.on('response',r=>{if(r.status()>=400)errors++;console.log(r.status(),r.url())})
 p.on('requestfailed',r=>{errors++;console.log(r.url(),r.failure())})
 const wait=n=>p.waitForTimeout(n),shot=async name=>{await wait(350);await p.screenshot({path:folder+name+'.png'})}
-await p.addInitScript(()=>{window.framesMs=[];let last;function tick(t){if(last)framesMs.push(t-last);last=t;requestAnimationFrame(tick)}requestAnimationFrame(tick)})
+await p.addInitScript(()=>{
+ const connect=AudioNode.prototype.connect
+ window.peak=0
+ AudioNode.prototype.connect=function(destination,...args){
+  if(destination===this.context.destination && !window.thvMeter){
+   const meter=this.context.createAnalyser();window.ctx=this.context
+   window.thvMeter=meter
+   connect.call(this,meter)
+   const data=new Float32Array(meter.fftSize)
+   setInterval(()=>{
+    meter.getFloatTimeDomainData(data)
+    window.peak=Math.max(window.peak,...data)
+   },100)
+  }
+  return connect.call(this,destination,...args)
+ }
+ window.framesMs=[];let last;function tick(t){if(last)framesMs.push(t-last);last=t;requestAnimationFrame(tick)}requestAnimationFrame(tick)})
 const state=()=>p.evaluate(()=>window.thv)
 const until=async condition=>p.waitForFunction(condition,null,{timeout:35000})
 const click=async id=>{
@@ -25,12 +41,37 @@ const click=async id=>{
  await p.mouse.click(1280*x,720*y)
  await wait(350)
 }
+const explore=async (name,skip=false)=>{
+ await until(()=>thv.mode===3)
+ if(skip)await p.keyboard.press('Space')
+ await until(()=>thv.mode===1)
+ if(!await p.evaluate(()=>!!document.pointerLockElement))await p.mouse.click(640,360)
+ await until(()=>thv.captured)
+ await shot(name+'-room')
+ await p.evaluate(()=>framesMs.length=0)
+ console.log('entry',name,await state())
+ await p.keyboard.down('w')
+ await wait(600)
+ console.log('approach',await state())
+ try{await p.waitForFunction(station=>thv.station===station,name==='adrian'?'notice':'decision',{timeout:12000})}catch(e){console.log('stalled',await state());throw e}
+ await p.keyboard.up('w')
+ const frames=await p.evaluate(()=>framesMs.sort((a,b)=>a-b))
+ console.log('indoor ms',name,frames.length,frames[Math.floor(frames.length*.5)],frames[Math.floor(frames.length*.95)])
+ await wait(300)
+ await p.keyboard.press('e')
+ await until(()=>thv.mode===2)
+}
+const review=async skip=>{
+ await until(()=>thv.mode===3)
+ if(skip)await p.keyboard.press('Space')
+ await until(()=>thv.mode===2)
+}
 let t=Date.now()
 await p.goto((process.env.THV_URL || 'http://127.0.0.1:8070/')+'index.html?qa')
 await p.waitForSelector('#start:visible',{timeout:65000})
 console.log('ready ms',Date.now()-t,await p.evaluate(()=>{
  const gl=document.querySelector('canvas').getContext('webgl2')
- return [gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL || gl.RENDERER),performance.getEntriesByType('resource').map(r=>r.encodedBodySize)]
+ return [gl.getParameter(navigator.userAgent.includes('Firefox') ? gl.RENDERER : gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL || gl.RENDERER),performance.getEntriesByType('resource').map(r=>r.encodedBodySize)]
 }))
 await p.bringToFront()
 await shot('start')
@@ -38,7 +79,8 @@ await p.click('#start')
 await shot('opening')
 await until(()=>window.thv?.mode===1)
 console.log('lock',await p.evaluate(()=>!!document.pointerLockElement))
-console.log('walk',await state())
+console.log('walk',await state(), 'audio peak',await p.evaluate(()=>[window.peak,window.ctx?.state,window.ctx?.currentTime]))
+if((await state()).audio<=0)throw Error('Music did not advance after entry')
 if(!(await p.evaluate(()=>!!document.pointerLockElement)))await p.mouse.click(640,360)
 await until(()=>thv.captured)
 await shot('walk')
@@ -82,32 +124,74 @@ await click('cut_mara')
 await click('later_receipt')
 await click('commit')
 await until(()=>thv.stage===1)
+await explore('mara',true)
 await shot('mara')
 await click('file');await click('commit')
 await until(()=>thv.stage===2)
+await review(true)
 await shot('revision')
 await click('later_case');await click('commit')
 await until(()=>thv.stage===3)
+await explore('nia')
 await shot('nia')
 await click('audit');await click('commit')
 await until(()=>thv.stage===4)
+await review(false)
 await shot('success')
+await click("adrian")
+await explore("adrian",true)
+await shot("notice")
+await click("request")
+await until(()=>thv.buttons?.replay)
 await click('replay')
 await until(()=>thv.stage===0)
 await click('shelf_mara');await click('later_receipt');await click('commit')
 await until(()=>thv.stage===1)
+await explore('refusal',true)
 await click('leave');await click('commit')
 await until(()=>thv.stage===2)
+await review(true)
 await click('commit')
 await until(()=>thv.stage===3)
+await explore('closed',true)
 await click('decline');await click('commit')
 await until(()=>thv.stage===4)
+await review(true)
 await shot('failure')
+for(const [first,queued,engineer,followup,press] of [
+ ['shelf_mara','receipt','seal','receipt','claim'],
+ ['booth','cut_nia','host','cut_nia','witness'],
+ ['cut_nia','receipt','hold','shelf_nia','desk']
+]){
+ await click('replay')
+ await until(()=>thv.stage===0)
+ await click(first)
+ await click('later_'+queued)
+ await click('commit')
+ await explore(engineer,true)
+ await click(engineer)
+ await click('commit')
+ await review(true)
+ if(followup!==queued) await click('later_'+followup)
+ await click('commit')
+ await explore(press,true)
+ await click(press)
+ await click('commit')
+ if(press==='witness'){
+  await wait(5700)
+  await shot('witness-cut')
+ }
+ await review(true)
+ console.log('PASS',engineer,press)
+}
+console.log('output peak',await p.evaluate(()=>window.peak))
+if(await p.evaluate(()=>window.peak<=0))throw Error("Silent master output")
 console.log('PASS routes',await cdp?.send('Runtime.getHeapUsage'))
 t=Date.now()
 await p.goto((process.env.THV_URL || 'http://127.0.0.1:8070/')+'index.html?qa',{waitUntil:'commit'})
 await p.waitForSelector('#start:visible',{timeout:65000})
-console.log('cached ms',Date.now()-t,await p.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.transferSize)))
+console.log('cached ms',Date.now()-t,await p.evaluate(()=>performance.getEntriesByType('resource').map(r=>[r.name.split('/').pop(),r.transferSize,r.encodedBodySize,r.deliveryType])))
+console.log('cached payloads',await p.evaluate(async()=> (await (await caches.open('thv-runtime')).keys()).map(r=>r.url)))
 await p.setViewportSize({width:1024,height:768})
 await wait(450)
 console.log('responsive',await p.evaluate(()=>[canvas.clientWidth,canvas.clientHeight,document.body.scrollHeight]))

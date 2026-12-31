@@ -23,5 +23,9 @@ Enforce all invariants in section 12. Gate decisions by actor knowledge and worl
 
 Actually run import, tests and relevant gameplay before claiming success. Test alternate strategies, invalid transitions, recovery and repeated input. Separate static, headless, graphical, manual and performance evidence. Reassess against acceptance checks, fix failures and report remaining limitations. Add regression tests with fixes.
 
+## Operation 01
+- See docs/002B.md for current evidence. Preserve the 002A checkpoint and verify 002B changes against the physical rooms, private receipts, conditional transfer, review and optional counsel investigation. Keep public register inspection separate from private press access.
+- Keep signed Sound continuation data and source takes in ignored builds/. Only ship reviewed runtime audio. Respect the versioned cache and test network fallback when storage is absent. Keep the browser release contract in force.
+
 ## Scope
 The hackathon targets 8–12 minutes by 31 Dec 2026 23:59 IST (1 Jan 2027 02:29 SGT). Recompute time, reserve testing, packaging and demo time. Protect a playable composable operation, participant agency, persistent consequences, revision, convergence and a verified hosted web release. Preserve time for presentation. Cut extra geography and cast first. Longer-term targets and finale constraints are in the brief, independent of this deadline.

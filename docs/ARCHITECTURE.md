@@ -11,6 +11,12 @@
 
 **Ownership and evolution** — Keep reusable interface scenes in ui/, authored operations in data/, art in assets/, playable sound in audio/ and engine tests in tests/. Leave redundant empty assets/audio and assets/music dormant. builds/ is ignored. As operations grow, move shared facts and event history to the containing session, namespace IDs by operation and add versioned saves when needed. Keep each operation’s own rules. Keep operation order flexible. All gameplay state and rules run client-side.
 
+## 002B ownership
+
+Main suspends terrace collision and uses the same walker with a first-person camera for participant rooms. TransferRoom composes reusable surfaces, interactable stations and the booth door. The door's position is set before attachment. Its motion uses physics ticks. Space and elapsed cut completion share the handoff. Session decisions remain authoritative. TransferStory reads actor receipts and public facts. Adrian’s investigation runs within RESOLVED, appends its own events and leaves prior commitments intact. The relay holds drafts and presents the player-only review.
+
+Soundscape owns the transport, ambience and effects. Audio starts after the entry gesture. Browser suspension pauses the players. The shell caches only digest-versioned pack and runtime responses in secure contexts. Storage failure falls back to the network. No service worker or save system is required.
+
 ## Browser boundary
 
 Windows hosts the editor and native debugging. Godot Web runs single-threaded with Compatibility, WebGL 2 and WebAssembly on desktop Chromium and Firefox. Review new code and shaders on both. Keep resources packaged under res:// and avoid native extensions, blocking work, thread assumptions and absolute runtime paths. No network service owns game state.

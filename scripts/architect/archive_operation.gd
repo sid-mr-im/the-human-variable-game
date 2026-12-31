@@ -11,6 +11,8 @@ var decision := ""
 var _knowledge := {"mara":{}, "nia":{}}
 var _history: Array[Dictionary] = []
 var _sent: Array[String] = []
+var counsel_decision := ""
+var counsel_active := false
 
 
 func history() -> Array[Dictionary]:
@@ -64,13 +66,13 @@ func actor() -> String:
 	match stage:
 		Stage.ENGINEER: return "mara"
 		Stage.PRESS: return "nia"
-		Stage.RESOLVED: return "review"
+		Stage.RESOLVED: return "adrian" if counsel_active else "review"
 		_: return "elias"
 
 
 func mail() -> Array[String]:
 	var lines: Array[String] = []
-	if _knowledge.has(actor()):
+	if actor() in ["mara","nia"]:
 		for fact in _knowledge[actor()]:
 			lines.append(Book.MAIL[fact])
 	return lines
@@ -160,5 +162,35 @@ func resolve_press(id: String) -> bool:
 	_record("nia."+id,"18:54",Book.PRESS[id].event,causes)
 	if id != "decline":
 		_knowledge.nia["recording"] = "nia."+id
+	if id == "witness":
+		_knowledge.mara["recording"] = "nia.witness"
+		_knowledge.mara["father"] = "nia.witness"
 	stage = Stage.RESOLVED
+	return true
+
+
+# The former counsel can consult the public transfer board after the press closes.
+# His copy of the inquiry file is personal. No press retrieval facts become his.
+func start_counsel() -> bool:
+	if stage != Stage.RESOLVED or counsel_active or not counsel_decision.is_empty():
+		return false
+	counsel_active = true
+	return true
+
+
+func inspect_public_notice() -> bool:
+	if not counsel_active or knows("adrian","notice"):
+		return false
+	_knowledge["adrian"] = {"notice":"adrian.notice"}
+	_record("adrian.notice","18:56","Adrian checked the public transfer board.",["mara."+transfer])
+	return true
+
+
+func resolve_counsel(id: String) -> bool:
+	if not counsel_active or not knows("adrian","notice") or id not in ["request","retain"]:
+		return false
+	counsel_decision = id
+	counsel_active = false
+	var summary := "Adrian requested preservation of the transfer register." if id=="request" else "Adrian kept his inquiry notes private."
+	_record("adrian."+id,"18:57",summary,["adrian.notice"])
 	return true

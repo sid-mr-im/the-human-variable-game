@@ -5,6 +5,7 @@ from pathlib import Path
 from io import BytesIO
 from functools import lru_cache
 import gzip
+import os
 import hashlib
 
 root = Path(__file__).resolve().parents[1] / "builds/web"
@@ -40,5 +41,6 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         return None if cached else BytesIO(data)
 
-print("http://127.0.0.1:8070/", flush=True)
-ThreadingHTTPServer(("127.0.0.1", 8070), Handler).serve_forever()
+port = int(os.getenv("THV_PORT", "8070"))
+print(f"http://127.0.0.1:{port}/", flush=True)
+ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

@@ -14,4 +14,8 @@
 
 **Verified** — The tests cover each combination and refusal. The review links events to earlier causes. Replay is explicit and separate. See TESTING.md for controls and evidence.
 
-**Later** — Stage participant decisions in explorable locations and add trust, timing and cross-operation consequences. This proof resolves access only. Verification, publication and the ultimate confrontation remain separate.
+**002B implemented** — The relay sends up to two authenticated messages before shift change. The press channel opens once at 18:49. Select a draft to withdraw it. A missing prerequisite warns of a lapse. Mara’s decision establishes the public board. The revision can replace the queued message without changing the earlier events.
+
+Walk with WASD, Shift to run, mouse to look and E to interact. Space skips an establishing shot or outcome. Click to recapture the pointer. Inspect a phone, transfer sheet or relevant shelf. Speak to Leon or Inez to see the available decisions and their costs. Escape pauses a participant dialogue. Back to room resumes investigation. Open the booth from either side. Its deck stays idle until the press decision grants access. The review is for the player. After review, choose Play as Adrian to examine his file and public register. Inspecting the register permits a preservation request or a private note. Replay starts a new operation.
+
+Access, public exposure, a private source, and personal disclosure remain distinct. Verification, publication, quantified trust and the confrontation are later work.

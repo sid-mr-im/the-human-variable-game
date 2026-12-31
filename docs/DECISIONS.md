@@ -15,3 +15,10 @@
 - Superseded Windows desktop submission, offline packaging and Forward+ preference because the hackathon requires a hosted browser build. Retain Windows for development. Validate Compatibility in desktop Chromium and Firefox with WebGL 2 and single-threaded WebAssembly. This avoids a shared memory and cross-origin isolation requirement.
 - Use static Firebase Hosting Spark, explicit authorisation, no billing and no mandatory backend. Revalidate HTML and group the runtime by content digest to avoid stale cache mixtures. See DEPLOYMENT.md.
 - Keep 002A on Meridian Terrace. Preserve agency, chronology and simulation while replacing the mannequin, refining photographic surfaces and testing skeletal movement. Motion capture and physical participant chapters remain open. No automatic start of 002B.
+
+## 2026-12-31 · 002B
+
+- Superseded the 001 text-only participant screens and 002A terrace-only scope. One walker changes camera and room. Private phone receipts, physical stations and contextual decisions use the original operation gates. The public board is the common source for revision, press and Adrian. Only the witnessed hearing communicates Nia’s discovery to Mara.
+- Preserve the two delivery windows. A finite authenticated relay window and one later press channel explain the constraint. Failed conditions still lapse. Adrian’s examination and decision append to the player review. The finale belongs to the larger game.
+- Replaced the silent presentation with Sound-generated score and effects. Keep dispatch speech in subtitles until voice performance can be auditioned. Reuse existing materials and limit packed map resolution to protect initial transfer.
+- The immutable HTTP headers alone allowed repeated large transfers in Chrome. Use a versioned Cache Storage fallback for the two large files. Keep the static, single-threaded export and explicit deployment gate.
