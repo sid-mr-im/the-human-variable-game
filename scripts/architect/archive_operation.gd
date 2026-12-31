@@ -6,6 +6,8 @@ const Book := preload("res://data/plans/archive.gd")
 enum Stage { PLAN, ENGINEER, REVISE, PRESS, RESOLVED }
 var stage := Stage.PLAN
 var reserved := ""
+var backup := ""
+var authorized_press := ""
 var transfer := ""
 var decision := ""
 var _knowledge := {"mara":{}, "nia":{}}
@@ -13,6 +15,7 @@ var _history: Array[Dictionary] = []
 var _sent: Array[String] = []
 var counsel_decision := ""
 var counsel_active := false
+var file_checked := false
 
 
 func history() -> Array[Dictionary]:
@@ -36,7 +39,7 @@ func _deliver(id: String, first: bool, causes: Array) -> void:
 	_sent.append(id)
 
 
-func validate(first: Array, later: String) -> String:
+func validate(first: Array, later: String, alternate := "") -> String:
 	if stage != Stage.PLAN:
 		return "The first delivery is already committed."
 	if first.is_empty() or first.size() > 2:
@@ -48,16 +51,23 @@ func validate(first: Array, later: String) -> String:
 		seen[id] = true
 	if not Book.LATER.has(later) or first.has(later):
 		return "Reserve one new follow-up for Nia."
+	if not alternate.is_empty():
+		if not Book.LEADS[later].has("requires") or alternate not in ["cut_nia","shelf_nia"] or first.has(alternate):
+			return "A backup needs an unused press lead and a conditional first choice."
 	return ""
 
 
-func execute(first: Array, later: String) -> bool:
-	if not validate(first,later).is_empty():
+func execute(first: Array, later: String, alternate := "") -> bool:
+	if not validate(first,later,alternate).is_empty():
 		return false
 	for id: String in first:
 		_deliver(id,true,[])
 	reserved = later
-	_record("queue","18:42","Queued    /    " + Book.LEADS[later].label,[])
+	backup = alternate
+	var queued: String = "Queued    /    " + Book.LEADS[later].label
+	if not backup.is_empty():
+		queued += "    /    Else " + Book.LEADS[backup].label
+	_record("queue","18:42",queued,[])
 	stage = Stage.ENGINEER
 	return true
 
@@ -118,6 +128,16 @@ func condition_met(id: String) -> bool:
 	return Book.LATER.has(id) and Book.LEADS[id].get("requires",transfer) == transfer
 
 
+func delivery_for(id: String) -> String:
+	if not remaining().has(id):
+		return ""
+	if condition_met(id):
+		return id
+	if id == reserved and remaining().has(backup):
+		return backup
+	return ""
+
+
 func dispatch(id: String) -> bool:
 	if not remaining().has(id):
 		return false
@@ -126,21 +146,32 @@ func dispatch(id: String) -> bool:
 		origin = "revision"
 		_record(origin,"18:48","Replaced queue    /    "+Book.LEADS[id].label,["queue","mara."+transfer])
 	var causes := [origin,"mara."+transfer]
-	if condition_met(id):
-		_deliver(id,false,causes)
+	var sent := delivery_for(id)
+	if not sent.is_empty():
+		if sent != id:
+			_record("backup","18:49","Condition failed. Used the reserved alternative.",causes)
+			causes = ["backup"]
+		_deliver(sent,false,causes)
 	else:
 		_record("lapsed."+id,"18:49","Condition unmet. No follow-up delivered.",causes)
 	stage = Stage.PRESS
 	return true
 
 
+func authorize_press(id: String) -> bool:
+	if not authorized_press.is_empty() or id=="decline" or not press_choices().has(id):
+		return false
+	authorized_press = id
+	var causes: Array = _press_routes()[id]
+	causes.push_front("mara."+transfer)
+	_record("booth.access","18:52","Inez cleared Booth 4 for Nia.",causes)
+	return true
+
+
 func _press_routes() -> Dictionary:
 	# Map each valid action to the receipts that actually enable it.
 	var routes := {}
-	var requires: Dictionary = {
-		"file":["audit","case","cut"], "seal":["claim","slip"],
-		"host":["witness","cut","shelf"], "hold":["desk","shelf"],
-	}
+	var requires: Dictionary = Book.ROUTES
 	if requires.has(transfer):
 		var route: Array = requires[transfer]
 		for fact in route.slice(1):
@@ -158,9 +189,11 @@ func press_choices() -> Array:
 
 
 func resolve_press(id: String) -> bool:
-	if not press_choices().has(id):
+	if not press_choices().has(id) or (not authorized_press.is_empty() and id not in [authorized_press,"decline"]):
 		return false
 	var causes: Array = _press_routes()[id]
+	if not authorized_press.is_empty():
+		causes.append("booth.access")
 	causes.push_front("mara."+transfer)
 	decision = id
 	_record("nia."+id,"18:54",Book.PRESS[id].event,causes)
@@ -182,6 +215,14 @@ func start_counsel() -> bool:
 	return true
 
 
+func inspect_file() -> bool:
+	if not counsel_active or file_checked:
+		return false
+	file_checked = true
+	_record("adrian.file","18:56","Adrian compared the inquiry list with his carbon copy.",[])
+	return true
+
+
 func inspect_public_notice() -> bool:
 	if not counsel_active or knows("adrian","notice"):
 		return false
@@ -196,7 +237,10 @@ func resolve_counsel(id: String) -> bool:
 	counsel_decision = id
 	counsel_active = false
 	var summary := "Adrian requested preservation of the transfer register." if id=="request" else "Adrian kept his inquiry notes private."
-	_record("adrian."+id,"18:57",summary,["adrian.notice"])
+	var causes := ["adrian.notice"]
+	if file_checked:
+		causes.append("adrian.file")
+	_record("adrian."+id,"18:57",summary,causes)
 	return true
 
 

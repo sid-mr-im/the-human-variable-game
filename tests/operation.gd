@@ -13,6 +13,7 @@ func run(assertion: Callable) -> void:
 	check = assertion
 	_invalid()
 	_recovery()
+	_backup()
 	_finales()
 	# The order of two simultaneous deliveries changes log order only.
 	for i in Book.FIRST.size():
@@ -162,3 +163,26 @@ func _finales() -> void:
 						check.call(not s.knows("elias","recording") and not s.knows("adrian","recording"),"no new press leakage")
 						results[s.ending] = true
 	check.call(results.size()==4,"four evidence outcomes")
+
+
+func _backup() -> void:
+	var s := Session.new()
+	check.call(not s.execute(["cut_nia"],"receipt","cut_nia"),"no duplicate backup")
+	check.call(not s.execute(["cut_mara"],"cut_nia","shelf_nia"),"no unconditional double delivery")
+	check.call(s.execute(["cut_mara"],"case","shelf_nia"),"reserve backup")
+	s.resolve_engineer("hold")
+	check.call(s.delivery_for("case")=="shelf_nia" and s.dispatch("case"),"recount contingency")
+	check.call(s.knows("nia","shelf") and not s.knows("nia","case"),"one delivery")
+	check.call(s.authorize_press("desk") and not s.authorize_press("desk"),"clear the booth once")
+	check.call(not s.knows("nia","recording") and s.resolve_press("decline"),"walk away after clearance")
+	check.call(not s.knows("nia","recording") and not s.resolve_press("desk"),"no playback after withdrawal")
+	var t := Session.new()
+	t.execute(["cut_mara"],"case","shelf_nia")
+	t.resolve_engineer("file")
+	t.dispatch("case")
+	check.call(t.knows("nia","case") and not t.knows("nia","shelf"),"success suppresses backup")
+	var u := Session.new()
+	u.execute(["cut_mara"],"case","shelf_nia")
+	u.resolve_engineer("hold")
+	u.dispatch("cut_nia")
+	check.call(not u.knows("nia","shelf") and u.knows("nia","cut"),"revision supersedes contingency")

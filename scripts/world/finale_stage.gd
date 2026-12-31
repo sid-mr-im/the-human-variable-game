@@ -1,6 +1,7 @@
 extends Node3D
 ## The escape equipment is present before the confrontation. Both routes have
 ## a visible platform one storey below the edge and an independent control.
+const Staff := preload("res://scripts/player/staff.gd")
 const F := preload("res://scripts/world/forms.gd")
 const Story := preload("res://scripts/architect/finale.gd")
 const Session := preload("res://scripts/architect/archive_operation.gd")
@@ -24,6 +25,9 @@ var sun: DirectionalLight3D
 var exposure: float
 var sunlight: float
 var edge := Vector3(0,0,-7.2)
+var access_panel: Node3D
+var access_lamp: StandardMaterial3D
+var access_text: Label3D
 
 
 func setup(s: Session, player: CharacterBody3D, view: Camera3D, world: Node3D) -> void:
@@ -49,6 +53,19 @@ func setup(s: Session, player: CharacterBody3D, view: Camera3D, world: Node3D) -
 	add_child(platform)
 	add_child(actors)
 	platform.position = Vector3(0,-3.4,-8.65)
+	access_panel = Node3D.new()
+	add_child(access_panel)
+	access_panel.position = Vector3(1.3,1.23,-3.41)
+	access_panel.rotation.x = -0.33
+	access_lamp = F.finish("94f7de",0,0.85)
+	F.box(access_panel,Vector3.ZERO,Vector3(0.57,0.23,0.022),F.finish("132328"))
+	F.box(access_panel,Vector3(0,-0.075,0.017),Vector3(0.43,0.012,0.008),access_lamp)
+	access_text = Label3D.new()
+	access_text.font_size = 40
+	access_text.pixel_size = 0.0017
+	access_text.position = Vector3(0,0.02,0.02)
+	access_text.text = "VENN   /   LIVE"
+	access_panel.add_child(access_text)
 	var metal := F.finish("34434b",0.54)
 	beacon = F.finish("ffbc6c",0,2.4)
 	F.box(platform,Vector3(0,-0.1,0),Vector3(3.8,0.2,2.6),metal)
@@ -77,10 +94,12 @@ func setup(s: Session, player: CharacterBody3D, view: Camera3D, world: Node3D) -
 
 
 func _person(asset: PackedScene, pos: Vector3, height: float) -> void:
-	var person := asset.instantiate() as Node3D
+	var person := Staff.new()
 	actors.add_child(person)
-	person.position = pos+Vector3.UP*height*0.5
-	person.scale = Vector3.ONE*(height/1.907)
+	person.position = pos
+	person.setup(asset,height)
+	person.attentive = true
+	person.aim = Vector3(0,1.65,-5.9)
 	person.rotation.y = PI + pos.x*0.24
 
 
@@ -109,8 +128,12 @@ func frame(index: int, progress: float) -> void:
 	sun.light_energy = 0.52
 	key.visible = not credits
 	if not credits and index < 14:
-		figure.animate(0, get_process_delta_time())
+		for person: Staff in actors.get_children():
+			person.aim = figure.get_parent().position+Vector3.UP*1.65
+		if index!=13:
+			figure.animate(0,get_process_delta_time())
 	if reveal:
+		access_panel.hide()
 		actors.hide()
 		figure.show()
 		figure.get_parent().position = platform.position + Vector3(0,0,-0.12)
@@ -118,6 +141,9 @@ func frame(index: int, progress: float) -> void:
 		figure.animate(0,get_process_delta_time())
 		from = Vector3(1.4,-1.5,-11.8)
 		to = Vector3(0.6,-1.82,-10.85)
+		if index==0:
+			from = Vector3(2.1,-1.86,-11.5)
+			to = Vector3(1.5,-1.7,-11.1)
 		focus = platform.position+Vector3.UP*1.6
 		fov = 39
 	elif credits:
@@ -130,7 +156,15 @@ func frame(index: int, progress: float) -> void:
 		from = Vector3(2.7,2.8,-6.65)
 		to = Vector3(1.2,2.5,-6.8)
 		focus = platform.position+Vector3.UP
-	elif index in [1,4,5,9,10,18]:
+	elif index==9:
+		access_text.text = "ACCESS REVOKED"
+		access_lamp.albedo_color = Color("ff855a")
+		access_lamp.emission = access_lamp.albedo_color
+		from = Vector3(1.94,1.58,-2.22)
+		to = Vector3(1.6,1.5,-2.52)
+		focus = access_panel.position
+		fov = 37
+	elif index in [1,4,5,10,18]:
 		from = Vector3(0.6,1.72,-6.3)
 		to = Vector3(1.12,1.63,-6.35)
 		focus = Vector3(1.85,1.58,-4.7)
@@ -160,8 +194,11 @@ func frame(index: int, progress: float) -> void:
 		figure.rotation.y = lerp_angle(PI,0.0,t)
 	if not credits and index==13:
 		figure.rotation.y = 0.0
-		figure.get_parent().position.z = -5.9-minf(1.05,progress*1.45)
-		figure.animate(1.45 if progress<0.72 else 0.0,get_process_delta_time())
+		var stride := smoothstep(0.12,0.92,progress)
+		var next_z := -5.9-1.05*stride
+		var speed := absf(figure.get_parent().position.z-next_z)/maxf(get_process_delta_time(),0.001)
+		figure.get_parent().position.z = next_z
+		figure.animate(speed,get_process_delta_time())
 		from = Vector3(1.45,1.65,-5.3)
 		to = Vector3(1.75,1.65,-5.8)
 		focus = figure.get_parent().position+Vector3.UP*1.55

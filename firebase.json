@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "public": "builds/web",
+    "public": "builds/director/rc",
     "ignore": ["**/.*", "**/node_modules/**", "**/*.tmp"],
     "headers": [
       {"source": "/", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},

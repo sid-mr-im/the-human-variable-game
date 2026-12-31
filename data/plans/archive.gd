@@ -14,6 +14,11 @@ const LEADS := {
 	"case": {"label":"Case number   ·   if Mara files", "fact":"case", "to":["nia"], "requires":"file"},
 	"receipt": {"label":"Claim slip   ·   if Mara seals a reel", "fact":"slip", "to":["nia"], "requires":"seal"},
 }
+# Public transfer procedure. Shared by the planner and the press desk.
+const ROUTES := {
+	"file":["audit","case","cut"], "seal":["claim","slip"],
+	"host":["witness","cut","shelf"], "hold":["desk","shelf"],
+}
 const MAIL := {
 	"cut":"Two versions of the dispatch index. Someone removed nine minutes from the second.",
 	"shelf":"A transfer label from blackout night. Dispatch audio, shelf 6B.",

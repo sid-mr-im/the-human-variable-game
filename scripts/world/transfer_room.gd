@@ -1,5 +1,6 @@
 extends StaticBody3D
 ## One floor plan per participant. The simulation supplies every private receipt.
+const Staff := preload("res://scripts/player/staff.gd")
 const F := preload("res://scripts/world/forms.gd")
 const Session := preload("res://scripts/architect/archive_operation.gd")
 const LEON := preload("res://assets/characters/leon.glb")
@@ -16,10 +17,11 @@ var read := {}
 var door: AnimatableBody3D
 var door_target := 0.0
 var trolley: Node3D
+var wheels: Array[Node3D] = []
 var deck: Node3D
-var colleague: Node3D
+var colleague: Staff
 var nameplate: Label3D
-var witness: Node3D
+var witness: Staff
 var decision_point := Vector3(0.48,0,-1.45)
 var floor_mat: Material
 var wood: Material
@@ -34,6 +36,7 @@ var white := F.finish("faf2d8",0,1.6)
 var lamp: OmniLight3D
 var reels: Array[Node3D] = []
 var playback := false
+var face_target := Vector3.ZERO
 
 
 func setup(operation: Session, finishes: RefCounted) -> void:
@@ -87,7 +90,7 @@ func closest(pos: Vector3) -> String:
 	var selected := ""
 	for id: String in stations:
 		var distance := pos.distance_to(stations[id].pos)
-		if distance < best:
+		if distance < best and (id!="deck" or distance<1.54):
 			best = distance
 			selected = id
 	return selected
@@ -96,12 +99,16 @@ func closest(pos: Vector3) -> String:
 func prompt(pos: Vector3) -> String:
 	var id := closest(pos)
 	if id=="door" and door_target>0:
-		return "Booth 4    /    Listening desk"
+		return "Booth 4    /    Try the deck"
+	if id=="deck" and not session.authorized_press.is_empty():
+		return "E    Listen to the dispatch tape"
 	if not id.is_empty():
 		return "E    " + stations[id].prompt
 	if counsel:
 		return "Public register ahead    /    My file on the left"
-	return "Leon   /   Transfer cart ahead" if mara else "Inez   /   Press desk ahead"
+	if not session.authorized_press.is_empty():
+		return "Booth 4    /    Use the deck behind Inez"
+	return "Leon   /   Cart ahead    /    Phone on the left" if mara else "Inez   /   Press desk ahead    /    Phone on the left"
 
 
 func _solid(pos: Vector3, size: Vector3, material: Material) -> void:
@@ -233,7 +240,10 @@ func _archive() -> void:
 		for end in [-1,1]:
 			var leg := Vector3(side*0.6,0.52,end*0.39)
 			F.box(trolley,leg,Vector3(0.05,0.97,0.05),steel)
-			F.pillar(trolley,Vector3(leg.x,0.1,leg.z),0.1,0.1,0.08,black).rotation.z = PI/2
+			var wheel := F.pillar(trolley,Vector3(leg.x,0.1,leg.z),0.1,0.1,0.08,black)
+			wheel.rotation.z = PI/2
+			F.box(wheel,Vector3(0,0.042,0),Vector3(0.18,0.009,0.024),steel)
+			wheels.append(wheel)
 	for height in [0.22,0.95]:
 		F.bevel(trolley,Vector3.UP*height,Vector3(1.37,0.055,0.92),steel)
 		for j in 4:
@@ -275,15 +285,17 @@ func _gallery() -> void:
 	if session.transfer == "host":
 		witness = _person(MARA,Vector3(-1.8,0,-5.35),1.73)
 		witness.rotation.y = 0.7
+		witness.attentive = true
+		witness.aim = Vector3(0,1.5,-5.0)
 		_sign(self,Vector3(-1.8,2.08,-5.35),"MARA VALE",Color.WHITE)
 	_sign(self,Vector3(0,2.65,-3.45),"PRESS   /   18:51",Color.WHITE)
 
 
-func _person(source: PackedScene, pos: Vector3, height: float) -> Node3D:
-	var model := source.instantiate() as Node3D
+func _person(source: PackedScene, pos: Vector3, height: float) -> Staff:
+	var model := Staff.new()
 	add_child(model)
-	model.scale = Vector3.ONE * (height/1.907)
-	model.position = pos + Vector3.UP * (height*0.5)
+	model.position = pos
+	model.setup(source,height)
 	_contact(pos,Vector2(1.4,0.94))
 	F.solid(self,pos+Vector3.UP*0.85,Vector3(0.64,1.7,0.5))
 	return model
@@ -307,6 +319,12 @@ func _deck(pos: Vector3) -> void:
 		reels.append(reel)
 	for i in 8:
 		F.box(deck,Vector3(-0.49+i*0.14,1.01,0.36),Vector3(0.09,0.065,0.12),blue if i==0 else paper)
+	for side in [-1,1]:
+		F.pillar(deck,Vector3(side*0.21,1.19,0.065),0.045,0.045,0.083,steel).rotation.x=PI/2
+		var ribbon := F.box(deck,Vector3(side*0.32,1.26,0.067),Vector3(0.34,0.014,0.011),black)
+		ribbon.rotation.z = side*0.57
+	F.box(deck,Vector3(0,1.16,0.067),Vector3(0.4,0.016,0.01),black)
+	F.box(deck,Vector3(0,1.16,0.075),Vector3(0.018,0.038,0.005),white)
 	lamp = OmniLight3D.new()
 	deck.add_child(lamp)
 	lamp.position = Vector3(0,1.54,0.42)
@@ -316,6 +334,9 @@ func _deck(pos: Vector3) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if colleague:
+		colleague.aim = face_target
+		colleague.attentive = face_target.distance_to(colleague.position) < 3.8
 	if door:
 		door.position.x = move_toward(door.position.x,door_target,delta*2.6)
 	if playback:
@@ -325,6 +346,13 @@ func _physics_process(delta: float) -> void:
 
 func open_door() -> void:
 	door_target = 2.48
+	if not session.authorized_press.is_empty():
+		lamp.light_energy = 0.6
+
+
+func roll_cart(t: float) -> void:
+	for wheel in wheels:
+		wheel.rotation.x = -26.0*t
 
 
 func show_transfer() -> void:

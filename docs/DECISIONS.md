@@ -28,3 +28,8 @@
 - Preserve 002B as v0.2b-fallback. The specified Firebase site is authorised for static Hosting only. The final hour is reserved for verification and submission preparation.
 - Supersede the deferred finale. Separate legal authentication from personal playback and keep the audit recipient independent of the escape preparation. The register and tape can corroborate each other or stand alone. Protect the refusal path.
 - The final cut reuses the terrace. Escaping the fall does not restore Elias’s relay authority. Retain explicit replay and expose the contingency only in the post-credits review.
+
+
+## Competition freeze · 31 December 2026
+
+The competition entry was submitted. Freeze the existing public version and retain both release tags. The separate director-cut branch holds unfinished changes. Use the isolated preview output and origin until judging ends. No production promotion is authorised.

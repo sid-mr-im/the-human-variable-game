@@ -12,6 +12,7 @@ signal exit_requested
 signal replay_requested
 signal stage_changed
 signal counsel_requested
+signal booth_requested
 signal finale_requested
 signal volume_changed(value: float)
 const Story := preload("res://scripts/architect/transfer_story.gd")
@@ -24,6 +25,7 @@ var volume := 0.7
 var session: Session
 var first: Array[String] = []
 var later := ""
+var alternate := ""
 var choice := ""
 var paused := false
 var _page: Control
@@ -40,6 +42,7 @@ func begin(operation: Session) -> void:
 	contingency = ""
 	first.clear()
 	later = ""
+	alternate = ""
 	choice = ""
 	paused = false
 	station = ""
@@ -79,8 +82,8 @@ func _button(parent: Node, id: String, copy: String, action: Callable,
 	if selected:
 		bg = Color("244c4b")
 		fg = UI.MINT
-	button.add_theme_stylebox_override("normal",UI.surface(bg,18,11,UI.MINT if selected else Color.TRANSPARENT))
-	button.add_theme_stylebox_override("hover",UI.surface(Color("d0f6eb") if primary else Color("315157"),18,11,UI.MINT))
+	button.add_theme_stylebox_override("normal",UI.surface(bg,18,9,UI.MINT if selected else Color.TRANSPARENT))
+	button.add_theme_stylebox_override("hover",UI.surface(Color("d0f6eb") if primary else Color("315157"),18,9,UI.MINT))
 	button.add_theme_stylebox_override("pressed",UI.surface(UI.AMBER,22,14))
 	button.add_theme_stylebox_override("focus",UI.surface(Color.TRANSPARENT,0,0,UI.AMBER))
 	button.add_theme_stylebox_override("disabled",UI.surface(Color("1c2b33"),22,14))
@@ -145,7 +148,7 @@ func _refresh() -> void:
 	UI.label(header,"     %s     /     Esc   Terrace" % Book.TIMES[session.stage],22,UI.DIM)
 	var title := ["The last transfer","","One message left","",
 			"Reel recovered" if session.knows("nia","recording") else "The desk has closed"]
-	UI.label(layout,title[session.stage],51)
+	UI.label(layout,title[session.stage],44)
 	var columns := HBoxContainer.new()
 	layout.add_child(columns)
 	columns.size_flags_vertical = SIZE_EXPAND_FILL
@@ -172,29 +175,62 @@ func _volume(value: float) -> void:
 
 
 func _planning() -> void:
-	UI.label(_left,"18:42   /   RELAY WINDOW      ·      %d OF 2 SENDS" % first.size(),21,UI.MINT)
-	UI.label(_left,"Get the restricted blackout recording to Nia before the tower archive closes.",28,UI.PAPER,true)
-	UI.label(_left,"Mara Vale   /   Protects her crew. An index puts her signature on file. A shelf number lets her seal a reel.",23,UI.DIM,true)
+	UI.label(_left,"18:42   /   ARCHIVE      ·      %d OF 2 SIGNED MESSAGES" % first.size(),21,UI.MINT)
+	UI.label(_left,"Get the tape to Nia. The last cart leaves at 18:46.",28,UI.PAPER,true)
+	UI.label(_left,"Mara protects her crew. She can risk her name, seal a reel or stay to witness playback. She may just send the cart.",23,UI.DIM,true)
 	for id: String in Book.FIRST:
 		var active := first.has(id)
-		var prefix := "✓     " if active else "+     "
+		var prefix := "SEND    " if active else "+     "
 		var button := _button(_left,id,prefix+Book.LEADS[id].label,_toggle.bind(id),active)
 		if not active and first.size() >= 2:
 			button.disabled = true
 			button.tooltip_text = "Two sends before shift change. Withdraw a draft to free a slot."
 	UI.label(_right,"18:49   /   PRESS CHANNEL      ·      ONE FOLLOW-UP",21,UI.MINT)
-	UI.label(_right,"If the transfer changes …",28)
-	UI.label(_right,"Nia   /   Wants to hear the dispatch tape herself. A shared booth still needs a lead. A recount buys her time if she has a shelf number.",23,UI.DIM,true)
+	UI.label(_right,"Nia wants to hear her father.",26)
+	UI.label(_right,"A case number opens a hearing. A claim slip opens a seal. A shelf number works during a recount or in a booked booth.",23,UI.DIM,true)
 	_followups(Book.LATER)
+	if later in ["receipt","case"]:
+		UI.label(_right,"IF THAT FAILS    /    SAME DELIVERY SLOT",19,UI.AMBER)
+		var alternatives := HBoxContainer.new()
+		_right.add_child(alternatives)
+		for id: String in ["cut_nia","shelf_nia"]:
+			var text := "Index" if id=="cut_nia" else "Shelf 6B"
+			var button := _button(alternatives,"backup_"+id,text,_backup.bind(id),alternate==id)
+			button.disabled = first.has(id)
+			button.size_flags_horizontal = SIZE_EXPAND_FILL
+		UI.label(_right,"Select again to remove the backup.",18,UI.DIM)
 	_primary.text = "Send & play as Mara"
-	_status.text = session.validate(first,later)
+	_status.text = session.validate(first,later,alternate)
 	_primary.disabled = not _status.text.is_empty()
 	if not _primary.disabled:
-		_status.text = "The relay has two authenticated sends before shift change. Nia’s press channel opens at 18:49."
-		if later == "case" and not first.has("cut_mara"):
-			_status.text = "Mara has no index to file. The case number will lapse unless you revise the queue."
-		elif later == "receipt" and not first.has("shelf_mara"):
-			_status.text = "Mara has no shelf reference. The slip will lapse unless you revise the queue."
+		_status.text = _forecast()
+
+
+func _forecast() -> String:
+	var paths := PackedStringArray()
+	var facts := []
+	for lead: String in first:
+		if Book.LEADS[lead].to.has("nia"):
+			facts.append(Book.LEADS[lead].fact)
+	for result: String in Book.ROUTES:
+		var needed: String = Book.ENGINEER[result].get("needs","")
+		if not needed.is_empty() and not first.any(func(lead): return Book.LEADS[lead].fact == needed and Book.LEADS[lead].to.has("mara")):
+			continue
+		var possible := facts.duplicate()
+		var queued := later if Book.LEADS[later].get("requires",result)==result else alternate
+		if not queued.is_empty():
+			possible.append(Book.LEADS[queued].fact)
+		var rule: Array = Book.ROUTES[result]
+		if rule.slice(1).any(func(fact): return possible.has(fact)):
+			paths.append({"file":"Mara files","seal":"Mara seals","host":"Mara stays","hold":"Mara delays"}[result])
+	if paths.is_empty():
+		return "No route yet. Revise the last message after Mara acts, or risk losing the tape."
+	return "Nia can listen if " + " or ".join(paths) + ". Mara can still send the cart."
+
+
+func _backup(id: String) -> void:
+	alternate = "" if alternate==id else id
+	_refresh()
 
 
 func _toggle(id: String) -> void:
@@ -204,6 +240,9 @@ func _toggle(id: String) -> void:
 		first.append(id)
 		if id == later:
 			later = ""
+			alternate = ""
+		if id == alternate:
+			alternate = ""
 	_refresh()
 
 
@@ -217,11 +256,13 @@ func _followups(options: Array) -> void:
 				copy += "   ·   missing Mara’s lead"
 		if first.has(id):
 			copy += "     ·     already selected"
-		var button := _button(_right,"later_"+id,("✓     " if active else "+     ")+copy,_reserve.bind(id),active)
+		var button := _button(_right,"later_"+id,("QUEUE    " if active else "+     ")+copy,_reserve.bind(id),active)
 		button.disabled = first.has(id)
 
 
 func _reserve(id: String) -> void:
+	if later != id and session.stage == Stage.PLAN:
+		alternate = ""
 	later = id
 	_refresh()
 
@@ -243,30 +284,49 @@ func _participant(layout: VBoxContainer) -> void:
 	row.add_theme_constant_override("separation",36)
 	layout.add_child(row)
 	_left = _column(row)
-	UI.label(_left,Story.interaction(session,station),27,UI.PAPER,true)
+	UI.label(_left,Story.interaction(session,station),24,UI.PAPER,true)
 	if station == "notice" and session.counsel_active:
 		_right = _column(row)
 		UI.label(_right,"Adrian   /   “A preservation request puts my name on this. Again.”",25,UI.PAPER,true)
 		_button(_right,"request","File a preservation request",_counsel.bind("request"))
 		_button(_right,"retain","Keep my notes private",_counsel.bind("retain"))
 		return
+	if station=="deck" and not session.authorized_press.is_empty():
+		_right = _column(row)
+		UI.label(_right,"Nia   /   “Once I hear it, I can’t go back.”",24,UI.PAPER,true)
+		_button(_right,"listen","Play the dispatch reel",_listen,false,true)
+		_button(_right,"walk_away","Leave the tape untouched",_decline)
+		return
 	if station != "decision":
 		return
-	var mail := session.mail()
-	UI.label(_left,"ON MY PHONE",19,UI.MINT)
-	UI.label(_left,"No new messages." if mail.is_empty() else "\n".join(mail),21,UI.DIM,true)
+	if not session.mail().is_empty():
+		UI.label(_left,"Phone and documents available at the workstations.",18,UI.DIM,true)
 	_right = _column(row)
 	var ids: Array = session.engineer_choices() if mara else session.press_choices()
+	if not session.authorized_press.is_empty():
+		ids = ["decline"]
 	var options := Book.ENGINEER if mara else Book.PRESS
 	for id: String in ids:
 		var active := id == choice
-		_button(_right,id,("✓     " if active else "›     ")+options[id].choice,_select.bind(id),active)
+		_button(_right,id,("SELECTED    " if active else "    ")+options[id].choice,_select.bind(id),active)
 	if not choice.is_empty():
 		UI.label(_right,options[choice].cost,23,UI.AMBER,true)
 	elif not mara and ids.size() == 1:
 		UI.label(_right,"I can’t meet the desk’s conditions tonight.",23,UI.DIM,true)
 	_primary = _button(_right,"commit","Confirm decision",_advance,false,true)
 	_primary.disabled = choice.is_empty()
+	if not mara and not choice.is_empty() and choice!="decline":
+		_primary.text = "Take the reel to Booth 4"
+
+
+func _listen() -> void:
+	if session.resolve_press(session.authorized_press):
+		stage_changed.emit()
+
+
+func _decline() -> void:
+	if session.resolve_press("decline"):
+		stage_changed.emit()
 
 
 func _counsel(id: String) -> void:
@@ -282,6 +342,12 @@ func _select(id: String) -> void:
 func _history() -> void:
 	UI.label(_left,"COMMITTED HISTORY     /     CAUSES",21,UI.MINT)
 	var indices := {}
+	var ledger := ScrollContainer.new()
+	ledger.size_flags_vertical = SIZE_EXPAND_FILL
+	ledger.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_left.add_child(ledger)
+	var entries := UI.stack(ledger,9)
+	entries.size_flags_horizontal = SIZE_EXPAND_FILL
 	for event in session.history():
 		var n := indices.size()+1
 		indices[event.id] = str(n)
@@ -290,9 +356,9 @@ func _history() -> void:
 			refs.append(indices[cause])
 		var line := "%02d     %s     %s" % [n,event.time,event.text]
 		if not refs.is_empty():
-			line += "    ←    " + ", ".join(refs)
-		UI.label(_left,line,22,UI.PAPER,true)
-	UI.label(_left,"Arrows refer to earlier event numbers.",19,UI.DIM)
+			line += "    /    from " + ", ".join(refs)
+		UI.label(entries,line,20,UI.PAPER,true)
+	UI.label(_left,"Each cause points to an earlier event.",19,UI.DIM)
 
 
 func _revision() -> void:
@@ -303,7 +369,10 @@ func _revision() -> void:
 	_followups(session.remaining())
 	_primary.text = "Send & play as Nia"
 	_status.text = "Mara’s decision is final. The first delivery stays in effect."
-	if not session.condition_met(later):
+	if session.delivery_for(later)!=later and not session.delivery_for(later).is_empty():
+		_status.text = "The condition failed. Your backup will send " + Book.LEADS[session.backup].label + "."
+		_primary.text = "Use backup"
+	elif not session.condition_met(later):
 		_status.text = "Condition unmet. Choose another message or continue without sending one."
 		_status.add_theme_color_override("font_color",UI.AMBER)
 		_primary.text = "Let it lapse & continue"
@@ -410,25 +479,36 @@ func _final_review(layout: VBoxContainer) -> void:
 	_left = _column(columns)
 	_right = _column(columns)
 	UI.label(_left,"THE TRANSFER",21,UI.MINT)
+	UI.label(_left,"First delivery    /    " + session.history()[0].text,22,UI.DIM,true)
 	UI.label(_left,Book.ENGINEER[session.transfer].event,26,UI.PAPER,true)
 	UI.label(_left,Book.PRESS[session.decision].event,25,UI.PAPER,true)
 	UI.label(_left,"Adrian preserved the register." if session.counsel_decision=="request" else "Adrian kept his notes private.",25,UI.PAPER,true)
 	UI.label(_left,preload("res://scripts/architect/finale.gd").RESULTS[session.ending],25,UI.AMBER,true)
 	UI.label(_right,"THE CONTINGENCY",21,UI.MINT)
 	UI.label(_right,"The relay exposed Elias publicly." if session.release=="open" else "Counsel took the relay audit to court.",25,UI.PAPER,true)
-	UI.label(_right,"Adrian revoked the key. Elias lost the relay even though he survived.",25,UI.PAPER,true)
+	UI.label(_right,"Adrian put his own advice on record and revoked the key. Elias lost the relay even though he survived.",25,UI.PAPER,true)
 	UI.label(_right,"The service lift was waiting below the rail." if session.route=="lift" else "The window cradle was locked below the rail.",25,UI.PAPER,true)
-	UI.label(_right,"Try a different transfer or change what Adrian preserves. A new run starts with an empty record.",23,UI.DIM,true)
+	var next := "Try booking Booth 4 and sending Nia a shelf number. Who would hear the tape with her?"
+	if session.decision=="witness":
+		next = "Try sealing the reel and sending the slip. Who would know the voice then?"
+	if session.decision=="decline":
+		next = "Try delaying the cart and sending Nia a shelf reference. She can listen alone."
+	UI.label(_right,next,23,UI.DIM,true)
 	_button(layout,"replay","Replay operation",replay_requested.emit,false,true)
 
 
 func _advance() -> void:
 	var ok := false
 	match session.stage:
-		Stage.PLAN: ok = session.execute(first,later)
+		Stage.PLAN: ok = session.execute(first,later,alternate)
 		Stage.ENGINEER: ok = session.resolve_engineer(choice)
 		Stage.REVISE: ok = session.dispatch(later)
-		Stage.PRESS: ok = session.resolve_press(choice)
+		Stage.PRESS:
+			if choice!="decline":
+				if session.authorize_press(choice):
+					booth_requested.emit()
+				return
+			ok = session.resolve_press(choice)
 		Stage.RESOLVED:
 			exit_requested.emit()
 			return

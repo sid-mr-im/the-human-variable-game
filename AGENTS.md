@@ -9,6 +9,9 @@ Original, browser-first psychological thriller. Elias Venn arranges circumstance
 - Prefer small composed scenes, data where useful and stable IDs. Keep the simulation separate from UI and one authoritative world across perspectives. No unrestricted language simulation, mandatory backend or multiplayer. Avoid speculative infrastructure.
 - Preserve the creative question, grounded intelligence, restrained contemporary Vesper, emotional original score and earned twists. Use original or appropriately licensed assets and record provenance and placeholders in docs/ASSETS.md. No borrowed characters, recordings, melodies or protected game assets.
 
+## Competition freeze
+- The submitted Hosting release v1.0-rc and fallback v0.2b-fallback are frozen. No public deployment, replacement or rollback during review. The director-cut branch builds only to builds/preview and serves at http://127.0.0.1:8072/. This overrides the normal output path and earlier deployment authority.
+
 ## Permanent browser release contract
 
 - Target hosted desktop Chromium and Firefox with keyboard and mouse. Use Godot Compatibility, WebGL 2 and WebAssembly. Export single-threaded by default. Windows is the development host. Native runs are development evidence only.

@@ -14,7 +14,7 @@ const fs = require('fs')
     page.on('pageerror', error => errors.push(error.message))
     page.on('requestfailed', request => errors.push(request.url()))
     page.on('console', msg => { if (msg.type()==='error') errors.push(msg.text()) })
-    const url = process.env.THV_URL || 'http://127.0.0.1:8070/'
+    const url = process.env.THV_URL || 'http://127.0.0.1:8072/'
     const start = Date.now()
     await page.goto(url)
     await page.waitForSelector('#start:visible', {timeout:65000})

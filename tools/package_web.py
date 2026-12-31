@@ -14,11 +14,14 @@ for name in payload:
     if not file.stat().st_size:
         raise SystemExit(f"Empty export {name}")
     digest.update(hashlib.sha256(file.read_bytes()).digest())
+cover = Path("web/vesper.jpg")
+digest.update(hashlib.sha256(cover.read_bytes()).digest())
 version = "v-" + digest.hexdigest()[:20]
-target = Path("builds/web")
+target = Path("builds/preview")
 release = stage / "release"
 bundle = release / version
 bundle.mkdir(parents=True)
+(bundle / cover.name).write_bytes(cover.read_bytes())
 for name in payload:
     (stage / name).rename(bundle / name)
 (stage / "notices.txt").rename(release / "notices.txt")

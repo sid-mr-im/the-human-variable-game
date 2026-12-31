@@ -47,6 +47,7 @@ func _ready() -> void:
 	relay.stage_changed.connect(_transition)
 	relay.finale_requested.connect(_start_finale)
 	relay.counsel_requested.connect(_start_counsel)
+	relay.booth_requested.connect(_open_booth)
 	relay.volume_changed.connect(sound.volume)
 	add_child(sound)
 	sound.change(0)
@@ -82,7 +83,7 @@ func _process(delta: float) -> void:
 		if mode != Mode.RELAY and mode != Mode.FINALE:
 			captured = JavaScriptBridge.eval("document.pointerLockElement===document.querySelector('canvas')",true)
 			player.enabled = captured and mode == Mode.WALK
-	sound.update(delta,player.velocity.length() if player.enabled else 0.0,mode==Mode.RELAY or mode==Mode.CUT or mode==Mode.FINALE)
+	sound.update(delta,player.get_real_velocity().length() if player.enabled else 0.0,mode==Mode.RELAY or mode==Mode.CUT or mode==Mode.FINALE)
 	elapsed += delta
 	if mode == Mode.FINALE:
 		_frame_finale()
@@ -91,6 +92,7 @@ func _process(delta: float) -> void:
 		_frame_cut()
 		return
 	if room:
+		room.face_target = player.position+Vector3.UP*1.48
 		if mode == Mode.WALK:
 			hud.indoor(room.prompt(player.position),captured,room.mara,room.counsel)
 		return
@@ -181,15 +183,27 @@ func _input(event: InputEvent) -> void:
 					return
 				if id == "notice":
 					operation.inspect_public_notice()
+				if id=="file":
+					operation.inspect_file()
+				if id in ["file","notice","index","shelf","phone","board"]:
+					sound.cue("phone")
 				relay.visit(id)
 				room.read[id] = true
 				if id=="decision":
 					room.nameplate.hide()
-					opening.position = Vector3(-0.28,1.51,-0.35)
-					opening.look_at(Vector3(0.86,1.55,-2.13))
-					opening.fov = 49
+					opening.position = Vector3(-0.3,1.55,-0.38)
+					opening.look_at(Vector3(0.86,1.25,-2.13))
+					opening.fov = 51
 					opening.make_current()
 			_open_relay()
+
+
+func _open_booth() -> void:
+	if not room or operation.authorized_press.is_empty():
+		return
+	room.open_door()
+	sound.cue("door")
+	_close_relay()
 
 
 func _start_finale() -> void:
@@ -224,12 +238,18 @@ func _frame_finale() -> void:
 	if beat!=shot:
 		beat = shot
 		hud.subtitle(finale.lines[shot])
+		if not finale.credits and shot==9:
+			sound.cue("door")
 		if not finale.credits and shot==13:
 			sound.cue("step")
 		if not finale.credits and shot==14:
-			sound.target = -42
+			sound.target = -62
+			sound.bed.volume_db = -44
 		if not finale.credits and shot==16:
 			sound.target = -14
+			sound.bed.volume_db = -23
+			if sound.music.playing:
+				sound.music.seek(32.0)
 
 
 func _next_finale() -> void:
@@ -241,8 +261,10 @@ func _next_finale() -> void:
 		beat = -1
 		if finale.reveal:
 			sound.change(Session.Stage.PLAN)
+			sound.target = -22
 			sound.cue("door")
 		else:
+			sound.bed.volume_db = -23
 			sound.target = -15
 		_frame_finale()
 		return
@@ -315,12 +337,12 @@ func _frame_cut() -> void:
 	var from := Vector3(-2.5,2.42,4.9)
 	var to := Vector3(0,1.55,3.8)
 	var focus := Vector3(0,1.25,-1.7)
-	var line := "MARA VALE    /    TRANSFER ROOM    /    18:46" if room.mara else "NIA    /    PRESS GALLERY    /    18:51"
+	var line := "MARA VALE    /    TRANSFER ROOM    /    18:46\nDecide what leaves on Leon’s cart." if room.mara else "NIA    /    PRESS GALLERY    /    18:51\nFind a way to hear your father’s dispatch tape."
 	var next_beat := 0
 	if room.counsel:
-		line = "ADRIAN    /    LEGAL RECORDS    /    18:56"
+		line = "ADRIAN    /    LEGAL RECORDS    /    18:56\nCompare the transfer register with your client’s file."
 		if elapsed > 1.65:
-			line = "Adrian   /   “Seven years later and they still use the same forms.”"
+			line = "Adrian   /   “Seven years. They’ve finally changed the form.\nThey’ve added a box for complaints.”"
 			next_beat = 1
 	elif operation.stage == Session.Stage.REVISE:
 		from = Vector3(-2.7,1.47,0.3)
@@ -329,10 +351,11 @@ func _frame_cut() -> void:
 		line = Story.transfer_reaction(operation)
 		if operation.transfer != "hold":
 			room.trolley.position.z = -2.1-t*2.6
+			room.roll_cart(t)
 			# A cutaway follows the cart. Leon stays at the loading station.
 	elif operation.stage == Session.Stage.RESOLVED:
-		from = Vector3(1.7,1.74,-4.25)
-		to = Vector3(0.48,1.44,-4.85)
+		from = Vector3(1.3,1.75,-4.48)
+		to = Vector3(0.35,1.44,-4.91)
 		focus = Vector3(0,1.41,-5.95)
 		if room.playback:
 			line = "DISPATCH   /   “Eastbank is still waiting.”"
@@ -353,7 +376,7 @@ func _frame_cut() -> void:
 			line = "18:56    /    LEGAL RECORDS    /    ADRIAN"
 			next_beat = 3
 	elif elapsed > 1.65:
-		line = "No new messages." if operation.mail().is_empty() else operation.mail()[0]
+		line = "Mara   /   “No messages. It’s just me and that cart.”" if operation.mail().is_empty() and room.mara else ("Nia   /   “Nothing on my phone. Let’s see what’s on the board.”" if operation.mail().is_empty() else operation.mail()[0])
 		next_beat = 1
 	if not room.counsel and operation.stage in [Session.Stage.ENGINEER,Session.Stage.PRESS]:
 		focus = Vector3(0.85,1.5,-2.13)
@@ -437,7 +460,7 @@ func _report_web() -> void:
 			if item.is_visible_in_tree() and not item.disabled:
 				var center := item.get_global_rect().get_center()/relay.size
 				buttons[item.name] = [center.x,center.y]
-	var info := {"mode":mode,"shot":shot,"chapter":("reveal" if finale.reveal else ("credits" if finale.credits else "confrontation")) if finale else "","station":room.closest(player.position) if room else "",
+	var info := {"mode":mode,"door":room.door.position.x if room and room.door else 0.0,"shot":shot,"chapter":("reveal" if finale.reveal else ("credits" if finale.credits else "confrontation")) if finale else "","station":room.closest(player.position) if room else "",
 		"audio":sound.music.get_playback_position(),"yaw":player.pivot.rotation.y,
 		"y":player.position.y,"w":Input.is_action_pressed("forward"),
 		"collisions":player.get_slide_collision_count(),"x":player.position.x,

@@ -3,14 +3,26 @@
 <title>The Human Variable</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body,html,canvas,main{width:100%;height:100%;margin:0;overflow:hidden;background:#101a20;color:#eee8dc;font:18px system-ui;overscroll-behavior:none}
-canvas{display:block;outline:none;touch-action:none}main{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at bottom,#4b403b,#101a20 76%)}
-[hidden]{display:none}h1{font-size:clamp(24px,4vw,64px);font-weight:300;letter-spacing:.16em}small{color:#efc98f;letter-spacing:.2em}
+canvas{display:block;outline:none;touch-action:none}main{position:fixed;inset:0;display:flex;align-items:center;overflow:auto;background:linear-gradient(90deg,#0c171ff5 0%,#0c171fe8 33%,#0c171f22 85%),url("vesper.jpg") center/cover}
+article{margin:clamp(35px,7vw,125px);max-width:min(600px,90vw);padding:20px 0 36px}
+p{line-height:1.44;margin:14px 0}#description{font-size:clamp(17px,1.5vw,23px);max-width:26em;color:#fff9ed}
+#guide{font-size:15px;color:#c7d3d9;line-height:1.6}#notice{font-size:16px;color:#a4e1d3}
+#requirements{font-size:14px;color:#ffce88}
+@media(max-width:800px){main{background-image:linear-gradient(#0c171fbe,#0c171ff5),url("vesper.jpg")}article{margin:20px}main{align-items:flex-start}}
+@media(max-height:650px){main{align-items:flex-start}article{margin-top:10px}}
+[hidden]{display:none}h1{font-size:clamp(34px,4.5vw,74px);font-weight:400;letter-spacing:.055em;line-height:1.04;margin:20px 0}small{color:#efc98f;letter-spacing:.2em}
 button{background:#a4e1d3;color:#101a20;border:none;padding:13px 29px;cursor:pointer;font:inherit}progress{accent-color:#a4e1d3;width:100%}
 #full{position:fixed;right:12px;bottom:10px;background:#101a2099;color:white;font-size:19px;padding:4px 10px;opacity:.6}
 </style></head><body>
 <canvas id="canvas" tabindex="0" oncontextmenu="return false"></canvas>
-<main id="cover"><small>VESPER　 /　 18:42</small><h1>THE HUMAN VARIABLE</h1><progress id="meter"></progress>
-<p id="notice" role="status">Loading Meridian Terrace…</p><button hidden id="start">Enter terrace</button></main>
+<main id="cover"><article><small>VESPER　 /　 18:42</small>
+<h1>THE HUMAN<br>VARIABLE</h1>
+<p id="description">You’re Elias Venn. Send two people clues about a fatal blackout. Then play as them and decide whether to trust the stranger who sent them.</p>
+<p>Reach the relay on Meridian Terrace. Get the dispatch tape to Nia before midnight.</p>
+<p id="requirements">Desktop Chrome or Firefox · WebGL 2 · WebAssembly · Keyboard and mouse</p>
+<p id="guide">WASD to move · Mouse to look · Shift to run · E to interact<br>Space skips a scene · Esc releases the cursor · Click to resume<br>Replay from the review. Progress lasts for this session.</p>
+<progress id="meter" aria-label="Loading game"></progress>
+<p id="notice" role="status">Loading Meridian Terrace…</p><button hidden id="start">Enter terrace</button></article></main>
 <a style="position:fixed;bottom:14px;left:16px;font:12px system-ui;color:#b5c4c6" href="../notices.txt" target="_blank" rel="noopener" id="notices">Godot licences</a>
 <button id="full" title="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button>
 <script src="$GODOT_URL"></script><script>
@@ -35,7 +47,7 @@ if (bundle.origin === location.origin && /\/v-[0-9a-f]{20}\/$/.test(bundle.pathn
    if (match) return match
   } catch {}
   const response = await network(input,options)
-  if (store && response.status === 200 && !response.redirected) {
+  if (store && response.status === 200 && !response.redirected && !response.headers.get('content-type')?.includes('text/html')) {
    store.put(url,response.clone()).then(async()=>{
     for (const entry of await store.keys())
      if (!files.includes(entry.url)) await store.delete(entry)
@@ -55,18 +67,16 @@ function pause(){
  window.terraceActive=false
  if(document.pointerLockElement)document.exitPointerLock()
  start.textContent='Resume'
+ notice.textContent='Paused. Your choices are still here.'
  cover.hidden=false
  document.getElementById("notices").hidden=false
 }
 window.addEventListener('blur',pause)
+window.addEventListener('pagehide',pause)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.terraceReady=()=>{
  meter.hidden=true
- notice.textContent='Reach the relay. Get the blackout recording to Nia before midnight.'
- const guide=document.createElement('p')
- guide.style.cssText='max-width:760px;line-height:1.7;font-size:16px'
- guide.textContent='Desktop Chrome or Firefox · WebGL 2 · Keyboard and mouse. WASD to move, Shift to run, E to interact, Space to skip a scene. Esc releases the cursor. Click to resume. Replay from the review.'
- notice.after(guide)
+ notice.textContent='Ready. Click to enable sound and mouse control.'
  start.hidden=false
  start.onclick=()=>{
   window.terraceActive=true
@@ -81,10 +91,16 @@ window.terraceReady=()=>{
 }
 full.hidden=!document.fullscreenEnabled
 full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.hidden=true}canvas.focus()}
-function fail(err){meter.hidden=true;notice.textContent='Enable WebGL 2 and WebAssembly in a desktop browser. '+err}
+function fail(err){
+ meter.hidden=true
+ const missing=String(err)
+ notice.textContent=missing.includes('WebGL') || missing.includes('WebAssembly')
+ ? 'This browser cannot start the 3D game. Try Chrome or Firefox on a desktop with hardware acceleration enabled. Restart the browser and reload this page.'
+ : 'Loading interrupted. Check your connection and reload. If the problem persists, try a new browser window.'
+}
 try{
  const missing=Engine.getMissingFeatures({threads:false})
- if(missing.length)fail(missing.join(', '))
- else new Engine($GODOT_CONFIG).startGame({canvas,onProgress:(n,t)=>{if(t){meter.max=t;meter.value=n;notice.textContent='Loading Meridian Terrace · '+Math.floor(100*n/t)+'%'}}}).catch(fail)
+ if(missing.length || !window.WebAssembly || !document.createElement('canvas').getContext('webgl2'))fail('WebGL 2 / WebAssembly')
+ else new Engine($GODOT_CONFIG).startGame({canvas,onProgress:(n,t)=>{if(t){meter.max=t;meter.value=n;notice.textContent=n<t?'Loading Meridian Terrace · '+Math.floor(100*n/t)+'%':'Preparing the city and sound…'}}}).catch(fail)
 }catch(e){fail(e)}
 </script></body></html>

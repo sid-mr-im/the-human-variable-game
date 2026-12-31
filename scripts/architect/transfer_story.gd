@@ -28,16 +28,18 @@ static func interaction(s: Session, station: String) -> String:
 				return "The handwritten 6B matches the transfer label. I can seal this one before the cart goes."
 		"deck":
 			if not mara:
-				return "Booth 4. The reels are empty. Inez at the press desk can authorise playback." if s.press_choices().size()>1 else "No reel loaded. " + Book.ENGINEER[s.transfer].notice
+				if not s.authorized_press.is_empty():
+					return "Mara is waiting beside the deck. She’ll hear everything I hear." if s.authorized_press=="witness" else "The reel is threaded. The nine missing minutes start at the white mark."
+				return "The deck is empty. Inez can clear a reel for me." if s.press_choices().size()>1 else "No reel loaded. " + Book.ENGINEER[s.transfer].notice
 		"decision":
 			if mara:
-				var line := "Leon   /   “I’ve got a train at seven. Management calls that a scheduling preference.”"
+				var line := "Leon   /   “Seven o’clock train. Apparently that’s a scheduling preference.”"
 				if s.knows("mara","cut"):
-					line += "\n\nMara   /   “Nine minutes. Look at the two indexes. We should file this.”"
+					line += "\nMara   /   “The new index skips nine minutes. I could file both.”"
 				if s.knows("mara","shelf"):
-					line += "\n\nMara   /   “Hang on. I need to check 6B before you take that cart.”"
+					line += "\nMara   /   “Hold on. I need to check 6B.”"
 				if s.knows("mara","invite"):
-					line += "\n\nLeon   /   “You’re booked into Four. Shall I tell them you’re staying?”"
+					line += "\nLeon   /   “Booth Four’s booked. You staying?”"
 				return line
 			var lines := {
 				"file":"“There’s a hearing. If you sign in, both names go on the public file.”",
@@ -46,7 +48,14 @@ static func interaction(s: Session, station: String) -> String:
 				"hold":"“They’re counting again. Give me a shelf number and your press card.”",
 				"leave":"“The cart’s downstairs. I’m sorry, Nia. I can’t bring it back.”"
 			}
-			return "Inez   /   " + lines[s.transfer] + "\n\nNia   /   “Seven years ago they put my father’s name under ‘malfunction’. I want to hear it myself.”"
+			if not s.authorized_press.is_empty():
+				return "Inez   /   “It’s ready. Booth Four. Take your time.”"
+			var personal := "Nia   /   “Seven years. I still hate seeing his name on that report.”"
+			if s.knows("nia","slip"):
+				personal = "Nia   /   “There are initials on the back. I’ll keep them off the record.”"
+			elif s.knows("nia","invite") and s.transfer=="host":
+				personal = "Nia   /   “I wonder if Mara will recognise his voice.”" if s.knows("nia","cut") else "Nia   /   “I’ll have to tell her why I’m here.”"
+			return "Inez   /   " + lines[s.transfer] + "\n" + personal
 	return "Nothing here I can use."
 
 
@@ -63,7 +72,7 @@ static func transfer_reaction(s: Session) -> String:
 
 static func conclusion(s: Session) -> String:
 	if not s.knows("nia","recording"):
-		return "Nia   /   “Leave my name off the register.”\n\nThe deck falls silent."
+		return "Nia   /   “I can’t do this tonight.”\nThe reel stays silent." if not s.authorized_press.is_empty() else "Nia   /   “Leave my name off the register.”\nThe deck falls silent."
 	var lines := {
 		"audit":"Nia   /   “That’s Dad. And now both our names are on the file.”",
 		"claim":"Nia   /   “Dad … I’d forgotten how tired you sounded.”",
