@@ -66,13 +66,13 @@ const review=async skip=>{
  if(skip)await p.keyboard.press('Space')
  await until(()=>thv.mode===2)
 }
-const finish=async (full,withTape=true)=>{
+const finish=async (full,withTape=true,ending=full?'proof':'inquiry')=>{
  await click('finale')
  await click(full?'lift':'cradle')
  await click(full?'open':'escrow')
  await shot('strategy'+(full?'':'-private'))
  await click('broadcast')
- if(!withTape && (await state()).buttons.publish)throw Error('Unauthorised audio')
+ if(ending==='inquiry' && (await state()).buttons.publish)throw Error('Unauthorised audio')
  await click(withTape?'publish':'protect')
  await until(()=>thv.chapter==='confrontation')
  if(full){
@@ -89,11 +89,11 @@ const finish=async (full,withTape=true)=>{
  await shot('credits')
  await p.keyboard.press('Space')
  await until(()=>thv.chapter==='reveal')
- await shot('reveal'+(full?'':'-private'))
+ await shot('reveal-'+ending)
  await p.keyboard.press('Space')
  await until(()=>thv.mode===2 && thv.buttons.replay)
- await shot('ending'+(full?'':'-private'))
- console.log('PASS finale',full?'proof':'inquiry')
+ await shot('ending-'+ending)
+ console.log('PASS finale',ending)
 }
 let t=Date.now()
 await p.goto((process.env.THV_URL || 'http://127.0.0.1:8070/')+'index.html?qa')
@@ -216,6 +216,12 @@ for(const [first,queued,engineer,followup,press] of [
  }
  await review(true)
  console.log('PASS',engineer,press)
+ if(press!=='claim'){
+  await click('adrian')
+  await explore('adrian',true)
+  await click(press==='witness'?'retain':'request')
+  await finish(false,press==='witness',press==='witness'?'voices':'order')
+ }
 }
 console.log('output peak',await p.evaluate(()=>window.peak))
 if(await p.evaluate(()=>window.peak<=0))throw Error("Silent master output")
