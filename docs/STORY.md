@@ -1,5 +1,9 @@
 # Vesper
 
+**The second bell** — Vesper grew around the ferry crossing. When a captain leaves someone behind, the second bell promises a return. A parent tells the story while waiting for a bus on blackout night. The driver sees the child. No second bell comes. The promise belongs to the waterfront, independent of the emergency order.
+
+**Director’s Cut emergency** — A storm surge flooded the low streets of Eastbank. Evacuation buses were due to carry residents uphill before the road went under. The diversion stranded people who drowned. The blackout lasted nine minutes. The flooding and the consequences of the diversion lasted longer. The child and parent remain unidentified.
+
 **Established** — Seven years ago the Nine-Minute Blackout diverted evacuation resources from a crowded district to protect the financial zone. Preventable deaths followed. The inquiry blamed a malfunction. Evidence disappeared. Nia’s father was blamed. Being blamed does not establish his guilt.
 
 At 18:42 on the tower’s last evening, former behavioural systems architect Elias Venn receives “They’re ready. Are you?” He needs others to retrieve, verify and expose the original evidence before midnight decommissioning. Investigative journalist Nia has a personal stake and professional reasons to check it independently.

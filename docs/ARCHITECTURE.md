@@ -7,7 +7,7 @@
 - scenes/world/main.tscn and scripts/core/main.gd own one live ArchiveOperation instance and coordinate opening, exploration and relay input. Opening completion and skip share one control handoff. Focus loss releases the pointer. Bindings are installed in InputMap on startup.
 - scripts/world/vesper.gd builds a seeded metre-scale terrace and non-playable skyline at runtime. forms.gd holds mesh, batching and collision helpers. The editor scene tree is sparse until Play. scenes/characters/elias.tscn owns the CharacterBody3D, collision probe, camera and skinned figure.
 - data/plans/archive.gd contains the authored catalogue. scripts/architect/archive_operation.gd validates selections, owns actor knowledge, transfer outcome, timestamps and event references, and returns history by value. Two ordered delivery windows preclude circular plans. Unmet conditions lapse without delivery. The UI keeps only drafts and submits validated transitions.
-- scripts/ui/relay.gd presents separate decision views. The concluding ledger is for the player. Explicit replay creates a new operation. Session persistence is in memory only.
+- scripts/ui/relay.gd presents separate decision views. The concluding ledger is for the player. Explicit replay creates a new operation. Director’s Cut adds browser checkpoints. See DIRECTOR_CUT.md.
 
 **Ownership and evolution** — Keep reusable interface scenes in ui/, authored operations in data/, art in assets/, playable sound in audio/ and engine tests in tests/. Leave redundant empty assets/audio and assets/music dormant. builds/ is ignored. As operations grow, move shared facts and event history to the containing session, namespace IDs by operation and add versioned saves when needed. Keep each operation’s own rules. Keep operation order flexible. All gameplay state and rules run client-side.
 
@@ -15,7 +15,7 @@
 
 Main suspends terrace collision and uses the same walker with a first-person camera for participant rooms. TransferRoom composes reusable surfaces, interactable stations and the booth door. The door's position is set before attachment. Its motion uses physics ticks. Space and elapsed cut completion share the handoff. Session decisions remain authoritative. TransferStory reads actor receipts and public facts. Adrian’s investigation runs within RESOLVED, appends its own events and leaves prior commitments intact. The relay holds drafts and presents the player-only review.
 
-Soundscape owns the transport, ambience and effects. Audio starts after the entry gesture. Browser suspension pauses the players. The shell caches only digest-versioned pack and runtime responses in secure contexts. Storage failure falls back to the network. No service worker or save system is required.
+Soundscape owns the transport, ambience and effects. Audio starts after the entry gesture. Browser suspension pauses the players. The shell caches only digest-versioned pack and runtime responses in secure contexts. Storage failure falls back to the network. The campaign uses separate local storage keys. No service worker is required.
 
 ## Browser boundary
 

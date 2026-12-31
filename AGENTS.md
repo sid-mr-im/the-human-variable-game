@@ -9,8 +9,16 @@ Original, browser-first psychological thriller. Elias Venn arranges circumstance
 - Prefer small composed scenes, data where useful and stable IDs. Keep the simulation separate from UI and one authoritative world across perspectives. No unrestricted language simulation, mandatory backend or multiplayer. Avoid speculative infrastructure.
 - Preserve the creative question, grounded intelligence, restrained contemporary Vesper, emotional original score and earned twists. Use original or appropriately licensed assets and record provenance and placeholders in docs/ASSETS.md. No borrowed characters, recordings, melodies or protected game assets.
 
+## Art and sound
+- Read docs/SCREENPLAY.md and docs/ART_DIRECTION.md before directing a scene. Keep the menu free of plot details. Introduce Vesper through the second bell. Give dialogue a separate speaker cue and distinguish thoughts, recordings and messages. Direct a performance for each line. Check voice and music on headphones and verify rendered eye matches. Record gaps honestly.
+
+## Motivation before agency
+- Assume a first-time player with no outside context. Introduce people through their actions, relationships and dialogue before assigning strategic roles. Before every major decision establish what is happening, why now, what this character wants, why it matters, why these options exist and what remains uncertain. Build anticipation and show consequences. Preserve mystery about motives and outcomes. Keep the situation and reason for choosing clear.
+- Use physical storytelling, cinematography and dialogue. Guidance can help navigation. Avoid substituting markers, tutorials, exposition or a codex for motivation. The ultimate acceptance test is an unaided first-time human playthrough. Ask the player to explain the story, current motivation and reasoning in their own words. Record confusion and revise. Automated coverage alone cannot establish comprehension.
+- Keep the illustrated, skippable and replayable opening, guided terrace and actor-specific objectives, physical POV travel, reduced motion and one control handoff. Preserve original music, independent choices and the earned finale. Validate versioned browser checkpoints across reload and browser restart, interrupted scenes, damage and unavailable storage. Keep campaign, revision and replay distinct.
+
 ## Competition freeze
-- The submitted Hosting release v1.0-rc and fallback v0.2b-fallback are frozen. No public deployment, replacement or rollback during review. The director-cut branch builds only to builds/preview and serves at http://127.0.0.1:8072/. This overrides the normal output path and earlier deployment authority.
+- The submitted Hosting release v1.0-rc and fallback v0.2b-fallback are frozen. No live deployment, replacement or rollback during review. The cinematic assignment authorises only a separate Firebase preview channel with a dedicated configuration pointing at builds/preview. The director-cut branch builds only to builds/preview and serves at http://127.0.0.1:8072/. This overrides the normal output path and earlier deployment authority.
 
 ## Permanent browser release contract
 

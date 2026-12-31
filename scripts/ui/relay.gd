@@ -14,6 +14,8 @@ signal stage_changed
 signal counsel_requested
 signal booth_requested
 signal finale_requested
+signal dialogue(text: String)
+signal committed
 signal volume_changed(value: float)
 const Story := preload("res://scripts/architect/transfer_story.gd")
 var station := ""
@@ -41,8 +43,8 @@ func begin(operation: Session) -> void:
 	channel = ""
 	contingency = ""
 	first.clear()
-	later = ""
-	alternate = ""
+	later = session.reserved
+	alternate = session.backup
 	choice = ""
 	paused = false
 	station = ""
@@ -51,6 +53,12 @@ func begin(operation: Session) -> void:
 
 func visit(id: String) -> void:
 	station = id
+	var line := Story.interaction(session,id)
+	if id == "notice" and session.counsel_active:
+		line += "\nAdrian\n“If I sign, they’ll see what I advised him to do. If I don’t, the register goes with the archive.”"
+	elif id == "deck" and not session.authorized_press.is_empty():
+		line += "\nNia\n“I’ve spent seven years reading what they said he did. I’m afraid I’ll hear them say it in his voice.”"
+	dialogue.emit(line)
 	choice = ""
 	paused = false
 	_refresh()
@@ -121,6 +129,8 @@ func _refresh() -> void:
 		_button(layout,"resume","Resume decision",cancel)
 		return
 
+	if not session.release.is_empty() and session.ending.is_empty():
+		strategy = true
 	if strategy:
 		_final_strategy(layout)
 		return
@@ -176,8 +186,8 @@ func _volume(value: float) -> void:
 
 func _planning() -> void:
 	UI.label(_left,"18:42   /   ARCHIVE      ·      %d OF 2 SIGNED MESSAGES" % first.size(),21,UI.MINT)
-	UI.label(_left,"Get the tape to Nia. The last cart leaves at 18:46.",28,UI.PAPER,true)
-	UI.label(_left,"Mara protects her crew. She can risk her name, seal a reel or stay to witness playback. She may just send the cart.",23,UI.DIM,true)
+	UI.label(_left,"Elias\n“The last cart leaves at 18:46. Two messages before Mara signs. One more for Nia after.”",28,UI.PAPER,true)
+	UI.label(_left,"“Mara runs the transfer. She’ll protect her crew. A signed report puts her name on the record.”",23,UI.DIM,true)
 	for id: String in Book.FIRST:
 		var active := first.has(id)
 		var prefix := "SEND    " if active else "+     "
@@ -186,7 +196,7 @@ func _planning() -> void:
 			button.disabled = true
 			button.tooltip_text = "Two sends before shift change. Withdraw a draft to free a slot."
 	UI.label(_right,"18:49   /   PRESS CHANNEL      ·      ONE FOLLOW-UP",21,UI.MINT)
-	UI.label(_right,"Nia wants to hear her father.",26)
+	UI.label(_right,"“Nia’s a reporter. They blamed her father. She’ll want to hear the tape herself.”",26)
 	UI.label(_right,"A case number opens a hearing. A claim slip opens a seal. A shelf number works during a recount or in a booked booth.",23,UI.DIM,true)
 	_followups(Book.LATER)
 	if later in ["receipt","case"]:
@@ -287,13 +297,13 @@ func _participant(layout: VBoxContainer) -> void:
 	UI.label(_left,Story.interaction(session,station),24,UI.PAPER,true)
 	if station == "notice" and session.counsel_active:
 		_right = _column(row)
-		UI.label(_right,"Adrian   /   “A preservation request puts my name on this. Again.”",25,UI.PAPER,true)
+		UI.label(_right,"Adrian\n“If I sign, they’ll see what I advised him to do. If I don’t, the register goes with the archive.”",25,UI.PAPER,true)
 		_button(_right,"request","File a preservation request",_counsel.bind("request"))
 		_button(_right,"retain","Keep my notes private",_counsel.bind("retain"))
 		return
 	if station=="deck" and not session.authorized_press.is_empty():
 		_right = _column(row)
-		UI.label(_right,"Nia   /   “Once I hear it, I can’t go back.”",24,UI.PAPER,true)
+		UI.label(_right,"Nia\n“I’ve spent seven years reading what they said he did. I’m afraid I’ll hear them say it in his voice.”",24,UI.PAPER,true)
 		_button(_right,"listen","Play the dispatch reel",_listen,false,true)
 		_button(_right,"walk_away","Leave the tape untouched",_decline)
 		return
@@ -365,7 +375,7 @@ func _revision() -> void:
 	_history()
 	UI.label(_right,"18:49    /    FOLLOW-UP FOR NIA",21,UI.MINT)
 	UI.label(_right,Book.ENGINEER[session.transfer].notice,27,UI.PAPER,true)
-	UI.label(_right,"Keep the queued message or select a replacement.",22,UI.DIM,true)
+	UI.label(_right,"Elias\n“The desk closes soon. Can Nia use what I queued?”",22,UI.DIM,true)
 	_followups(session.remaining())
 	_primary.text = "Send & play as Nia"
 	_status.text = "Mara’s decision is final. The first delivery stays in effect."
@@ -398,11 +408,12 @@ func _resolution(footer: Node) -> void:
 		_button(footer,"adrian","Play as Adrian",counsel_requested.emit)
 	else:
 		_button(footer,"finale","Final broadcast",_start_strategy)
-	_button(footer,"replay","Replay operation",replay_requested.emit)
+	_button(footer,"replay","Replay separately",replay_requested.emit)
 	_primary.text = "Return to terrace"
 
 
 func _start_strategy() -> void:
+	dialogue.emit("Elias\n“One last transmission before midnight. They’ll trace it to me. I need a way off this roof if they take the key.”")
 	strategy = true
 	_refresh()
 
@@ -421,7 +432,7 @@ func _final_strategy(layout: VBoxContainer) -> void:
 	if session.release.is_empty():
 		UI.label(layout,"23:41    /    ELIAS VENN    /    MERIDIAN TERRACE",23,UI.AMBER)
 		UI.label(layout,"The last broadcast",49)
-		UI.label(layout,"At midnight the tower shuts down. I can open the relay once. If they turn on me, they’ll have the key.",27,UI.PAPER,true)
+		UI.label(layout,"“One last transmission before midnight. They’ll trace it to me. I need a way off this roof if they take the key.”",27,UI.PAPER,true)
 		layout.add_child(columns)
 		_left = _column(columns)
 		_right = _column(columns)
@@ -456,11 +467,13 @@ func _final_strategy(layout: VBoxContainer) -> void:
 	else:
 		UI.label(_right,"I have no recording. I can report the missing minutes and the inquiry’s false account.",25,UI.PAPER,true)
 	_button(_right,"protect","Report the record only",_publish.bind("protect"))
-	UI.label(layout,"The newsroom will confront Elias on the terrace.",22,UI.DIM)
+	UI.label(layout,"Nia\n“We go live before midnight. Then I want Elias to answer for those messages.”",22,UI.DIM)
 
 
 func _broadcast() -> void:
 	if session.prepare_exit(contingency) and session.commit_broadcast(channel):
+		dialogue.emit("Nia\n“We go live before midnight. Then I want Elias to answer for those messages.”")
+		committed.emit()
 		_refresh()
 
 

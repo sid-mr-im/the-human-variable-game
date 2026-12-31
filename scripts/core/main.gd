@@ -3,7 +3,25 @@ extends Node3D
 const World := preload("res://scripts/world/vesper.gd")
 const Session := preload("res://scripts/architect/archive_operation.gd")
 const Relay := preload("res://scripts/ui/relay.gd")
-const INTRO_SECONDS := 5.2
+const Prologue := preload("res://scripts/ui/prologue.gd")
+const Checkpoint := preload("res://scripts/architect/checkpoint.gd")
+const INTRO_SECONDS := Prologue.DURATION + 3.6
+var comic := Prologue.new()
+var reduced := false
+var saved := {}
+var replaying := false
+var saved_count := -1
+var travel := false
+var departure := Transform3D.IDENTITY
+var arrival: Node3D
+var shutter := ColorRect.new()
+var travel_time := 0.0
+const Staff := preload("res://scripts/player/staff.gd")
+const CAST := {
+	"mara": preload("res://assets/characters/mara.glb"),
+	"nia": preload("res://assets/characters/nia.glb"),
+	"adrian": preload("res://assets/characters/adrian.glb")
+}
 const REACH := 2.05
 enum Mode { OPENING, WALK, RELAY, CUT, FINALE }
 const Finale := preload("res://scripts/world/finale_stage.gd")
@@ -49,6 +67,17 @@ func _ready() -> void:
 	relay.counsel_requested.connect(_start_counsel)
 	relay.booth_requested.connect(_open_booth)
 	relay.volume_changed.connect(sound.volume)
+	relay.volume_changed.connect(_volume_changed)
+	relay.committed.connect(_save)
+	comic.line_changed.connect(sound.speak)
+	relay.dialogue.connect(sound.speak)
+	$Interface.add_child(shutter)
+	shutter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shutter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shutter.color = Color("07141d")
+	shutter.hide()
+	$Interface.add_child(comic)
+	comic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(sound)
 	sound.change(0)
 	sound.volume(relay.volume)
@@ -65,6 +94,7 @@ func _ready() -> void:
 		$Interface.process_mode = Node.PROCESS_MODE_PAUSABLE
 		_capture(false)
 		inspect_web = JavaScriptBridge.eval("location.search==='?qa'",true)
+		_load_menu()
 		JavaScriptBridge.eval("window.terraceReady()",true)
 	else:
 		_capture(true)
@@ -77,6 +107,10 @@ func _process(delta: float) -> void:
 			if sound.active:
 				sound.suspend()
 			return
+		var action: String = JavaScriptBridge.eval("window.menuAction",true)
+		if not action.is_empty():
+			JavaScriptBridge.eval("window.menuAction=''",true)
+			_enter_game(action)
 		if not sound.active:
 			sound.resume()
 		if inspect_web: _report_web()
@@ -97,18 +131,30 @@ func _process(delta: float) -> void:
 			hud.indoor(room.prompt(player.position),captured,room.mara,room.counsel)
 		return
 	if mode == Mode.OPENING:
-		_frame_opening(minf(elapsed/INTRO_SECONDS,1.0))
+		comic.frame(elapsed,reduced)
+		if elapsed >= Prologue.PRESENT-4.3 and beat < 0:
+			beat = 0
+			sound.cue("deck")
+		_frame_opening(clampf((elapsed-Prologue.PRESENT)/16.3,0,1))
+		hud.visible = elapsed >= Prologue.PRESENT and elapsed < Prologue.DURATION
+		if elapsed >= Prologue.PRESENT+2.0 and beat < 1:
+			beat = 1
+			sound.cue("phone")
 		if elapsed >= INTRO_SECONDS:
 			finish_opening()
 	if mode != Mode.RELAY:
-		hud.update_view(mode == Mode.OPENING,elapsed,captured,can_interact(),
+		hud.update_view(mode == Mode.OPENING,maxf(0,elapsed-Prologue.PRESENT) if mode == Mode.OPENING else maxf(5.2,elapsed-Prologue.DURATION),captured,can_interact(),
 			player.camera,World.RELAY+Vector3.UP*1.94,Session.Book.TIMES[operation.stage])
 
 
 func _frame_opening(progress: float) -> void:
-	var t := smoothstep(0.0,1.0,progress)
-	opening.global_position = Vector3(-2.7,3.15,-5.8).lerp(player.camera.global_position,t)
-	opening.rotation = Vector3(0.057,-0.046,0).lerp(player.camera.global_rotation,t)
+	var t := 1.0 if reduced else smoothstep(0.0,1.0,progress)
+	opening.global_position = Vector3(-2.7,2.6,0.6).lerp(player.camera.global_position,t)
+	var focus := (World.RELAY+Vector3.UP*1.65).lerp(player.camera.global_position-player.camera.global_basis.z*8,t)
+	var portrait := smoothstep(0.2,0.52,t)*(1.0-smoothstep(0.52,0.94,t))
+	opening.look_at(focus.lerp(player.global_position+Vector3.UP*1.6,portrait*0.64))
+	if t >= 1.0:
+		opening.global_transform = player.camera.global_transform
 	opening.fov = lerpf(42.0,player.camera.fov,t)
 
 
@@ -116,7 +162,11 @@ func finish_opening() -> void:
 	if mode != Mode.OPENING:
 		return
 	mode = Mode.WALK
-	elapsed = INTRO_SECONDS
+	comic.hide()
+	hud.visible = true
+	sound.stop_speech()
+	elapsed = Prologue.DURATION+5.2
+	_save()
 	player.camera.make_current()
 	player.enabled = captured
 
@@ -187,6 +237,7 @@ func _input(event: InputEvent) -> void:
 					operation.inspect_file()
 				if id in ["file","notice","index","shelf","phone","board"]:
 					sound.cue("phone")
+				_save()
 				relay.visit(id)
 				room.read[id] = true
 				if id=="decision":
@@ -201,14 +252,17 @@ func _input(event: InputEvent) -> void:
 func _open_booth() -> void:
 	if not room or operation.authorized_press.is_empty():
 		return
+	_save()
 	room.open_door()
 	sound.cue("door")
 	_close_relay()
 
 
 func _start_finale() -> void:
+	sound.stop_speech()
 	if operation.ending.is_empty() or operation.survived or finale:
 		return
+	_save()
 	mode = Mode.FINALE
 	relay.visible = false
 	hud.visible = true
@@ -228,16 +282,19 @@ func _start_finale() -> void:
 
 
 func _frame_finale() -> void:
-	if elapsed >= Finale.STEP:
+	var step := maxf(Finale.STEP,sound.duration(finale.lines[shot])+0.45)
+	if elapsed >= step:
 		shot += 1
 		elapsed = 0
 		if shot >= finale.lines.size():
 			_next_finale()
 			return
-	finale.frame(shot,elapsed/Finale.STEP)
+	finale.speaker = sound.spoken
+	finale.frame(shot,elapsed/step)
 	if beat!=shot:
 		beat = shot
 		hud.subtitle(finale.lines[shot])
+		sound.speak(finale.lines[shot])
 		if not finale.credits and shot==9:
 			sound.cue("door")
 		if not finale.credits and shot==13:
@@ -248,8 +305,7 @@ func _frame_finale() -> void:
 		if not finale.credits and shot==16:
 			sound.target = -14
 			sound.bed.volume_db = -23
-			if sound.music.playing:
-				sound.music.seek(32.0)
+
 
 
 func _next_finale() -> void:
@@ -260,6 +316,7 @@ func _next_finale() -> void:
 		shot = 0
 		beat = -1
 		if finale.reveal:
+			_save()
 			sound.change(Session.Stage.PLAN)
 			sound.target = -22
 			sound.cue("door")
@@ -286,7 +343,9 @@ func _start_counsel() -> void:
 
 
 func _transition() -> void:
+	sound.stop_speech()
 	if room and room.counsel:
+		_save()
 		_return_to_terrace()
 		return
 	relay.visible = false
@@ -296,16 +355,33 @@ func _transition() -> void:
 	beat = -1
 	_capture(captured)
 	sound.change(operation.stage)
+	_save()
 	if operation.stage in [Session.Stage.ENGINEER, Session.Stage.PRESS] or operation.counsel_active:
+		departure = player.camera.global_transform
+		travel = not reduced
+		travel_time = 3.2 if travel else 0.0
 		_enter_room()
-		cut_length = 3.8
+		cut_length = (10.0 if operation.counsel_active else 6.0) + travel_time
+		if travel:
+			shutter.show()
+			$Vesper.show()
+			player.transform = terrace_pose
+			room.hide()
+			player.figure.show()
+			arrival = Staff.new()
+			room.add_child(arrival)
+			arrival.setup(CAST[operation.actor()],1.74)
+			arrival.position = Vector3(0,0.02,3.8)
+			arrival.rotation.y = PI
+			arrival.attentive = true
+			arrival.aim = Vector3(-1.8,0.9,2.3)
 		if not operation.mail().is_empty():
 			sound.cue("phone")
 	elif operation.stage == Session.Stage.REVISE:
 		room.show_transfer()
-		cut_length = 3.6
+		cut_length = maxf(3.6,sound.duration(Story.transfer_reaction(operation))+0.6)
 	else:
-		cut_length = 11.0 if operation.knows("nia","recording") else 6.0
+		cut_length = 7.3+sound.duration(Story.conclusion(operation)) if operation.knows("nia","recording") else 5.0
 		if operation.knows("nia","recording"):
 			room.open_door()
 			room.play_reel()
@@ -332,17 +408,52 @@ func _enter_room() -> void:
 	player.indoor = true
 
 
+func _travel_frame() -> void:
+	shutter.modulate.a = smoothstep(2.87,3.2,elapsed)
+	var t := smoothstep(0,1,elapsed/1.25)
+	var start := departure.origin
+	var destination := World.TOWER + Vector3(0,37,26)
+	if elapsed < 1.25:
+		opening.global_transform = departure
+		opening.position = start.lerp(start+Vector3(-3,6,4),t)
+		var target := terrace_pose.origin+Vector3.UP*1.45
+		var direction := (target-opening.position).normalized()
+		var destination_direction := (World.TOWER+Vector3.UP*37-opening.position).normalized()
+		opening.look_at(opening.position+direction.slerp(destination_direction,t))
+		opening.fov = lerpf(player.camera.fov,54,t)
+	else:
+		var flight := smoothstep(0,1,(elapsed-1.25)/1.95)
+		opening.position = (start+Vector3(-3,6,4)).lerp(destination,flight)
+		opening.position.y += sin(flight*PI)*18
+		opening.look_at(World.TOWER+Vector3.UP*37)
+		opening.fov = lerpf(54,34,flight)
+	if beat != 0:
+		beat = 0
+		hud.subtitle("VESPER    /    BROADCAST TOWER")
+
+
 func _frame_cut() -> void:
-	var t := smoothstep(0,1,elapsed/cut_length)
+	if travel and elapsed < travel_time:
+		_travel_frame()
+		return
+	if travel:
+		travel = false
+		$Vesper.hide()
+		player.figure.hide()
+		room.show()
+		player.position = Vector3(0,0.02,3.8)
+		beat = -1
+	var local_time := elapsed-travel_time
+	var t := smoothstep(0,1,local_time/(cut_length-travel_time))
 	var from := Vector3(-2.5,2.42,4.9)
 	var to := Vector3(0,1.55,3.8)
 	var focus := Vector3(0,1.25,-1.7)
-	var line := "MARA VALE    /    TRANSFER ROOM    /    18:46\nDecide what leaves on Leon’s cart." if room.mara else "NIA    /    PRESS GALLERY    /    18:51\nFind a way to hear your father’s dispatch tape."
+	var line := "Mara Vale    ·    Transfer room    ·    18:46\n“Leon, give me a minute. Once I sign, the cart goes.”" if room.mara else "Nia    ·    Press gallery    ·    18:51    ·    Thought\n“They blamed Dad. I want to hear what he actually said.”"
 	var next_beat := 0
 	if room.counsel:
-		line = "ADRIAN    /    LEGAL RECORDS    /    18:56\nCompare the transfer register with your client’s file."
-		if elapsed > 1.65:
-			line = "Adrian   /   “Seven years. They’ve finally changed the form.\nThey’ve added a box for complaints.”"
+		line = "Adrian    ·    Legal records    ·    18:56\n“I told him to settle. Tonight I can still save the register.”"
+		if local_time > 4.9:
+			line = "Adrian\n“Seven years. They’ve finally changed the form.\nThey’ve added a box for complaints.”"
 			next_beat = 1
 	elif operation.stage == Session.Stage.REVISE:
 		from = Vector3(-2.7,1.47,0.3)
@@ -358,9 +469,9 @@ func _frame_cut() -> void:
 		to = Vector3(0.35,1.44,-4.91)
 		focus = Vector3(0,1.41,-5.95)
 		if room.playback:
-			line = "DISPATCH   /   “Eastbank is still waiting.”"
+			line = "Dispatcher   ·   Recording\n“Eastbank is still waiting.”"
 			if elapsed > 2.7:
-				line = "DISPATCH   /   “Keep the buses at the Exchange.”"
+				line = "Control   ·   Recording\n“Keep the buses at the Exchange.”"
 				next_beat = 1
 			if elapsed > 5.4:
 				line = Story.conclusion(operation)
@@ -372,19 +483,37 @@ func _frame_cut() -> void:
 			from = Vector3(-0.8,1.47,0.5)
 			to = Vector3(-0.2,1.56,0)
 			focus = Vector3(0.68,1.5,-2.13)
-		if elapsed > cut_length-3.0:
+		if elapsed > cut_length-1.4:
 			line = "18:56    /    LEGAL RECORDS    /    ADRIAN"
 			next_beat = 3
-	elif elapsed > 1.65:
-		line = "Mara   /   “No messages. It’s just me and that cart.”" if operation.mail().is_empty() and room.mara else ("Nia   /   “Nothing on my phone. Let’s see what’s on the board.”" if operation.mail().is_empty() else operation.mail()[0])
+	elif local_time > 4.0:
+		line = "Mara\n“No messages. It’s just me and that cart.”" if operation.mail().is_empty() and room.mara else ("Nia\n“Nothing on my phone. Let’s see what’s on the board.”" if operation.mail().is_empty() else "Incoming message\n"+operation.mail()[0])
 		next_beat = 1
 	if not room.counsel and operation.stage in [Session.Stage.ENGINEER,Session.Stage.PRESS]:
 		focus = Vector3(0.85,1.5,-2.13)
-	opening.position = from.lerp(to,t)
-	opening.look_at(focus)
-	opening.fov = lerpf(56,44,t)
+	if arrival:
+		var approach := smoothstep(0,1,local_time/3.25)
+		opening.position = Vector3(1.35,1.74,1.25).lerp(eyes.global_position+Vector3(0,0,0.19),approach)
+		opening.look_at(Vector3(0,1.55,3.8))
+		opening.fov = lerpf(61,eyes.fov,approach)
+		if local_time > 2.7:
+			arrival.aim = Vector3(0,1.55,0)
+		shutter.modulate.a = maxf(1-smoothstep(0,0.3,local_time),1-smoothstep(0.0,0.24,absf(local_time-3.25)))
+		if local_time >= 3.25:
+			arrival.hide()
+			opening.global_transform = eyes.global_transform
+			opening.fov = eyes.fov
+	elif reduced:
+		opening.position = from
+		opening.look_at(focus)
+		opening.fov = 58
+	else:
+		opening.position = from.lerp(to,t)
+		opening.look_at(focus)
+		opening.fov = lerpf(56,44,t)
 	if beat != next_beat:
 		hud.subtitle(line)
+		sound.speak(line)
 		beat = next_beat
 	if elapsed >= cut_length:
 		_finish_cut()
@@ -393,7 +522,18 @@ func _frame_cut() -> void:
 func _finish_cut() -> void:
 	if mode != Mode.CUT:
 		return
+	sound.stop_speech()
+	shutter.hide()
 	if operation.stage in [Session.Stage.ENGINEER, Session.Stage.PRESS] or operation.counsel_active:
+		travel = false
+		travel_time = 0
+		$Vesper.hide()
+		room.show()
+		player.position = Vector3(0,0.02,3.8)
+		player.figure.hide()
+		if arrival:
+			arrival.queue_free()
+			arrival = null
 		mode = Mode.WALK
 		eyes.make_current()
 		if not OS.has_feature("web"):
@@ -421,15 +561,21 @@ func _return_to_terrace() -> void:
 
 
 func _open_relay() -> void:
+	_save()
 	mode = Mode.RELAY
 	_capture(false)
 	hud.visible = false
 	if relay.session == null:
 		relay.begin(operation)
 	relay.visible = true
+	if operation.stage == Session.Stage.PLAN:
+		sound.speak("Elias\n“Mara runs the transfer. She’ll protect her crew. A signed report puts her name on the record.”")
+	elif operation.stage == Session.Stage.REVISE:
+		sound.speak("Elias\n“The desk closes soon. Can Nia use what I queued?”")
 
 
 func _close_relay() -> void:
+	sound.stop_speech()
 	relay.visible = false
 	mode = Mode.WALK
 	hud.visible = true
@@ -442,6 +588,7 @@ func _close_relay() -> void:
 
 func _replay() -> void:
 	if operation.stage == Session.Stage.RESOLVED:
+		replaying = true
 		operation = Session.new()
 		sound.change(0)
 		relay.begin(operation)
@@ -460,10 +607,85 @@ func _report_web() -> void:
 			if item.is_visible_in_tree() and not item.disabled:
 				var center := item.get_global_rect().get_center()/relay.size
 				buttons[item.name] = [center.x,center.y]
-	var info := {"mode":mode,"door":room.door.position.x if room and room.door else 0.0,"shot":shot,"chapter":("reveal" if finale.reveal else ("credits" if finale.credits else "confrontation")) if finale else "","station":room.closest(player.position) if room else "",
+	var info := {"speaker":sound.spoken,"speech":sound.speech.get_playback_position(),"elapsed":elapsed,"travel":travel,"mode":mode,"door":room.door.position.x if room and room.door else 0.0,"shot":shot,"chapter":("reveal" if finale.reveal else ("credits" if finale.credits else "confrontation")) if finale else "","station":room.closest(player.position) if room else "",
 		"audio":sound.music.get_playback_position(),"yaw":player.pivot.rotation.y,
 		"y":player.position.y,"w":Input.is_action_pressed("forward"),
 		"collisions":player.get_slide_collision_count(),"x":player.position.x,
 		"z":player.position.z,"stage":operation.stage,
 		"fps":Engine.get_frames_per_second(),"frame":Engine.get_frames_drawn(),"captured":captured,"near":can_interact(),"speed":player.velocity.length(),"buttons":buttons}
 	JavaScriptBridge.eval("window.thv="+JSON.stringify(info),true)
+
+
+func _load_menu() -> void:
+	var warning := ""
+	var slot := -1
+	for index in 2:
+		var raw: String = JavaScriptBridge.eval("window.loadCampaign(%d)" % index,true)
+		if raw.is_empty():
+			continue
+		saved = Checkpoint.decode(raw)
+		if not saved.is_empty():
+			slot = index
+			break
+		warning = "Save damaged. No valid checkpoint found."
+	if slot == 1:
+		warning = "Recovered the previous checkpoint."
+	var complete: bool = slot >= 0 and saved.session.survived
+	JavaScriptBridge.eval("window.menuReady(%d,%s,%s)" % [slot,str(complete),JSON.stringify(warning)],true)
+
+
+func _volume_changed(value: float) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.write('thv.volume',String(%f))" % value,true)
+
+
+func _enter_game(action: String) -> void:
+	reduced = JavaScriptBridge.eval("document.querySelector('#motion').checked",true)
+	sound.dialogue_volume(JavaScriptBridge.eval("Number(document.querySelector('#dialogue').value)",true))
+	relay.volume = JavaScriptBridge.eval("Number(document.querySelector('#volume').value)",true)
+	sound.volume(relay.volume)
+	if action == "resume":
+		return
+	replaying = action == "replay"
+	if action != "continue":
+		_save()
+		return
+	operation = saved.session
+	saved_count = operation.actions.size()
+	var pose: Array = saved.pose
+	player.position = Vector3(pose[0],0.015,pose[1])
+	player.pivot.rotation.y = pose[2]
+	player.arm.rotation.x = pose[3]
+	comic.hide()
+	hud.visible = true
+	sound.stop_speech()
+	elapsed = Prologue.DURATION+5.2
+	if operation.stage == Session.Stage.PLAN:
+		finish_opening()
+		return
+	relay.begin(operation)
+	sound.change(operation.stage)
+	if operation.actor() in ["mara","nia","adrian"]:
+		_enter_room()
+		if operation.stage == Session.Stage.PRESS and not operation.authorized_press.is_empty():
+			room.open_door()
+		mode = Mode.CUT
+		_finish_cut()
+	elif not operation.ending.is_empty() and not operation.survived:
+		_start_finale()
+	else:
+		player.camera.make_current()
+		_open_relay()
+
+
+func _save() -> void:
+	if not OS.has_feature("web") or replaying or saved_count == operation.actions.size():
+		return
+	var pos: Vector3 = terrace_pose.origin if room else player.position
+	var yaw: float = terrace_yaw if room else player.pivot.rotation.y
+	var pitch: float = terrace_pitch if room else player.arm.rotation.x
+	var raw := Checkpoint.encode(operation,[pos.x,pos.z,wrapf(yaw,-PI,PI),pitch])
+	if JavaScriptBridge.eval("window.saveCampaign("+JSON.stringify(raw)+")",true):
+		saved_count = operation.actions.size()
+	else:
+		hud.storage_warning()

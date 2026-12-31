@@ -76,3 +76,14 @@ The route harness now walks up to each colleague and uses E. It exercises a revi
 The operation suite tests both routes down, both audit recipients, both counsel choices and both publication choices with and without playback. A missing tape blocks audio publication. The graphical sequence checks skip through confrontation, credits and reveal, then verifies a new run starts cleanly. The browser harness takes the full proof route through the confrontation and skips the separate refusal sequence. It retains the original four transfer routes and checks the entry gesture, WebAudio, recapture, resize and repeated payload transfers.
 
 Final sprint local build v-558453594863b56f5ac4 passed 19,458 checks on both headless and graphical Godot 4.8. Chrome and Firefox played the full proof confrontation and skipped the refusal ending, then replayed the remaining transfer routes. Firefox also exercised the separate voices and order endings. The cold compressed payload was about 49.8 MB. Chrome movement averaged 128.8 frame callbacks per second with 8.4 ms p95. Firefox used synthetic blur when automation masked the tab switch and warned about worklet timeouts during navigation. Verify audible playback on a returning Firefox session independently. These tests are automated, with no claim of a timed human playthrough.
+
+
+## 005A
+
+Run node tests/continuation.cjs on a graphical desktop and repeat with
+--firefox. Use a new Windows profile. Check the second bell, inquiry,
+message, title and transfer of control in order. Check the last portrait
+and first playable frame at each handoff. Compare the spoken words with
+the subtitle, the recording and the manifest. Repeat with dialogue muted.
+Use a new human player to evaluate motivation before agency. Record
+the interpretation before offering a hint. See SCREENPLAY.md.

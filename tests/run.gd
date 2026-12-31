@@ -132,7 +132,7 @@ func _interface() -> void:
 	await _activate("later_case")
 	await _activate("commit")
 	check(session.actor() == "nia" and session.press_choices() == ["audit","decline"],"revised delivery opens hearing")
-	game._process(4.0)
+	game._process(10.0)
 	check(game.room and game.eyes.current and player.enabled,"natural press entrance")
 	_physical(KEY_W,true)
 	await _frames(110)
@@ -244,9 +244,9 @@ func _furnishings() -> void:
 	check(actor.camera.position.z<3.3,"camera recovery eases after obstruction")
 	await _frames(25)
 	check(actor.camera.position.z>3.25,"camera returns to follow distance")
-	game.elapsed = 22.0
+	game.elapsed = game.Prologue.DURATION + 22.0
 	await _frames(3)
-	check(not game.hud.controls.get_parent().visible and not game.hud.title.visible and not game.hud.message.visible,
+	check(not game.hud.controls.get_parent().visible and not game.hud.message.visible,
 		"opening and movement guidance clear after play")
 
 

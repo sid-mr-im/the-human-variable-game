@@ -14,7 +14,9 @@ for name in payload:
     if not file.stat().st_size:
         raise SystemExit(f"Empty export {name}")
     digest.update(hashlib.sha256(file.read_bytes()).digest())
-cover = Path("web/vesper.jpg")
+cover = Path("web/director.jpg")
+theme = Path("audio/score.mp3")
+digest.update(hashlib.sha256(theme.read_bytes()).digest())
 digest.update(hashlib.sha256(cover.read_bytes()).digest())
 version = "v-" + digest.hexdigest()[:20]
 target = Path("builds/preview")
@@ -22,6 +24,7 @@ release = stage / "release"
 bundle = release / version
 bundle.mkdir(parents=True)
 (bundle / cover.name).write_bytes(cover.read_bytes())
+(bundle / "theme.mp3").write_bytes(theme.read_bytes())
 for name in payload:
     (stage / name).rename(bundle / name)
 (stage / "notices.txt").rename(release / "notices.txt")

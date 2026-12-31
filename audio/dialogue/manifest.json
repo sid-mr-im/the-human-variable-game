@@ -1,0 +1,1103 @@
+{
+  "child_ac3d721f2d": {
+    "speaker": "Child",
+    "text": "Mum, that's our bus.",
+    "voice": "af_sky",
+    "direction": "sudden recognition",
+    "phrases": [
+      [
+        "Mum!",
+        1.19,
+        110
+      ],
+      [
+        "That's our bus!",
+        1.09,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/child_ac3d721f2d.mp3",
+    "duration": 1.86
+  },
+  "parent_d4bb580b14": {
+    "speaker": "Parent",
+    "text": "It is. Wave at him.",
+    "voice": "af_sarah",
+    "direction": "bright invitation, then urgency",
+    "phrases": [
+      [
+        "It is!",
+        1.08,
+        90
+      ],
+      [
+        "Wave at him!",
+        1.12,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/parent_d4bb580b14.mp3",
+    "duration": 1.614
+  },
+  "child_441a4a4b9f": {
+    "speaker": "Child",
+    "text": "He saw us.",
+    "voice": "af_sky",
+    "direction": "quiet disbelief",
+    "phrases": [
+      [
+        "He... saw us.",
+        0.85,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/child_441a4a4b9f.mp3",
+    "duration": 1.339
+  },
+  "inquiry_chair_a94a4e7187": {
+    "speaker": "Inquiry chair",
+    "text": "A fault sent the buses to the financial district. The dispatcher failed to correct it.",
+    "voice": "bm_lewis",
+    "speed": 0.96,
+    "direction": "detached, formal",
+    "asset": "res://audio/dialogue/inquiry_chair_a94a4e7187.mp3",
+    "duration": 5.751
+  },
+  "nia_8b5c71090b": {
+    "speaker": "Nia",
+    "text": "Dad, tell them what you told me.",
+    "voice": "af_heart",
+    "direction": "urgent whisper",
+    "phrases": [
+      [
+        "Dad...",
+        0.85,
+        220
+      ],
+      [
+        "Tell them what you told me.",
+        1.08,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/nia_8b5c71090b.mp3",
+    "duration": 2.361
+  },
+  "inquiry_chair_78847df68c": {
+    "speaker": "Inquiry chair",
+    "text": "The recording is missing. We have the written log.",
+    "voice": "bm_lewis",
+    "speed": 0.96,
+    "direction": "detached, formal",
+    "asset": "res://audio/dialogue/inquiry_chair_78847df68c.mp3",
+    "duration": 3.197
+  },
+  "elias_9c0170b046": {
+    "speaker": "Elias",
+    "text": "Four minutes. If Mara signs that cart out, Nia loses her last chance to hear her father.",
+    "voice": "bm_george",
+    "direction": "counting down, then a moment of doubt",
+    "phrases": [
+      [
+        "Four minutes.",
+        0.91,
+        300
+      ],
+      [
+        "If Mara signs that cart out...",
+        1.02,
+        220
+      ],
+      [
+        "Nia loses her last chance to hear her father.",
+        0.96,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/elias_9c0170b046.mp3",
+    "duration": 7.023
+  },
+  "elias_d4151bbe0a": {
+    "speaker": "Elias",
+    "text": "Mara, you can stop it. I just need you to look.",
+    "voice": "bm_george",
+    "direction": "close, confiding",
+    "phrases": [
+      [
+        "Mara...",
+        0.89,
+        200
+      ],
+      [
+        "You can stop it.",
+        0.92,
+        170
+      ],
+      [
+        "I just need you to look.",
+        0.97,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/elias_d4151bbe0a.mp3",
+    "duration": 4.402
+  },
+  "elias_d91e3b1776": {
+    "speaker": "Elias",
+    "text": "Mara runs the transfer. She'll protect her crew. A signed report puts her name on the record.",
+    "voice": "bm_george",
+    "speed": 0.93,
+    "direction": "measured, quiet certainty",
+    "asset": "res://audio/dialogue/elias_d91e3b1776.mp3",
+    "duration": 6.453
+  },
+  "elias_505f45664e": {
+    "speaker": "Elias",
+    "text": "Nia's a reporter. They blamed her father. She'll want to hear the tape herself.",
+    "voice": "bm_george",
+    "speed": 0.93,
+    "direction": "measured, quiet certainty",
+    "asset": "res://audio/dialogue/elias_505f45664e.mp3",
+    "duration": 5.201
+  },
+  "mara_f6dd1a57ec": {
+    "speaker": "Mara",
+    "text": "Leon, give me a minute. Once I sign, the cart goes.",
+    "voice": "af_bella",
+    "direction": "quick interruption, then warning",
+    "phrases": [
+      [
+        "Leon, give me a minute!",
+        1.11,
+        150
+      ],
+      [
+        "Once I sign...",
+        0.94,
+        190
+      ],
+      [
+        "the cart goes.",
+        0.93,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/mara_f6dd1a57ec.mp3",
+    "duration": 3.743
+  },
+  "leon_f460442064": {
+    "speaker": "Leon",
+    "text": "Seven o'clock train. Apparently that's a scheduling preference.",
+    "voice": "am_michael",
+    "direction": "dry, impatient",
+    "phrases": [
+      [
+        "Seven o'clock train.",
+        1.05,
+        320
+      ],
+      [
+        "Apparently that's a scheduling preference.",
+        1.12,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/leon_f460442064.mp3",
+    "duration": 4.031
+  },
+  "mara_9dae1a73ad": {
+    "speaker": "Mara",
+    "text": "I sign for every reel. If the count's wrong, it's my crew they'll question.",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_9dae1a73ad.mp3",
+    "duration": 4.458
+  },
+  "mara_eb284b85d3": {
+    "speaker": "Mara",
+    "text": "The new index skips nine minutes. I could file both.",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_eb284b85d3.mp3",
+    "duration": 3.277
+  },
+  "mara_6fe74a5b17": {
+    "speaker": "Mara",
+    "text": "Hold on. I need to check six B.",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_6fe74a5b17.mp3",
+    "duration": 2.297
+  },
+  "leon_3cf1e34f59": {
+    "speaker": "Leon",
+    "text": "Booth Four's booked. You staying?",
+    "voice": "am_michael",
+    "speed": 1.06,
+    "direction": "dry, hurried",
+    "asset": "res://audio/dialogue/leon_3cf1e34f59.mp3",
+    "duration": 1.965
+  },
+  "leon_f3abe6fb22": {
+    "speaker": "Leon",
+    "text": "All right. I'll put your signed report on the board.",
+    "voice": "am_michael",
+    "speed": 1.06,
+    "direction": "dry, hurried",
+    "asset": "res://audio/dialogue/leon_f3abe6fb22.mp3",
+    "duration": 2.943
+  },
+  "leon_a8bd71d58a": {
+    "speaker": "Leon",
+    "text": "One reel stays. I'll take the rest.",
+    "voice": "am_michael",
+    "speed": 1.06,
+    "direction": "dry, hurried",
+    "asset": "res://audio/dialogue/leon_a8bd71d58a.mp3",
+    "duration": 2.329
+  },
+  "leon_7328e85f80": {
+    "speaker": "Leon",
+    "text": "I'll drive. You've got someone waiting in Four.",
+    "voice": "am_michael",
+    "speed": 1.06,
+    "direction": "dry, hurried",
+    "asset": "res://audio/dialogue/leon_7328e85f80.mp3",
+    "duration": 2.796
+  },
+  "leon_ead72c28fc": {
+    "speaker": "Leon",
+    "text": "Again? Fine. Start at the top.",
+    "voice": "am_michael",
+    "speed": 1.06,
+    "direction": "dry, hurried",
+    "asset": "res://audio/dialogue/leon_ead72c28fc.mp3",
+    "duration": 2.045
+  },
+  "leon_2f4747dea9": {
+    "speaker": "Leon",
+    "text": "Thanks, Mara. I'll close the desk.",
+    "voice": "am_michael",
+    "speed": 1.06,
+    "direction": "dry, hurried",
+    "asset": "res://audio/dialogue/leon_2f4747dea9.mp3",
+    "duration": 2.269
+  },
+  "elias_155ef4fbbc": {
+    "speaker": "Elias",
+    "text": "The desk closes soon. Can Nia use what I queued?",
+    "voice": "bm_george",
+    "speed": 0.93,
+    "direction": "measured, quiet certainty",
+    "asset": "res://audio/dialogue/elias_155ef4fbbc.mp3",
+    "duration": 3.63
+  },
+  "nia_a65c211db3": {
+    "speaker": "Nia",
+    "text": "They blamed Dad. I want to hear what he actually said.",
+    "voice": "af_heart",
+    "direction": "anger contained under grief",
+    "phrases": [
+      [
+        "They blamed Dad.",
+        0.93,
+        250
+      ],
+      [
+        "I want to hear what he actually said.",
+        1.04,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/nia_a65c211db3.mp3",
+    "duration": 3.183
+  },
+  "inez_8bfe47a4a6": {
+    "speaker": "Inez",
+    "text": "There's a hearing. If you sign in, both names go on the public file.",
+    "voice": "bf_emma",
+    "speed": 1.02,
+    "direction": "careful, sympathetic",
+    "asset": "res://audio/dialogue/inez_8bfe47a4a6.mp3",
+    "duration": 3.549
+  },
+  "inez_3c2b84b5d8": {
+    "speaker": "Inez",
+    "text": "A sealed reel came down. I need the original claim slip.",
+    "voice": "bf_emma",
+    "speed": 1.02,
+    "direction": "careful, sympathetic",
+    "asset": "res://audio/dialogue/inez_3c2b84b5d8.mp3",
+    "duration": 3.549
+  },
+  "inez_07f41664f2": {
+    "speaker": "Inez",
+    "text": "Mara's waiting in Four. She asked for an index or a shelf reference.",
+    "voice": "bf_emma",
+    "speed": 1.02,
+    "direction": "careful, sympathetic",
+    "asset": "res://audio/dialogue/inez_07f41664f2.mp3",
+    "duration": 3.916
+  },
+  "inez_9a8b298aa5": {
+    "speaker": "Inez",
+    "text": "They're counting again. Give me a shelf number and your press card.",
+    "voice": "bf_emma",
+    "speed": 1.02,
+    "direction": "careful, sympathetic",
+    "asset": "res://audio/dialogue/inez_9a8b298aa5.mp3",
+    "duration": 3.451
+  },
+  "inez_d3708ee514": {
+    "speaker": "Inez",
+    "text": "The cart's downstairs. I'm sorry, Nia. I can't bring it back.",
+    "voice": "bf_emma",
+    "speed": 1.02,
+    "direction": "careful, sympathetic",
+    "asset": "res://audio/dialogue/inez_d3708ee514.mp3",
+    "duration": 3.452
+  },
+  "nia_bb5a85126d": {
+    "speaker": "Nia",
+    "text": "They blamed my father for the buses. I want to hear the dispatch tape.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_bb5a85126d.mp3",
+    "duration": 4.184
+  },
+  "nia_6987828c86": {
+    "speaker": "Nia",
+    "text": "There are initials on the back. I'll keep them off the record.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_6987828c86.mp3",
+    "duration": 3.38
+  },
+  "nia_b9b6146b58": {
+    "speaker": "Nia",
+    "text": "I wonder if Mara will recognise his voice.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_b9b6146b58.mp3",
+    "duration": 2.775
+  },
+  "nia_caf0b30f7e": {
+    "speaker": "Nia",
+    "text": "I'll have to tell her why I'm here.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_caf0b30f7e.mp3",
+    "duration": 1.794
+  },
+  "nia_b07f843b62": {
+    "speaker": "Nia",
+    "text": "I've spent seven years reading what they said he did. I'm afraid I'll hear them say it in his voice.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_b07f843b62.mp3",
+    "duration": 5.598
+  },
+  "dispatcher_688ffed96c": {
+    "speaker": "Dispatcher",
+    "text": "Eastbank is still waiting.",
+    "voice": "am_adam",
+    "speed": 0.98,
+    "direction": "urgent, tired",
+    "asset": "res://audio/dialogue/dispatcher_688ffed96c.mp3",
+    "duration": 1.606
+  },
+  "control_7925efc4e0": {
+    "speaker": "Control",
+    "text": "Keep the buses at the Exchange.",
+    "voice": "am_onyx",
+    "speed": 0.92,
+    "direction": "clipped, firm",
+    "asset": "res://audio/dialogue/control_7925efc4e0.mp3",
+    "duration": 2.877
+  },
+  "nia_aa8030e193": {
+    "speaker": "Nia",
+    "text": "That's Dad. And now both our names are on the file.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_aa8030e193.mp3",
+    "duration": 2.86
+  },
+  "nia_6b58e55bbc": {
+    "speaker": "Nia",
+    "text": "Dad. I'd forgotten how tired you sounded.",
+    "voice": "af_heart",
+    "direction": "recognition, a breath, grief",
+    "phrases": [
+      [
+        "Dad...",
+        0.82,
+        480
+      ],
+      [
+        "I'd forgotten how tired you sounded.",
+        0.89,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/nia_6b58e55bbc.mp3",
+    "duration": 3.319
+  },
+  "nia_8658a9f0b3": {
+    "speaker": "Nia",
+    "text": "Dad. You were still asking for the buses.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_8658a9f0b3.mp3",
+    "duration": 2.459
+  },
+  "nia_fdb5943294": {
+    "speaker": "Nia",
+    "text": "That's my father.",
+    "voice": "af_heart",
+    "direction": "voice catching",
+    "phrases": [
+      [
+        "That's... my father.",
+        0.87,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/nia_fdb5943294.mp3",
+    "duration": 1.441
+  },
+  "mara_1723ca8ee5": {
+    "speaker": "Mara",
+    "text": "The one asking about Eastbank?",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_1723ca8ee5.mp3",
+    "duration": 1.715
+  },
+  "nia_5f9a2b7956": {
+    "speaker": "Nia",
+    "text": "Yes.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_5f9a2b7956.mp3",
+    "duration": 0.781
+  },
+  "nia_1d707ad7a4": {
+    "speaker": "Nia",
+    "text": "I can't do this tonight.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_1d707ad7a4.mp3",
+    "duration": 1.461
+  },
+  "nia_0dc2430f36": {
+    "speaker": "Nia",
+    "text": "Leave my name off the register.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_0dc2430f36.mp3",
+    "duration": 2.018
+  },
+  "adrian_3b8cd7ad7d": {
+    "speaker": "Adrian",
+    "text": "I told him to settle. Tonight I can still save the register.",
+    "voice": "bm_daniel",
+    "direction": "regret shifts to resolve",
+    "phrases": [
+      [
+        "I told him to settle.",
+        0.92,
+        390
+      ],
+      [
+        "Tonight, I can still save the register.",
+        1.04,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/adrian_3b8cd7ad7d.mp3",
+    "duration": 4.547
+  },
+  "adrian_487bee5443": {
+    "speaker": "Adrian",
+    "text": "Seven years. They've finally changed the form. They've added a box for complaints.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_487bee5443.mp3",
+    "duration": 4.33
+  },
+  "adrian_07185f5522": {
+    "speaker": "Adrian",
+    "text": "I represented Nia's father. I let them call it a malfunction.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_07185f5522.mp3",
+    "duration": 3.708
+  },
+  "adrian_fddb67de1c": {
+    "speaker": "Adrian",
+    "text": "A public discrepancy. The register could authenticate my copy of the routing order.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_fddb67de1c.mp3",
+    "duration": 4.988
+  },
+  "adrian_a7afca7df7": {
+    "speaker": "Adrian",
+    "text": "The cart's gone. If they keep the register, I can still check the routing order.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_a7afca7df7.mp3",
+    "duration": 4.17
+  },
+  "adrian_cddfb3430e": {
+    "speaker": "Adrian",
+    "text": "My copy of the routing order names Saye. I need the register to prove it.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_cddfb3430e.mp3",
+    "duration": 4.141
+  },
+  "adrian_9a351f9b7a": {
+    "speaker": "Adrian",
+    "text": "If I sign, they'll see what I advised him to do. If I don't, the register goes with the archive.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_9a351f9b7a.mp3",
+    "duration": 5.433
+  },
+  "elias_30b89570f1": {
+    "speaker": "Elias",
+    "text": "One last transmission before midnight. They'll trace it to me. I need a way off this roof if they take the key.",
+    "voice": "bm_george",
+    "speed": 0.93,
+    "direction": "measured, quiet certainty",
+    "asset": "res://audio/dialogue/elias_30b89570f1.mp3",
+    "duration": 7.017
+  },
+  "nia_32e74f6d21": {
+    "speaker": "Nia",
+    "text": "We go live before midnight. Then I want Elias to answer for those messages.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_32e74f6d21.mp3",
+    "duration": 4.818
+  },
+  "adrian_11928eaaf5": {
+    "speaker": "Adrian",
+    "text": "I checked the signature on the relay. Elias Venn. You could at least have used a pen name.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_11928eaaf5.mp3",
+    "duration": 4.885
+  },
+  "mara_a4429e1452": {
+    "speaker": "Mara",
+    "text": "You booked the booth. You knew I'd stay.",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_a4429e1452.mp3",
+    "duration": 2.11
+  },
+  "mara_4af602451a": {
+    "speaker": "Mara",
+    "text": "Venn. You sent that message.",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_4af602451a.mp3",
+    "duration": 1.883
+  },
+  "mara_dfda6abed9": {
+    "speaker": "Mara",
+    "text": "You went straight to the press. I didn't even know there was a tape.",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_dfda6abed9.mp3",
+    "duration": 3.303
+  },
+  "nia_c84e3f5459": {
+    "speaker": "Nia",
+    "text": "I put both our names on the file. You kept yours off.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_c84e3f5459.mp3",
+    "duration": 3.307
+  },
+  "nia_e9d96b476d": {
+    "speaker": "Nia",
+    "text": "I thought I was protecting her. You knew whose initials were on it.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_e9d96b476d.mp3",
+    "duration": 3.521
+  },
+  "nia_2162277f60": {
+    "speaker": "Nia",
+    "text": "Mara heard him with me. That was mine to tell her.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_2162277f60.mp3",
+    "duration": 3.026
+  },
+  "nia_83a59b32b3": {
+    "speaker": "Nia",
+    "text": "You got me to put my press card on the line. For him.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_83a59b32b3.mp3",
+    "duration": 3.127
+  },
+  "nia_4f330d5e90": {
+    "speaker": "Nia",
+    "text": "I came for my father. You don't get to decide what I hear.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_4f330d5e90.mp3",
+    "duration": 3.437
+  },
+  "adrian_a819e8f8ef": {
+    "speaker": "Adrian",
+    "text": "Your father asked me to fight. I told him to take the settlement. I was afraid I'd lose.",
+    "voice": "bm_daniel",
+    "direction": "trying to confess",
+    "phrases": [
+      [
+        "Your father asked me to fight.",
+        1.01,
+        210
+      ],
+      [
+        "I told him to take the settlement.",
+        1.03,
+        320
+      ],
+      [
+        "I was afraid I'd lose.",
+        0.9,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/adrian_a819e8f8ef.mp3",
+    "duration": 6.467
+  },
+  "adrian_5dc7c3f284": {
+    "speaker": "Adrian",
+    "text": "The register matches my copy. Saye signed it. They chose the Exchange over Eastbank.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_5dc7c3f284.mp3",
+    "duration": 4.924
+  },
+  "adrian_febf83bc00": {
+    "speaker": "Adrian",
+    "text": "I kept my copy private. Without that register, I can't prove who signed it.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_febf83bc00.mp3",
+    "duration": 4.409
+  },
+  "nia_9de767564d": {
+    "speaker": "Nia",
+    "text": "I'm putting the voices on air.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_9de767564d.mp3",
+    "duration": 1.799
+  },
+  "nia_5ff9eb854c": {
+    "speaker": "Nia",
+    "text": "I'm telling them what we can prove. That's enough.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_5ff9eb854c.mp3",
+    "duration": 2.77
+  },
+  "mara_e22f3c1af4": {
+    "speaker": "Mara",
+    "text": "I heard him too. Don't let them tell you otherwise.",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_e22f3c1af4.mp3",
+    "duration": 2.891
+  },
+  "mara_fa36818c72": {
+    "speaker": "Mara",
+    "text": "Whatever happens, that transfer was my call.",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_fa36818c72.mp3",
+    "duration": 2.72
+  },
+  "elias_a2a69aa939": {
+    "speaker": "Elias",
+    "text": "I gave you the only key. I see you've brought a lawyer.",
+    "voice": "bm_george",
+    "speed": 0.93,
+    "direction": "measured, quiet certainty",
+    "asset": "res://audio/dialogue/elias_a2a69aa939.mp3",
+    "duration": 3.496
+  },
+  "adrian_2f0fe7dde9": {
+    "speaker": "Adrian",
+    "text": "I'm filing my own advice with the court. And I've revoked your access.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_2f0fe7dde9.mp3",
+    "duration": 4.085
+  },
+  "nia_5f63c1b70e": {
+    "speaker": "Nia",
+    "text": "Your name goes out with the story.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_5f63c1b70e.mp3",
+    "duration": 1.895
+  },
+  "adrian_dbd0e25813": {
+    "speaker": "Adrian",
+    "text": "The audit goes to the court. You'll answer to them.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_dbd0e25813.mp3",
+    "duration": 2.888
+  },
+  "elias_d27fd28177": {
+    "speaker": "Elias",
+    "text": "You put your own name on it?",
+    "voice": "bm_george",
+    "speed": 0.93,
+    "direction": "measured, quiet certainty",
+    "asset": "res://audio/dialogue/elias_d27fd28177.mp3",
+    "duration": 2.189
+  },
+  "mara_6241d27d84": {
+    "speaker": "Mara",
+    "text": "Elias. Step away from the edge.",
+    "voice": "af_bella",
+    "direction": "careful warning, sudden urgency",
+    "phrases": [
+      [
+        "Elias!",
+        1.08,
+        110
+      ],
+      [
+        "Step away from the edge!",
+        1.12,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/mara_6241d27d84.mp3",
+    "duration": 1.963
+  },
+  "nia_34621f0d50": {
+    "speaker": "Nia",
+    "text": "Wait!",
+    "voice": "af_heart",
+    "direction": "abrupt alarm",
+    "phrases": [
+      [
+        "Wait!",
+        1.17,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/nia_34621f0d50.mp3",
+    "duration": 0.571
+  },
+  "nia_a7c5769c60": {
+    "speaker": "Nia",
+    "text": "They read his name out. This time they said he tried to help.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_a7c5769c60.mp3",
+    "duration": 3.469
+  },
+  "nia_43c723e0fa": {
+    "speaker": "Nia",
+    "text": "They can see who signed it. Dad's voice stays with me.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_43c723e0fa.mp3",
+    "duration": 3.174
+  },
+  "nia_6e73abce96": {
+    "speaker": "Nia",
+    "text": "They heard him ask for the buses. Now I need the signature.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_6e73abce96.mp3",
+    "duration": 3.532
+  },
+  "nia_52e8d5ed7e": {
+    "speaker": "Nia",
+    "text": "They've withdrawn the report. I still want the tape.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_52e8d5ed7e.mp3",
+    "duration": 2.942
+  },
+  "adrian_7913b2c79f": {
+    "speaker": "Adrian",
+    "text": "They'll have my licence for this.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_7913b2c79f.mp3",
+    "duration": 1.924
+  },
+  "nia_c500860638": {
+    "speaker": "Nia",
+    "text": "Do you want me to leave your name out?",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_c500860638.mp3",
+    "duration": 1.731
+  },
+  "adrian_38178a20b4": {
+    "speaker": "Adrian",
+    "text": "No.",
+    "voice": "bm_daniel",
+    "speed": 0.99,
+    "direction": "dry, wry, regret underneath",
+    "asset": "res://audio/dialogue/adrian_38178a20b4.mp3",
+    "duration": 0.938
+  },
+  "elias_4b33a2a4ad": {
+    "speaker": "Elias",
+    "text": "They took the relay.",
+    "voice": "bm_george",
+    "speed": 0.93,
+    "direction": "measured, quiet certainty",
+    "asset": "res://audio/dialogue/elias_4b33a2a4ad.mp3",
+    "duration": 1.672
+  },
+  "elias_8f0beecd11": {
+    "speaker": "Elias",
+    "text": "I thought he'd keep his name out of it.",
+    "voice": "bm_george",
+    "direction": "surprised, almost amused",
+    "phrases": [
+      [
+        "I thought he'd keep his name out of it.",
+        0.92,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/elias_8f0beecd11.mp3",
+    "duration": 2.382
+  },
+  "elias_880052ae17": {
+    "speaker": "Elias",
+    "text": "They're ready.",
+    "voice": "bm_george",
+    "direction": "almost under his breath",
+    "phrases": [
+      [
+        "They're ready.",
+        0.88,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/elias_880052ae17.mp3",
+    "duration": 1.223
+  },
+  "inez_9255ee31c0": {
+    "speaker": "Inez",
+    "text": "It's ready. Booth Four. Take your time.",
+    "voice": "bf_emma",
+    "speed": 1.02,
+    "direction": "careful, sympathetic",
+    "asset": "res://audio/dialogue/inez_9255ee31c0.mp3",
+    "duration": 2.182
+  },
+  "leon_6a32c824ce": {
+    "speaker": "Leon",
+    "text": "Again? , Fine. Start at the top.",
+    "voice": "am_michael",
+    "speed": 1.06,
+    "direction": "dry, hurried",
+    "asset": "res://audio/dialogue/leon_6a32c824ce.mp3",
+    "duration": 2.032
+  },
+  "nia_a0cab7ceb5": {
+    "speaker": "Nia",
+    "text": "Dad , I'd forgotten how tired you sounded.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_a0cab7ceb5.mp3",
+    "duration": 2.77
+  },
+  "mara_149186d1e4": {
+    "speaker": "Mara",
+    "text": "No messages. It's just me and that cart.",
+    "voice": "af_bella",
+    "speed": 0.98,
+    "direction": "practical, protective, restrained",
+    "asset": "res://audio/dialogue/mara_149186d1e4.mp3",
+    "duration": 2.718
+  },
+  "nia_99333db506": {
+    "speaker": "Nia",
+    "text": "Nothing on my phone. Let's see what's on the board.",
+    "voice": "af_heart",
+    "speed": 0.94,
+    "direction": "close, personal, vulnerable",
+    "asset": "res://audio/dialogue/nia_99333db506.mp3",
+    "duration": 2.813
+  },
+  "elias_5a4217b541": {
+    "speaker": "Elias",
+    "text": "The last cart leaves at 18:46. Two messages before Mara signs. One more for Nia after.",
+    "voice": "bm_george",
+    "speed": 0.93,
+    "direction": "measured, quiet certainty",
+    "asset": "res://audio/dialogue/elias_5a4217b541.mp3",
+    "duration": 7.142
+  },
+  "parent_32cbd16c39": {
+    "speaker": "Parent",
+    "text": "In Vesper, when a ferry leaves someone behind, the captain rings twice.",
+    "voice": "af_sarah",
+    "direction": "quiet bedtime story",
+    "phrases": [
+      [
+        "In Vesper...",
+        0.86,
+        300
+      ],
+      [
+        "when a ferry leaves someone behind,",
+        0.97,
+        100
+      ],
+      [
+        "the captain rings twice.",
+        0.87,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/parent_32cbd16c39.mp3",
+    "duration": 4.848
+  },
+  "child_d0b2e1bd7f": {
+    "speaker": "Child",
+    "text": "What's the second bell for?",
+    "voice": "af_sky",
+    "direction": "genuine curiosity",
+    "phrases": [
+      [
+        "What's the second bell for?",
+        1.04,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/child_d0b2e1bd7f.mp3",
+    "duration": 1.566
+  },
+  "parent_67ac3d6ba7": {
+    "speaker": "Parent",
+    "text": "It means, I'm coming back.",
+    "voice": "af_sarah",
+    "direction": "soft reassurance",
+    "phrases": [
+      [
+        "It means...",
+        0.91,
+        260
+      ],
+      [
+        "I'm coming back.",
+        0.82,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/parent_67ac3d6ba7.mp3",
+    "duration": 2.514
+  },
+  "child_84879d4dbf": {
+    "speaker": "Child",
+    "text": "Mum, the water's on the steps.",
+    "voice": "af_sky",
+    "direction": "confused alarm",
+    "phrases": [
+      [
+        "Mum?",
+        1.03,
+        160
+      ],
+      [
+        "The water's on the steps.",
+        1.08,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/child_84879d4dbf.mp3",
+    "duration": 2.366
+  },
+  "parent_b021d3d2c4": {
+    "speaker": "Parent",
+    "text": "Up here. The buses will take us uphill.",
+    "voice": "af_sarah",
+    "direction": "reassuring, hiding urgency",
+    "phrases": [
+      [
+        "Up here!",
+        1.14,
+        130
+      ],
+      [
+        "The buses will take us uphill.",
+        1.02,
+        0
+      ]
+    ],
+    "asset": "res://audio/dialogue/parent_b021d3d2c4.mp3",
+    "duration": 2.549
+  }
+}

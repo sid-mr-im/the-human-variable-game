@@ -12,3 +12,8 @@ Hackathon deadline 31 Dec 2026 23:59 IST / 1 Jan 2027 02:29 SGT. Recalculate rem
 | Submission | Review licences and public contents. Check asset transfer, memory and frame times. Test cold and cached routes, then obtain explicit authorisation for static Spark hosting. Verify live Chromium and Firefox behaviour before submission. Keep a known-good build and demo. |
 
 The long-term scope and finale remain in MASTER_BRIEF.md.
+
+## Director’s Cut
+
+See DIRECTOR_CUT.md for current implementation and evidence. The next creative
+gate is a first-time human playthrough, followed by revisions to unclear beats.

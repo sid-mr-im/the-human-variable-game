@@ -31,3 +31,27 @@ Mint CC0 [Man in Gray Suit](https://mint.gg/free-3d-models/man-in-gray-suit) and
 ## Optional acquisition, excluded from release
 
 No additional download is needed for the playable export. [Renderpeople](https://renderpeople.com/free-3d-people/) free rigged FBX bundle renderpeople_free_rigged_people_FBX.zip required interactive verification. Store it in builds/002a/acquisition/ only after checking its terms. For motion trials use [Mixamo](https://www.mixamo.com/) clips Idle, Walking and Running on Y Bot, FBX Binary, Without Skin, 30 fps, no keyframe reduction, In Place where available. Stage Idle.fbx, Walking.fbx and Running.fbx in builds/002a/acquisition/motion/. Retarget, inspect contacts, align loop phases, confirm redistribution rights and replace keyed cycles only after review. No such files or captured movement are in the release. The CMU 07_01.amc request timed out.
+
+## Director’s Cut
+
+assets/prologue.jpg is an original OpenAI ImageGen four-panel illustration
+created for Vesper, converted from the generated 1672 × 941 PNG to JPEG.
+The four panels share one texture. Existing city, deck and phone cues and
+the original score accompany the opening.
+
+The 005A voice pass uses Kokoro-82M v1.0 ONNX, local q8 inference via
+kokoro-js, and its included English voices. See audio/dialogue/manifest.json.
+The 96 mono MP3s include the second bell and alternate performances. The source WAVs and model are ignored.
+The runtime contains recordings only. The model card lists Apache 2.0.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+
+
+web/director.jpg is the original ImageGen portrait of Elias at the window.
+Converted to JPEG from the 1672 × 941 source. The menu plays the original
+score on request. No external fonts or character artwork are used.
+
+
+assets/eastbank.jpg is original ImageGen artwork of the shelter steps,
+converted from the 1672 × 941 source to JPEG. The two additional voices
+use the existing Parent and Child cast. The flood is a new story decision.

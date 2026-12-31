@@ -4,6 +4,7 @@ extends RefCounted
 
 const Book := preload("res://data/plans/archive.gd")
 enum Stage { PLAN, ENGINEER, REVISE, PRESS, RESOLVED }
+var actions: Array = []
 var stage := Stage.PLAN
 var reserved := ""
 var backup := ""
@@ -69,6 +70,7 @@ func execute(first: Array, later: String, alternate := "") -> bool:
 		queued += "    /    Else " + Book.LEADS[backup].label
 	_record("queue","18:42",queued,[])
 	stage = Stage.ENGINEER
+	actions.append(["execute",[first.duplicate(),later,alternate]])
 	return true
 
 
@@ -112,6 +114,7 @@ func resolve_engineer(id: String) -> bool:
 	transfer = id
 	_record("mara."+id,"18:46",result.event,causes)
 	stage = Stage.REVISE
+	actions.append(["resolve_engineer",id])
 	return true
 
 
@@ -155,6 +158,7 @@ func dispatch(id: String) -> bool:
 	else:
 		_record("lapsed."+id,"18:49","Condition unmet. No follow-up delivered.",causes)
 	stage = Stage.PRESS
+	actions.append(["dispatch",id])
 	return true
 
 
@@ -165,6 +169,7 @@ func authorize_press(id: String) -> bool:
 	var causes: Array = _press_routes()[id]
 	causes.push_front("mara."+transfer)
 	_record("booth.access","18:52","Inez cleared Booth 4 for Nia.",causes)
+	actions.append(["authorize_press",id])
 	return true
 
 
@@ -203,6 +208,7 @@ func resolve_press(id: String) -> bool:
 		_knowledge.mara["recording"] = "nia.witness"
 		_knowledge.mara["father"] = "nia.witness"
 	stage = Stage.RESOLVED
+	actions.append(["resolve_press",id])
 	return true
 
 
@@ -212,6 +218,7 @@ func start_counsel() -> bool:
 	if stage != Stage.RESOLVED or counsel_active or not counsel_decision.is_empty():
 		return false
 	counsel_active = true
+	actions.append(["start_counsel",""])
 	return true
 
 
@@ -220,6 +227,7 @@ func inspect_file() -> bool:
 		return false
 	file_checked = true
 	_record("adrian.file","18:56","Adrian compared the inquiry list with his carbon copy.",[])
+	actions.append(["inspect_file",""])
 	return true
 
 
@@ -228,6 +236,7 @@ func inspect_public_notice() -> bool:
 		return false
 	_knowledge["adrian"] = {"notice":"adrian.notice"}
 	_record("adrian.notice","18:56","Adrian checked the public transfer board.",["mara."+transfer])
+	actions.append(["inspect_public_notice",""])
 	return true
 
 
@@ -241,6 +250,7 @@ func resolve_counsel(id: String) -> bool:
 	if file_checked:
 		causes.append("adrian.file")
 	_record("adrian."+id,"18:57",summary,causes)
+	actions.append(["resolve_counsel",id])
 	return true
 
 
@@ -261,6 +271,7 @@ func prepare_exit(id: String) -> bool:
 	route = id
 	var text := "Park the service lift one floor below the parapet." if id=="lift" else "Lock the window cradle beneath the parapet."
 	_record("exit","23:41",text,[])
+	actions.append(["prepare_exit",id])
 	return true
 
 
@@ -278,6 +289,7 @@ func commit_broadcast(id: String) -> bool:
 		_record("register","23:47","The preserved register authenticates Adrian’s routing order.",["adrian.request"])
 		_knowledge.adrian["order"] = "register"
 		_knowledge.nia["order"] = "register"
+	actions.append(["commit_broadcast",id])
 	return true
 
 
@@ -304,6 +316,7 @@ func publish(id: String) -> bool:
 	elif editorial=="publish":
 		ending = "voices"
 	_record("defeat","23:58","Adrian revoked Venn’s relay authority. The newsroom kept control.",["origin","press"])
+	actions.append(["publish",id])
 	return true
 
 
@@ -312,4 +325,5 @@ func reveal() -> bool:
 		return false
 	survived = true
 	_record("survival","00:06","Elias reached the service lift." if route=="lift" else "Elias reached the window cradle.",["exit","defeat"])
+	actions.append(["reveal",""])
 	return true

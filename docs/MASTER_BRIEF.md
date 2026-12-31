@@ -24,6 +24,15 @@ or perform destructive operations without authorisation.
 
 Proceed autonomously with ordinary development decisions.
 
+Director’s Cut supersedes earlier release authority. Keep the submitted site and
+fallback frozen. Use a separate Firebase preview channel only. Establish motivation
+before agency at every decision. A first-time player should understand the situation,
+urgency, personal stakes, available choices and uncertainty from the scene itself.
+Test comprehension with a new human player without coaching. Keep an illustrated
+opening, physical perspective transitions, optional guidance and reduced motion.
+Autosave committed decisions, restore the correct actor and isolate chapter replay.
+See AGENTS.md and the Director’s Cut handoff.
+
 The final sprint supersedes 002B and the historical assignment in §16.
 Keep the 002A terrace and browser target. Stage The Last Transfer as a physical
 operation. Elias composes and revises two windows. Mara handles the cart. Nia
@@ -222,7 +231,7 @@ During a major emergency, the city's evacuation infrastructure
 redirected critical resources away from a densely populated
 district to protect a wealthy financial zone.
 
-Preventable deaths followed.
+Preventable deaths followed. A storm surge cut off the low road in Eastbank after the evacuation buses were diverted. People stranded below the high ground drowned.
 
 The official investigation attributed the disaster to a
 technical malfunction.

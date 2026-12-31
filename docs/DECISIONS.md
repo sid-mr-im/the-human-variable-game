@@ -33,3 +33,17 @@
 ## Competition freeze · 31 December 2026
 
 The competition entry was submitted. Freeze the existing public version and retain both release tags. The separate director-cut branch holds unfinished changes. Use the isolated preview output and origin until judging ends. No production promotion is authorised.
+
+## Director’s Cut · cinematic assignment
+
+Supersede session-only progress and the local-only preview restriction. Only a
+separate Firebase preview channel is authorised. Production and fallback remain
+frozen. Use a validated decision journal with a previous checkpoint, independent
+replay and stable room entrances. Separate the public register from private
+playback. Establish motivation before agency and require unaided human evaluation.
+
+
+The emergency was unspecified in the original brief. The Director’s Cut
+stages a storm surge in Eastbank. The buses are evacuation transport to
+higher ground. The delay costs lives when the road floods. Leave the
+shelter pair’s fate open. No change to the evidence gates or responsibility.

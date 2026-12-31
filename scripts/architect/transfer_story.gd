@@ -33,13 +33,14 @@ static func interaction(s: Session, station: String) -> String:
 				return "The deck is empty. Inez can clear a reel for me." if s.press_choices().size()>1 else "No reel loaded. " + Book.ENGINEER[s.transfer].notice
 		"decision":
 			if mara:
-				var line := "Leon   /   “Seven o’clock train. Apparently that’s a scheduling preference.”"
+				var line := "Leon\n“Seven o’clock train. Apparently that’s a scheduling preference.”"
+				line += "\nMara\n“I sign for every reel. If the count’s wrong, it’s my crew they’ll question.”"
 				if s.knows("mara","cut"):
-					line += "\nMara   /   “The new index skips nine minutes. I could file both.”"
+					line += "\nMara\n“The new index skips nine minutes. I could file both.”"
 				if s.knows("mara","shelf"):
-					line += "\nMara   /   “Hold on. I need to check 6B.”"
+					line += "\nMara\n“Hold on. I need to check 6B.”"
 				if s.knows("mara","invite"):
-					line += "\nLeon   /   “Booth Four’s booked. You staying?”"
+					line += "\nLeon\n“Booth Four’s booked. You staying?”"
 				return line
 			var lines := {
 				"file":"“There’s a hearing. If you sign in, both names go on the public file.”",
@@ -49,44 +50,44 @@ static func interaction(s: Session, station: String) -> String:
 				"leave":"“The cart’s downstairs. I’m sorry, Nia. I can’t bring it back.”"
 			}
 			if not s.authorized_press.is_empty():
-				return "Inez   /   “It’s ready. Booth Four. Take your time.”"
-			var personal := "Nia   /   “Seven years. I still hate seeing his name on that report.”"
+				return "Inez\n“It’s ready. Booth Four. Take your time.”"
+			var personal := "Nia\n“They blamed my father for the buses. I want to hear the dispatch tape.”"
 			if s.knows("nia","slip"):
-				personal = "Nia   /   “There are initials on the back. I’ll keep them off the record.”"
+				personal = "Nia\n“There are initials on the back. I’ll keep them off the record.”"
 			elif s.knows("nia","invite") and s.transfer=="host":
-				personal = "Nia   /   “I wonder if Mara will recognise his voice.”" if s.knows("nia","cut") else "Nia   /   “I’ll have to tell her why I’m here.”"
-			return "Inez   /   " + lines[s.transfer] + "\n" + personal
+				personal = "Nia\n“I wonder if Mara will recognise his voice.”" if s.knows("nia","cut") else "Nia\n“I’ll have to tell her why I’m here.”"
+			return "Inez\n" + lines[s.transfer] + "\n" + personal
 	return "Nothing here I can use."
 
 
 static func transfer_reaction(s: Session) -> String:
 	var lines := {
-		"file":"Leon   /   “All right. I’ll put your signed report on the board.”",
-		"seal":"Leon   /   “One reel stays. I’ll take the rest.”",
-		"host":"Leon   /   “I’ll drive. You’ve got someone waiting in Four.”",
-		"hold":"Leon   /   “Again? … Fine. Start at the top.”",
-		"leave":"Leon   /   “Thanks, Mara. I’ll close the desk.”"
+		"file":"Leon\n“All right. I’ll put your signed report on the board.”",
+		"seal":"Leon\n“One reel stays. I’ll take the rest.”",
+		"host":"Leon\n“I’ll drive. You’ve got someone waiting in Four.”",
+		"hold":"Leon\n“Again? Fine. Start at the top.”",
+		"leave":"Leon\n“Thanks, Mara. I’ll close the desk.”"
 	}
 	return lines[s.transfer]
 
 
 static func conclusion(s: Session) -> String:
 	if not s.knows("nia","recording"):
-		return "Nia   /   “I can’t do this tonight.”\nThe reel stays silent." if not s.authorized_press.is_empty() else "Nia   /   “Leave my name off the register.”\nThe deck falls silent."
+		return "Nia\n“I can’t do this tonight.”\nThe reel stays silent." if not s.authorized_press.is_empty() else "Nia\n“Leave my name off the register.”\nThe deck falls silent."
 	var lines := {
-		"audit":"Nia   /   “That’s Dad. And now both our names are on the file.”",
-		"claim":"Nia   /   “Dad … I’d forgotten how tired you sounded.”",
-		"witness":"Nia   /   “That’s my father.”\nMara   /   “The one asking about Eastbank?”\nNia   /   “Yes.”",
-		"desk":"Nia   /   “Dad. You were still asking for the buses.”"
+		"audit":"Nia\n“That’s Dad. And now both our names are on the file.”",
+		"claim":"Nia\n“Dad. I’d forgotten how tired you sounded.”",
+		"witness":"Nia\n“That’s my father.”\nMara\n“The one asking about Eastbank?”\nNia\n“Yes.”",
+		"desk":"Nia\n“Dad. You were still asking for the buses.”"
 	}
 	return lines[s.decision]
 
 
 static func adrian(s: Session) -> String:
 	# Counsel has his own file and the public board. The press log stays private.
-	var lead := "Adrian   /   “I represented Nia’s father. I let them call it a malfunction.”"
+	var lead := "Adrian\n“I represented Nia’s father. I let them call it a malfunction.”"
 	if s.transfer == "file":
-		return lead + "\n“A public discrepancy. The register could authenticate my copy of the routing order.”"
+		return lead + "\nAdrian\n“A public discrepancy. The register could authenticate my copy of the routing order.”"
 	if s.transfer == "leave":
-		return lead + "\n“The cart’s gone. If they keep the register, I can still check the routing order.”"
-	return lead + "\n“My copy of the routing order names Saye. I need the register to prove it.”"
+		return lead + "\nAdrian\n“The cart’s gone. If they keep the register, I can still check the routing order.”"
+	return lead + "\nAdrian\n“My copy of the routing order names Saye. I need the register to prove it.”"

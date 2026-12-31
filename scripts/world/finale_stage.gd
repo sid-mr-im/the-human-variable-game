@@ -8,6 +8,7 @@ const Session := preload("res://scripts/architect/archive_operation.gd")
 const STEP := 4.6
 var session: Session
 var lines: Array[String]
+var speaker := ""
 var credits := false
 var reveal := false
 var platform := Node3D.new()
@@ -164,7 +165,7 @@ func frame(index: int, progress: float) -> void:
 		to = Vector3(1.6,1.5,-2.52)
 		focus = access_panel.position
 		fov = 37
-	elif index in [1,4,5,10,18]:
+	elif index in [1,4,5,10,18] and speaker != "Nia":
 		from = Vector3(0.6,1.72,-6.3)
 		to = Vector3(1.12,1.63,-6.35)
 		focus = Vector3(1.85,1.58,-4.7)
@@ -172,7 +173,7 @@ func frame(index: int, progress: float) -> void:
 		from = Vector3(-0.38,1.6,-6.42)
 		to = Vector3(-0.86,1.65,-6.34)
 		focus = Vector3(-1.65,1.55,-3.9)
-	elif index in [3,6,13,17]:
+	elif index in [3,6,13,17,18,10]:
 		from = Vector3(0.7,1.52,-5.45)
 		to = Vector3(0.3,1.57,-5.14)
 		focus = Vector3(-0.28,1.52,-3.15)

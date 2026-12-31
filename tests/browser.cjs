@@ -43,15 +43,35 @@ const click=async id=>{
 }
 const explore=async (name,skip=false)=>{
  await until(()=>thv.mode===3)
- if(skip)await p.keyboard.press('Space')
+ if(!skip){
+  await until(()=>thv.elapsed>2.4)
+  await shot(name+'-tower')
+  await until(()=>thv.elapsed>4.2)
+  await shot(name+'-arrival')
+  await until(()=>thv.elapsed>6.85)
+  await shot(name+'-eyes')
+ }else await p.keyboard.press('Space')
  await until(()=>thv.mode===1)
- if(!await p.evaluate(()=>!!document.pointerLockElement))await p.mouse.click(640,360)
+ for(let retry=0; retry<3 && !await p.evaluate(()=>!!document.pointerLockElement);retry++){
+  await p.mouse.move(640,360)
+  await p.mouse.click(640,360)
+  await wait(400)
+ }
  await until(()=>thv.captured)
  await shot(name+'-room')
  await p.evaluate(()=>framesMs.length=0)
  console.log('entry',name,await state())
  await p.keyboard.down('w')
  await wait(600)
+ if(!(await state()).w && !(await state()).station){
+  await p.keyboard.up('w')
+  await p.bringToFront()
+  if(await p.isVisible('#start'))await p.click('#start')
+  await p.mouse.click(640,360)
+  await until(()=>thv.captured)
+  await p.keyboard.down('w')
+  await wait(400)
+ }
  console.log('approach',await state())
  try{await p.waitForFunction(station=>thv.station===station,name==='adrian'?'notice':'decision',{timeout:12000})}catch(e){console.log('stalled',await state());throw e}
  await p.keyboard.up('w')
@@ -63,7 +83,11 @@ const explore=async (name,skip=false)=>{
 }
 const listen=async ()=>{
  await until(()=>thv.mode===1)
- if(!await p.evaluate(()=>!!document.pointerLockElement))await p.mouse.click(640,360)
+ for(let retry=0; retry<3 && !await p.evaluate(()=>!!document.pointerLockElement);retry++){
+  await p.mouse.move(640,360)
+  await p.mouse.click(640,360)
+  await wait(400)
+ }
  await until(()=>thv.captured && thv.door>2.2)
  await p.keyboard.down('w')
  await until(()=>thv.station==='deck')
@@ -88,7 +112,7 @@ const finish=async (full,withTape=true,ending=full?'proof':'inquiry')=>{
  if(ending==='inquiry' && (await state()).buttons.publish)throw Error('Unauthorised audio')
  await click(withTape?'publish':'protect')
  await until(()=>thv.chapter==='confrontation')
- if(full){
+ if(full && !process.argv.includes("--fast")){
   await shot('contingency')
   await until(()=>thv.shot===3)
   await shot('accusation')
@@ -100,10 +124,10 @@ const finish=async (full,withTape=true,ending=full?'proof':'inquiry')=>{
   await until(()=>thv.chapter==='credits')
  }
  await shot('credits')
- if(!full)await p.keyboard.press('Space')
+ if(!full || process.argv.includes("--fast"))await p.keyboard.press('Space')
  await until(()=>thv.chapter==='reveal')
  await shot('reveal-'+ending)
- if(!full)await p.keyboard.press('Space')
+ if(!full || process.argv.includes("--fast"))await p.keyboard.press('Space')
  await until(()=>thv.mode===2 && thv.buttons.replay)
  await shot('ending-'+ending)
  console.log('PASS finale',ending)
@@ -120,6 +144,10 @@ await shot('start')
 const entry=Date.now()
 await p.click('#start')
 await shot('opening')
+for(const [seconds,name] of [[5,'vesper'],[17,'surge'],[23,'eastbank'],[35,'inquiry'],[48,'reel'],[53,'today'],[59,'relay-frame'],[68,'title']]){
+ await p.waitForFunction(t=>thv.elapsed>t,seconds)
+ await shot(name)
+}
 await until(()=>window.thv?.mode===1)
 console.log('lock',await p.evaluate(()=>!!document.pointerLockElement))
 console.log('walk',await state(), 'audio peak',await p.evaluate(()=>[window.peak,window.ctx?.state,window.ctx?.currentTime]))
@@ -167,7 +195,7 @@ await click('cut_mara')
 await click('later_receipt')
 await click('commit')
 await until(()=>thv.stage===1)
-await explore('mara',true)
+await explore('mara')
 await shot('mara')
 await click('file');await click('commit')
 await until(()=>thv.stage===2)
@@ -183,7 +211,7 @@ await until(()=>thv.stage===4)
 await review(false)
 await shot('success')
 await click("adrian")
-await explore("adrian",true)
+await explore("adrian")
 await shot("notice")
 await click("request")
 await finish(true)

@@ -2,6 +2,7 @@ extends RefCounted
 ## Independent expectations for the authored proof. No engine nodes or input needed.
 
 const Session := preload("res://scripts/architect/archive_operation.gd")
+const Save := preload("res://scripts/architect/checkpoint.gd")
 const Book := Session.Book
 var plans := 0
 var branches := 0
@@ -11,6 +12,7 @@ var check: Callable
 
 func run(assertion: Callable) -> void:
 	check = assertion
+	_checkpoints()
 	_invalid()
 	_recovery()
 	_backup()
@@ -161,6 +163,8 @@ func _finales() -> void:
 						check.call(s.reveal() and not s.reveal(),"survival once")
 						check.call(s.history().slice(0,before.size())==before,"preserve earlier history")
 						check.call(not s.knows("elias","recording") and not s.knows("adrian","recording"),"no new press leakage")
+						var loaded := Save.decode(Save.encode(s,[1.0,-2.0,0.0,0.0]))
+						check.call(not loaded.is_empty() and loaded.session.survived and loaded.session.history()==s.history(),"finale round trip")
 						results[s.ending] = true
 	check.call(results.size()==4,"four evidence outcomes")
 
@@ -186,3 +190,29 @@ func _backup() -> void:
 	u.resolve_engineer("hold")
 	u.dispatch("cut_nia")
 	check.call(not u.knows("nia","shelf") and u.knows("nia","cut"),"revision supersedes contingency")
+
+func _checkpoints() -> void:
+	var session := Session.new()
+	var pose := [1.3,-2.0,0.0,-0.1]
+	session.execute(["cut_mara"],"receipt","shelf_nia")
+	session.resolve_engineer("file")
+	var raw := Save.encode(session,pose)
+	var recovered := Save.decode(raw)
+	check.call(not recovered.is_empty(),"restore revision boundary")
+	if recovered.is_empty():
+		return
+	var restored: Session = recovered.session
+	check.call(restored.backup=="shelf_nia" and restored.reserved=="receipt","restore both dependencies")
+	check.call(restored.dispatch("case") and not restored.dispatch("case"),"resume revised delivery once")
+	check.call(restored.authorize_press("audit"),"resume booth clearance")
+	recovered = Save.decode(Save.encode(restored,pose))
+	check.call(not recovered.is_empty() and recovered.session.authorized_press=="audit","resume booth")
+	check.call(Save.decode(raw.left(70)).is_empty(),"reject truncated save")
+	var altered: Dictionary = JSON.parse_string(raw.substr(64))
+	altered.actions.append(["resolve_engineer","file"])
+	var payload := JSON.stringify(altered)
+	check.call(Save.decode(payload.sha256_text()+payload).is_empty(),"reject repeated committed action")
+	altered.actions.pop_back()
+	altered.knowledge.nia["cut"] = "first.cut_mara"
+	payload = JSON.stringify(altered)
+	check.call(Save.decode(payload.sha256_text()+payload).is_empty(),"reject forged knowledge")
