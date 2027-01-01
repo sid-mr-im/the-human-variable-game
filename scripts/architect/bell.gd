@@ -38,7 +38,7 @@ func play(id: String) -> bool:
 	logbook.append(id)
 	if scene == "walk":
 		picks += 1
-	if scene == "arrange":
+	if scene == "arrange" and draft<0:
 		draft = logbook.size()-1
 	mark[id] = true
 	scene = next
@@ -154,11 +154,37 @@ func family() -> void:
 			go("cart","Cross to the tower before the transfer")
 
 
+const ROWS := ["arrange","material","reserve","condition","fallback"]
+
+func draft_options() -> Dictionary:
+	var menu := {}
+	var probe: Variant = get_script().new()
+	probe.mark = mark.duplicate()
+	for key: String in ROWS:
+		probe.scene = key
+		probe.chapter = 1
+		probe.page()
+		menu[key] = probe.choices.duplicate(true)
+		menu[key].erase("early_meeting")
+		menu[key].erase("copy_nia")
+	return menu
+
+func submit_plan(items: Dictionary, early: bool, copy: bool) -> bool:
+	if scene!="arrange" or items.size()!=ROWS.size(): return false
+	var options := draft_options()
+	for row: String in ROWS:
+		if not items.has(row) or not options[row].has(items[row]): return false
+	if copy and items.material=="paystub": return false
+	if early and not has("early_meeting"): play("early_meeting")
+	if copy and not has("copy_nia"): play("copy_nia")
+	for row: String in ROWS: play(items[row])
+	return scene=="counter"
+
 func blocked() -> bool:
 	return has("public") and not has("witness") and not diverted()
 
 func diverted() -> bool:
-	return has("summon") and has("desk") and not has("public")
+	return has("summon") and has("desk") and (not has("public") or has("early_meeting"))
 
 func transfer() -> void:
 	match scene:
@@ -166,10 +192,10 @@ func transfer() -> void:
 			show(4,"Elias","II    The Necessary Lie    ·    Loading apron    18:12","Leon Park   ·   porter","Pound for our driver’s retirement? You can take change. Just leave more than you take. Mara, you’re signing the card. I can’t spell his name.")
 			go("walk","Step inside the loading bay with Mara")
 		"walk":
-			show(4,"Elias","18:%02d    ·    The crew break ends at 18:35" % (15+picks*10),"Mara Vale   ·   archive engineer","I sign for every box that leaves here. If you want one left behind, give me something I can defend when the auditors come.")
-			if not has("shift"): offer("shift","Follow Leon to the pay window","pay")
-			if not has("index"): offer("index","Compare the two public manifests","lists")
-			if not has("desk"): offer("desk","Watch who Adrian takes aside","lawyer")
+			show(4,"Elias","18:%02d    ·    The crew break ends at 18:35" % (15+picks*10),"Mara Vale   ·   archive engineer","I sign for every box. Give me a reason to keep one that’ll stand up in an audit. You’ve time for two stops before I seal the cart.")
+			if not has("shift"): offer("shift","Left desk · Leon’s pay slip","pay")
+			if not has("index"): offer("index","Right desk · Compare manifests","lists")
+			if not has("desk"): offer("desk","By the cart · Overhear Adrian","lawyer")
 		"pay":
 			show(4,"Elias","Pay window","Leon","Last late cart cost me a shift. Mara covered the rent herself. My sister’s got my boy till seven. If I miss that train I’m sleeping on her stairs.")
 			go("walk" if picks<2 else "arrange","Return to the apron")
@@ -184,10 +210,12 @@ func transfer() -> void:
 			if has("shift"): offer("porter","Bring Leon • he can vouch for a private claim","material")
 			if has("desk"): offer("summon","Call Adrian upstairs to defend his settlement","material")
 			if has("index"): offer("clerk","Bring Inez • she can identify the disputed reel","material")
+			if not has("early_meeting"): offer("early_meeting","Hold meeting before filing","arrange")
+			if not has("copy_nia"): offer("copy_nia","Copy Nia on the filing","arrange")
 		"material":
 			show(4,"Elias","Meeting draft    ·    Choose what goes on record","Elias   ·   thought","My name on a public dispute forces a check. Adrian can block a hearing. A private handover gives Mara room to refuse.")
 			if has("index"): offer("public","File the conflicting times under my name","reserve")
-			if has("shift"): offer("paystub","Leave the wage claim privately with Mara","reserve")
+			if has("shift") and not has("copy_nia"): offer("paystub","Leave the wage claim privately with Mara","reserve")
 			offer("private","Give Mara my signed test in confidence","reserve")
 		"reserve":
 			show(4,"Elias","18:40    ·    One independent witness available","Inez","I’ve got one clerk till seven. At the cart they can answer a challenge. At records they can witness a preservation request for the original order.")
@@ -205,6 +233,8 @@ func transfer() -> void:
 			var response := "The clerk saw my signature. I’m staying for the hearing." if has("witness") else "Nobody independent here. I’m freezing press access. Leave that box in the building until we settle this."
 			if not has("public"):
 				response = "I’ll answer Venn upstairs. Keep his name off the settlement file." if diverted() else "There’s no public challenge. Get that van away on time."
+			elif diverted():
+				response = "They filed after I left? Don’t touch the box. I’ll have the clerk pull the meeting log."
 			elif has("summon"):
 				response = "Venn wants me upstairs? Send my assistant. "+response
 			show(8,"Adrian","Union desk    18:43","Adrian",response)
@@ -264,6 +294,7 @@ func press() -> void:
 				offer("listen","Use the appointment • hear Dad’s call privately","before_booth")
 			if has("pad") and has("seal") and not blocked() and has("time") and has("share"):
 				offer("trace","Match Dad’s time privately with the sealed log","before_booth")
+			if has("copy_nia"): offer("independent","Take Venn’s copy to records • put my name on an independent challenge","answer")
 			if has("photo"): offer("cite","File the public gap • force a records answer","answer")
 			offer("ask","Ask Adrian to save the order • risk his refusal","adrian")
 			if ruth: offer("meet","Use Ruth’s appointment off the record","ruth")
@@ -289,7 +320,7 @@ func press() -> void:
 			offer("protect","Promise anonymity • no broadcast of voices","adrian")
 			offer("deny","Decline • lose her testimony","adrian")
 		"adrian":
-			var access := order_slot or has("records") or has("cite") or has("hearing") or has("appeal_hold") or has("ask")
+			var access := order_slot or has("records") or has("cite") or has("independent") or has("hearing") or has("appeal_hold") or has("ask")
 			show(8,"Adrian","Union legal desk    18:57","Duty clerk",("We can take your signed request. The city will see who reopened the settlement." if access else "Both witnesses are busy. Your own copy can start an inquiry but I can’t certify it.")+" Your job interview is tomorrow, isn’t it?")
 			if access: offer("hold","Preserve the original • risk the city job","orderbook")
 			offer("admit","Give Nia my settlement advice • expose myself","test")
@@ -323,7 +354,11 @@ func audit() -> void:
 			go("reckon","Let her finish")
 		"reckon":
 			var reveal := "You knew he’d want the file buried. You made the union lawyer go upstairs." if diverted() else "Adrian sent over your signed complaint. You wanted him to hold the box." if blocked() else "I asked the staff for their appointment slips. Every time I rang, someone already knew I was coming."
-			show(5,"Elias","The appointments line up with the shift changes","Nia",reveal+" You predicted where everyone would be. Where did you put me?")
+			if has("independent"):
+				reveal = "Your copy gave me a way around the booth. Celia made me sign the ledger. Now the city knows exactly who came looking."
+			elif has("summon") and diverted() and has("public"):
+				reveal = "The winter minutes. You heard Adrian promise to intervene. You got him upstairs first, then made Mara carry the risk."
+			show(12,"Elias","The appointments line up with the shift changes","Nia",reveal+" You predicted where everyone would be. Where did you put me?")
 			offer("truth","Show Nia her page • give her the list of appointments","design")
 			offer("threaten","Keep it • let her believe I still control access","design")
 		"design":

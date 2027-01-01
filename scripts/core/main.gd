@@ -99,8 +99,10 @@ func _ready() -> void:
 			bell = preload("res://scripts/ui/bell_stage.gd").new()
 			bell.sound = sound
 			bell.viewpoint.connect(_bell_view)
+			bell.explore.connect(_inspect)
 			$Interface.add_child(bell)
 			bell.hide()
+			player.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 			player.process_mode = Node.PROCESS_MODE_DISABLED
 			player.figure.hide()
 			bell.load_slot()
@@ -135,7 +137,8 @@ func _process(delta: float) -> void:
 		if not sound.active:
 			sound.resume()
 		if bell:
-			sound.update(delta,0.0,false)
+
+			sound.update(delta,player.velocity.length(),false)
 			return
 		if inspect_web: _report_web()
 		if mode != Mode.RELAY and mode != Mode.FINALE:
@@ -727,6 +730,12 @@ var last_set := ""
 var bell_rooms := {}
 var bell_people := {}
 func _bell_view(scene: String, instant: bool) -> void:
+	player.velocity = Vector3.ZERO
+	waypoint = ""
+	if scene in ["pay","lists"] and room and last_set=="walk":
+		if bell_move: bell_move.kill()
+		last_set = scene
+		return
 	if bell_move: bell_move.kill()
 	var old_set := last_set
 	last_set = scene
@@ -816,3 +825,51 @@ func _bell_person(set_state: Session) -> void:
 	bell_figure.rotation.y = PI
 	bell_figure.aim = Vector3(0,1.4,0)
 	bell_figure.attentive = true
+
+var waypoint := ""
+var spots := {"shift":Vector3(-2.65,0,2.7),"index":Vector3(2.65,0,2.7),"desk":Vector3(0.05,0,-0.7)}
+var near_action := ""
+var angle := 0.0
+
+func _inspect(id: String) -> void:
+	if not room or not bell.walking or not spots.has(id): return
+	if near_action==id:
+		bell.resolve(id)
+	else:
+		waypoint=id
+
+func _physics_process(dt: float) -> void:
+	if not bell or get_tree().paused or not bell.walking or not room: return
+	if bell_move and bell_move.is_running(): return
+	var move := Input.get_vector("left","right","forward","back")
+	var turn := Input.get_axis("ui_left","ui_right")
+	if move.length()>0.01 or absf(turn)>0:
+		waypoint = ""
+		angle -= turn*dt*1.85
+	var direction := Vector3(move.x,0,move.y).rotated(Vector3.UP,angle)
+	if waypoint!="":
+		var dest: Vector3 = spots[waypoint]
+		direction = (dest-player.position)*Vector3(1,0,1)
+		if direction.length()<0.25:
+			var taken := waypoint
+			waypoint = ""
+			bell.resolve(taken)
+			return
+		direction = direction.normalized()
+		angle = lerp_angle(angle,atan2(-direction.x,-direction.z),minf(dt*6,1))
+	player.velocity = player.velocity.move_toward(direction*2.5,dt*13)
+	player.velocity.y = -0.5
+	player.move_and_slide()
+	opening.position = player.position+Vector3.UP*1.58
+	opening.rotation = Vector3(-0.13,angle,0)
+	near_action = ""
+	for id: String in bell.run.choices:
+		if spots.has(id) and player.position.distance_to(spots[id])<1.45:
+			near_action=id
+	var prompt := "WASD   Walk     Arrows   Turn     Choose a destination to approach it"
+	if near_action!="":
+		prompt = "E     "+str(bell.run.choices[near_action][0])
+		if Input.is_action_just_pressed("interact"):
+			bell.resolve(near_action)
+			return
+	bell.note.text = prompt

@@ -8,6 +8,20 @@ func check(ok: bool, why: String) -> void:
 		failures += 1
 
 func _initialize() -> void:
+	for early in [true,false]:
+		var sample := Bell.new()
+		sample.scene="arrange"
+		sample.chapter=1
+		sample.mark={"desk":true,"index":true}
+		sample.page()
+		var plan := {"arrange":"summon","material":"public","reserve":"records","condition":"notice","fallback":"source"}
+		check(not sample.submit_plan({},false,false),"incomplete")
+		plan.material="paystub"
+		check(not sample.submit_plan(plan,false,true) and sample.logbook.is_empty(),"private wage claim")
+		plan.material="public"
+		check(sample.submit_plan(plan,early,true) and sample.blocked()!=early,"ordering")
+		check(not sample.submit_plan(plan,early,true),"duplicate")
+		check(sample.has("copy_nia"),"receipt")
 	for path: String in ["trim pad desk shift summon private records time source seal ring share trace quiet admit break hide names union voice veto stay","joke photo desk index summon public records notice law appeal board keep ask hold cert obey own trial editor order joint warn"]:
 		var s := Bell.new()
 		s.page()

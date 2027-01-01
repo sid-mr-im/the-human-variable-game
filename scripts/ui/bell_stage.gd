@@ -2,6 +2,9 @@ extends Control
 const Bell := preload("res://scripts/architect/bell.gd")
 const SHEETS := [preload("res://assets/bell_history.png"), preload("res://assets/bell_present.png"),preload("res://assets/bell_winter.png"),preload("res://assets/bell_roof.png")]
 var run := Bell.new()
+var book := preload("res://scripts/ui/notebook.gd").new()
+signal explore(id: String)
+var walking := false
 var saved: Array = []
 signal viewpoint(scene: String, instant: bool)
 var bg := ColorRect.new()
@@ -67,6 +70,15 @@ func _ready() -> void:
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(options)
 	options.add_theme_constant_override("separation",20)
+	add_child(book)
+	book.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	book.offset_left = 70
+	book.offset_right = -70
+	book.offset_top = 100
+	book.offset_bottom = -80
+	book.z_index = 5
+	book.hide()
+	book.signed.connect(render)
 	resized.connect(layout)
 	qa = JavaScriptBridge.eval("location.search==='?qa'",true)
 	layout()
@@ -142,7 +154,14 @@ func button(title: String, callback: Callable) -> void:
 	if options.get_child_count()==1: b.grab_focus()
 
 func act(id: String) -> void:
-	if locked or not run.play(id): return
+	if locked or book.visible: return
+	if walking:
+		explore.emit(id)
+		return
+	resolve(id)
+
+func resolve(id: String) -> void:
+	if not run.play(id): return
 	render()
 
 func render() -> void:
@@ -165,6 +184,7 @@ func render() -> void:
 		text.position.y = size.y*0.42
 	else:
 		layout()
+	walking = run.scene=="walk"
 	var room_view := run.scene in ["mara","press","adrian","walk","lists","pay"]
 	bg.visible = not room_view
 	viewpoint.emit(run.scene,reduced)
@@ -192,7 +212,9 @@ func render() -> void:
 	if run.scene in ["call","last"]: sound.cue("phone")
 	if run.scene in ["black","school"]: sound.cue("door")
 	seconds_left = -1
-	if run.cinematic():
+	if run.scene=="arrange":
+		book.open(run)
+	elif run.cinematic():
 		seconds_left = maxf(3.2,run.line.split(" ").size()*0.36+1.2)
 		note.text = "Space   ·   Advance"
 	else:
@@ -209,7 +231,7 @@ func render() -> void:
 	if run.scene=="credits": sound.cue("deck")
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if get_tree().paused or not visible or locked or not event.is_pressed() or event.is_echo(): return
+	if book.visible or get_tree().paused or not visible or locked or not event.is_pressed() or event.is_echo(): return
 	if event is InputEventKey:
 		if seconds_left>=0 and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_1]:
 			act(run.choices.keys()[0])
