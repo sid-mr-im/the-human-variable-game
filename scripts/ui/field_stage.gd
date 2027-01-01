@@ -1,0 +1,328 @@
+extends Control
+const Field := preload("res://scripts/architect/field.gd")
+const Film := preload("res://scripts/ui/field_film.gd")
+const Interior := preload("res://scripts/world/field_room.gd")
+var game
+var sound: Node
+var run := Field.new()
+var saved: RefCounted
+var replay := false
+var reduced := false
+var manual := false
+var walking := false # Legacy waypoint controller stays parked.
+var qa := false
+var subtitle := Label.new()
+var source := Label.new()
+var location := Label.new()
+var prompt := Label.new()
+var notes := Label.new()
+var art := TextureRect.new()
+var curtain := ColorRect.new()
+var strip := ColorRect.new()
+var rooms := {}
+var interior: StaticBody3D
+var film: Array = []
+var index := 0
+var hold := 0.0
+var skip := 0.0
+var yaw := 0.0
+var pitch := -0.16
+var nearby := ""
+var warning := ""
+var elapsed := 0.0
+var last_hit := -1000
+var chapters := false
+var busy := false
+var after := ""
+var lines: Array = []
+
+func _label(label: Label, top: float, bottom: float, font: int, color: String) -> void:
+	add_child(label)
+	label.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	label.anchor_top = top
+	label.anchor_bottom = bottom
+	label.offset_left = 70
+	label.offset_right = -70
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size",font)
+	label.add_theme_color_override("font_color",Color(color))
+	label.add_theme_color_override("font_shadow_color",Color.BLACK)
+	label.add_theme_constant_override("shadow_offset_y",2)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func _ready() -> void:
+	game = get_parent().get_parent()
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	for item: Control in [curtain,art,strip]:
+		add_child(item)
+		item.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	curtain.color = Color("080d12")
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	strip.color = Color("071019e9")
+	strip.anchor_top = 0.76
+	_label(location,0.01,0.08,26,"ffdc9e")
+	_label(source,0.768,0.818,25,"edbd7d")
+	_label(subtitle,0.815,0.951,34,"fff6ea")
+	_label(prompt,0.95,1,24,"b1e0dd")
+	_label(notes,0.06,0.93,30,"fff4de")
+	notes.hide()
+	qa = JavaScriptBridge.eval("location.search==='?qa'",true)
+
+func apply_quality() -> void:
+	get_viewport().scaling_3d_scale = 0.75 if JavaScriptBridge.eval("document.getElementById('economy').checked",true) else 1.0
+
+func load_slot() -> void:
+	var slot := -1
+	for i in 2:
+		var raw: String = JavaScriptBridge.eval("loadCampaign(%d)"%i,true)
+		if raw=="": continue
+		saved = Field.restore(raw)
+		if saved:
+			slot = i
+			if i: warning = "Recovered the previous checkpoint."
+			break
+		warning = "Damaged save. No valid checkpoint."
+	JavaScriptBridge.eval("menuReady(%d,%s,%s,true)"%[slot,str(slot>=0),JSON.stringify(warning)],true)
+
+func _save() -> void:
+	if replay: return
+	if not JavaScriptBridge.eval("saveCampaign("+JSON.stringify(run.encode())+")",true):
+		warning = "   ·   Unsaved, tab only"
+
+func launch(action: String) -> void:
+	manual = JavaScriptBridge.eval("holdLines.checked",true)
+	reduced = JavaScriptBridge.eval("motion.checked",true)
+	apply_quality()
+	subtitle.add_theme_font_size_override("font_size",40 if JavaScriptBridge.eval("document.querySelector('#large').checked",true) else 34)
+	if action=="resume":
+		_cursor(not film.is_empty() or notes.visible or chapters)
+		return
+	show()
+	run = Field.new()
+	replay = action=="replay"
+	if replay:
+		chapters = true
+		curtain.show()
+		art.hide()
+		strip.hide()
+		notes.show()
+		notes.text = "CHAPTER REPLAY     •     Original checkpoint protected\n\n0     Historical prologue"
+		for i in range(1,Field.AREAS[saved.area][3]+1):
+			notes.text += "\n%d     %s"%[i,Field.CHAPTERS[i]]
+		return
+	if action=="continue" and saved:
+		run = saved
+		_enter(true)
+	else:
+		_play(Film.HISTORY)
+
+func _cursor(menu: bool) -> void:
+	JavaScriptBridge.eval("window.inRelay="+str(menu)+";if(window.inRelay && document.pointerLockElement)document.exitPointerLock()",true)
+
+func _play(sequence: Array) -> void:
+	_cursor(true)
+	curtain.show()
+	strip.show()
+	film = sequence
+	index = -1
+	_next()
+
+func _next() -> void:
+	index += 1
+	if index>=film.size():
+		if run.area=="end":
+			index = film.size()-1
+			hold = INF
+			prompt.text = "End of Part I    ·    Reload for chapter replay"
+			return
+		film = []
+		_save()
+		_enter(false)
+		return
+	var frame: Array = film[index]
+	art.visible = frame[0]>=0
+	if art.visible: art.texture = Film.panel(frame[0])
+	location.text = frame[1]
+	_say(frame[2]+"|"+frame[3])
+	if frame.size()>4: sound.cue(frame[4])
+	prompt.text = "Space    Advance" + ("      Hold K    Skip history" if run.area!="end" else "")
+
+func _say(message: String) -> void:
+	source.text = message.get_slice("|",0).to_upper()
+	subtitle.text = message.get_slice("|",1)
+	strip.show()
+	hold = Film.seconds(subtitle.text)
+
+func _enter(instant: bool) -> void:
+	nearby = ""
+	yaw = 0.0
+	pitch = -0.16
+	if interior:
+		interior.hide()
+		interior.process_mode = PROCESS_MODE_DISABLED
+		interior = null
+	if run.area=="end":
+		_play(_ending())
+		return
+	curtain.hide()
+	art.hide()
+	notes.hide()
+	_cursor(false)
+	var set_id: String = {"cart":"mara","press":"press","law":"adrian","floor":"walk"}.get(run.area,"")
+	game._bell_view(set_id,reduced or instant)
+	game.player.global_position = Vector3(0,0.02,3.8)
+	game.player.velocity = Vector3.ZERO
+	if set_id=="":
+		if not rooms.has(run.area):
+			var room := Interior.new()
+			game.add_child(room)
+			room.build(run,game.get_node("Vesper").body.finish)
+			rooms[run.area] = room
+		interior = rooms[run.area]
+		interior.process_mode = PROCESS_MODE_PAUSABLE
+		interior.show()
+		game.eye_level = 1.53
+	game.player.figure.visible = run.actor()=="Elias"
+	sound.change(0 if run.area in ["home","roof"] else 1)
+	_say(run.arrival)
+	if run.area=="home": sound.cue("phone")
+	_sync_room()
+
+func _sync_room() -> void:
+	if run.area=="cart": game.room.reveal_spool(run.has("inspect_tag"),true)
+	if run.area=="press" and run.has("open_booth"): game.room.open_door()
+
+func _ending() -> Array:
+	return [[-1,"","","THE HUMAN VARIABLE WILL RETURN."]]
+
+func _input(event: InputEvent) -> void:
+	if not visible or get_tree().paused: return
+	if event is InputEventMouseMotion and not curtain.visible and not _moving_camera():
+		if JavaScriptBridge.eval("!!document.pointerLockElement",true):
+			yaw -= event.relative.x*0.0026
+			pitch = clampf(pitch-event.relative.y*0.002,-0.93,0.45)
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	var key: int = event.keycode
+	if chapters:
+		var chapter: int = key-KEY_0
+		if chapter<0 or chapter>Field.AREAS[saved.area][3]: return
+		chapters = false
+		notes.hide()
+		if chapter==0: _play(Film.HISTORY)
+		else:
+			for id: String in saved.logbook:
+				if Field.AREAS[run.area][3]>=chapter: break
+				run.commit(id)
+			_enter(true)
+		return
+	if key==KEY_SPACE:
+		if not film.is_empty(): _next()
+		elif not notes.visible: hold = 0
+		return
+	if not film.is_empty() or _moving_camera(): return
+	if key==KEY_N:
+		notes.visible = not notes.visible
+		curtain.visible = notes.visible
+		_cursor(notes.visible)
+		if notes.visible: _notebook()
+		return
+	if notes.visible: return
+	if key==KEY_E and Time.get_ticks_msec()-last_hit>270:
+		last_hit = Time.get_ticks_msec()
+		_interact()
+
+func _moving_camera() -> bool:
+	return game.bell_move!=null and game.bell_move.is_running()
+
+func _notebook() -> void:
+	var known: Array = run.receipts.get(run.actor(),[])
+	notes.text = run.actor()+"    /    Field notes     •     N to close\n\n"
+	for item: Array in known.slice(-4):
+		notes.text += item[0]+"\n"+item[1].get_slice("|",1)+"\n\n"
+	if known.is_empty(): notes.text += run.arrival.get_slice("|",1)
+
+func _interact() -> void:
+	if nearby=="" or not run.sites.has(nearby): return
+	var id := nearby
+	var site: Dictionary = run.sites[id]
+	if game.player.position.distance_to(site.at)>1.92: return
+	if not run.allowed(id):
+		_say(site.why)
+		return
+	var old := run.area
+	if run.commit(id): _save()
+	if old!=run.area:
+		sound.cue("door")
+		_enter(false)
+	else:
+		_say(run.line)
+		if id in ["phone","nia"]: sound.cue("phone")
+		if id=="inspect_tag": game.room.reveal_spool(true,reduced)
+		if id=="open_booth": game.room.open_door()
+		if id=="listen":
+			game.room.playback = true
+			sound.cue("deck")
+
+func _process(delta: float) -> void:
+	if not visible: return
+	if qa: _report()
+	if notes.visible: return
+	if not manual: hold -= delta
+	if not film.is_empty():
+		skip = skip+delta if Input.is_key_pressed(KEY_K) else 0.0
+		if skip>0.65 and run.area!="end":
+			index = film.size()
+			_next()
+		elif hold<=0: _next()
+	elif hold<=0:
+		subtitle.text = ""
+		source.text = ""
+		strip.hide()
+
+func _physics_process(dt: float) -> void:
+	if not visible or curtain.visible or _moving_camera(): return
+	var player: CharacterBody3D = game.player
+	var cam: Camera3D = game.opening
+	var move := Input.get_vector("left","right","forward","back")
+	yaw -= Input.get_axis("ui_left","ui_right")*dt*1.9
+	pitch = clampf(pitch+Input.get_axis("ui_down","ui_up")*dt,-0.93,0.45)
+	var direction := Vector3(move.x,0,move.y).rotated(Vector3.UP,yaw)
+	var pace := 4.4 if Input.is_key_pressed(KEY_SHIFT) else 2.45
+	player.velocity = player.velocity.move_toward(direction*pace,dt*12)
+	player.velocity.y = -0.55
+	player.move_and_slide()
+	var eye: Vector3 = player.position+Vector3.UP*game.eye_level
+	cam.rotation = Vector3(pitch,yaw,0)
+	cam.position = eye
+	cam.fov = 70
+	if run.actor()=="Elias":
+		var body: Node3D = game.player.figure
+		body.show()
+		if direction.length()>0.05:
+			body.rotation.y = rotate_toward(body.rotation.y,atan2(-direction.x,-direction.z),dt*8)
+		game.player.figure.animate(player.get_real_velocity().length(),dt)
+		var dest: Vector3 = eye+cam.basis*Vector3(0.49,0.44,2.5)
+		var query := PhysicsRayQueryParameters3D.create(eye,dest,1,[player.get_rid()])
+		var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
+		if hit: dest = eye.lerp(hit.position,0.83)
+		cam.position = dest
+		body.visible = dest.distance_to(eye)>0.48
+	if game.room: game.room.face_target = eye
+	nearby = ""
+	var distance := 1.90
+	for id: String in run.sites:
+		var d: float = player.position.distance_to(run.sites[id].at)
+		if d<distance:
+			nearby = id
+			distance = d
+	var meta: Array = Field.AREAS[run.area]
+	location.text = "%s    /    %s      %s    ·    %s"%[meta[0],meta[1],meta[2],Field.CHAPTERS[meta[3]]]+warning+("   ·   Replay" if replay else "")
+	prompt.text = "WASD    Move     •     Arrows    Look     •     N    Notes" if nearby=="" else "E     "+run.sites[nearby].title
+	if hold>0 and manual: prompt.text += "     •     Space    Clear subtitle"
+
+func _report() -> void:
+	var p: Vector3 = game.player.position
+	var state := [run.area,index,film.size(),p.x,p.z,nearby,run.logbook.size(),_moving_camera(),run.actor(),notes.visible]
+	JavaScriptBridge.eval("window.fieldQA="+JSON.stringify(state),true)

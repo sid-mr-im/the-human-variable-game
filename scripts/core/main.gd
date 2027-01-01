@@ -96,12 +96,11 @@ func _ready() -> void:
 		_capture(false)
 		inspect_web = JavaScriptBridge.eval("location.search==='?qa'",true)
 		if JavaScriptBridge.eval("window.bellMode",true):
-			bell = preload("res://scripts/ui/bell_stage.gd").new()
+			bell = preload("res://scripts/ui/field_stage.gd").new()
 			bell.sound = sound
-			bell.viewpoint.connect(_bell_view)
-			bell.explore.connect(_inspect)
 			$Interface.add_child(bell)
 			bell.hide()
+			$Vesper.body.process_mode = Node.PROCESS_MODE_DISABLED
 			player.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 			player.process_mode = Node.PROCESS_MODE_DISABLED
 			player.figure.hide()

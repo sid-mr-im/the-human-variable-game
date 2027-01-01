@@ -1373,3 +1373,6 @@ completed and what remains to be built.
 ### 010 · local review after v2.1.0
 
 Keep cast identity across the illustrated and interactive shots, establish room geography and a physical task before handing over the view, and retain reduced motion and lower-cost browser rendering. Use matched frames and gameplay with sound for review. [Cast targets and shot notes](010-CONTINUITY.md). Narrative, save data and planning rules remain at 009. No release requested.
+
+## 011 implementation constraint
+The environment is the strategic interface. Start free control in Elias’s apartment after the uninterrupted history. Investigate and commit through nearby world objects and people, never destination buttons. The optional notebook can recall only the current actor’s facts. Prove distinct physical operations against Ruth, Celia, Adrian, Saye and Elias, revisable future commitments, observable handoffs and persistent consequences. Preserve legacy saves in isolation. No spoken playback, including recordings. Require independent acceptance evidence and the release gates in docs/DEPLOYMENT.md before any production replacement.

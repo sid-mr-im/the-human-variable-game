@@ -12,6 +12,7 @@ var foot := 0.0
 var level := 0.7
 var target := -18.0
 var active := false
+const VOICE_APPROVED := false
 var manifest := {}
 var queue: Array[String] = []
 var spoken := ""
@@ -38,7 +39,7 @@ func _ready() -> void:
 	if tracks.has("score"):
 		music.stream = tracks.score.duplicate()
 		music.stream.loop = true
-	if FileAccess.file_exists("res://audio/dialogue/manifest.json"):
+	if VOICE_APPROVED and FileAccess.file_exists("res://audio/dialogue/manifest.json"):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://audio/dialogue/manifest.json"))
 		if data is Dictionary:
 			for entry: Dictionary in data.values():
@@ -110,6 +111,7 @@ func _dialogue(text: String) -> Array[String]:
 
 
 func duration(text: String) -> float:
+	if not VOICE_APPROVED: return 0.0
 	var total := 0.0
 	for words in _dialogue(text):
 		total += float(manifest[words].duration)+0.22
@@ -118,6 +120,7 @@ func duration(text: String) -> float:
 
 func speak(text: String) -> void:
 	stop_speech()
+	if not VOICE_APPROVED: return
 	queue = _dialogue(text)
 	_next_line()
 
@@ -147,14 +150,14 @@ func _next_line() -> void:
 	speech.play()
 
 
-func update(delta: float, speed: float, dialogue: bool) -> void:
+func update(delta: float, speed: float, _dialogue_active: bool) -> void:
 	if not active:
 		return
 	if not spoken.is_empty():
 		line_time += delta
 		if not speech.playing and line_time >= line_length+0.1:
 			_next_line()
-	var duck := 12.0 if not spoken.is_empty() else (4.0 if dialogue else 0.0)
+	var duck := 12.0 if not spoken.is_empty() else 0.0
 	music.volume_db = move_toward(music.volume_db,target-duck,delta*(70 if duck>0 else 12))
 	bed.volume_db = move_toward(bed.volume_db,-32 if duck>0 else -23,delta*32)
 	if outgoing.playing:

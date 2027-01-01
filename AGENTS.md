@@ -40,3 +40,6 @@ Actually run import, tests and relevant gameplay before claiming success. Test a
 ## Archive regression and media hygiene
 - See docs/002B.md for baseline evidence and docs/DEPLOYMENT.md for the fallback. Preserve v0.2b-fallback and when touching the archive route verify the physical rooms, private receipts, conditional transfer, review and optional counsel investigation. Keep public register inspection separate from private press access.
 - Keep signed Sound continuation data and source takes in ignored builds/. Only ship reviewed runtime audio. Respect the versioned cache and test network fallback when storage is absent. Keep the browser release contract in force.
+
+## 011 implementation constraint
+The environment is the strategic interface. Start free control in Elias’s apartment after the uninterrupted history. Investigate and commit through nearby world objects and people, never destination buttons. The optional notebook can recall only the current actor’s facts. Prove distinct physical operations against Ruth, Celia, Adrian, Saye and Elias, revisable future commitments, observable handoffs and persistent consequences. Preserve legacy saves in isolation. No spoken playback, including recordings. Require independent acceptance evidence and the release gates in docs/DEPLOYMENT.md before any production replacement.
