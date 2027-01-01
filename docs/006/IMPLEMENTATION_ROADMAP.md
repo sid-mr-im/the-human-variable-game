@@ -1,5 +1,7 @@
 # Prompt 006 · Developer review
 
+> Historical draft · 006. Prompt 007 selected the Allocator. The [production continuity](../PRODUCTION.md) and [playable screenplay](../../scripts/architect/bell.gd) supersede the survey premise, proposed chronology and alternate stair ending here.
+
 **Pre-production only.** The playable Director’s Cut and submitted release remain unchanged. The objective is a polished public release after creative approval, production and separate release authorization. No new canon, budget or schedule is approved here. The existing documentation describes the build. These nine documents describe its assessment and a candidate successor.
 
 ## Reading order

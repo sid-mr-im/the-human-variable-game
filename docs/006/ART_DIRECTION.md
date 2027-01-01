@@ -1,5 +1,7 @@
 # Art direction · proposal 006
 
+> Historical draft · 006. Prompt 007 selected the Allocator. The [production continuity](../PRODUCTION.md) and [playable screenplay](../../scripts/architect/bell.gd) supersede the survey premise, proposed chronology and alternate stair ending here.
+
 **The harbour has a working night shift.** Even the prettiest view should show someone making a crossing possible. The [cast sheets](CHARACTER_BIBLE.md) govern identity. The [script](SCREENPLAY.md) governs age, access and blocking. Existing art remains a reference for evaluating the current build.
 
 ## First impression

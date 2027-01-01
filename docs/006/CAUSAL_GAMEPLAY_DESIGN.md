@@ -1,5 +1,7 @@
 # Causal gameplay design · proposed rules
 
+> Historical draft · 006. Prompt 007 selected the Allocator. The [production continuity](../PRODUCTION.md) and [playable screenplay](../../scripts/architect/bell.gd) supersede the survey premise, proposed chronology and alternate stair ending here.
+
 This is a design contract for review. It leaves the current operation, save format and tests intact.
 
 ## The distinction that matters

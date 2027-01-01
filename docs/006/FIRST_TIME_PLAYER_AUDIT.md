@@ -1,5 +1,7 @@
 # First-time player audit · 006
 
+> Historical draft · 006. Prompt 007 selected the Allocator. The [production continuity](../PRODUCTION.md) and [playable screenplay](../../scripts/architect/bell.gd) supersede the survey premise, proposed chronology and alternate stair ending here.
+
 **Scope** — Director’s Cut 0cfadf8, preview bundle v-e5f5003d3de96cb0997c. The submitted build predates this pass. This is a simulated novice reading, informed by rendered captures of the menu, flood, inquiry, terrace, POV changes and revision, browser runs and actual scene code. I have not interviewed a fresh player or heard the mix on headphones. Statements about what a player might infer are judgments. The developer’s report of inaudible acting and intermittent music is player evidence.
 
 **Reading rule** — Give the player only what has appeared before the current beat. A clue visible to the audience is unavailable to a character unless they encounter it. Each entry covers the observable presentation, the player’s likely understanding, motivation, agency and the point where the scene loses its grip. Spoken lines below are scripted playback, subject to browser audio availability.

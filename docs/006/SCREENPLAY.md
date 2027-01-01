@@ -1,5 +1,7 @@
 # The Human Variable · The Second Bell
 
+> Historical draft · 006. Prompt 007 selected the Allocator. The [production continuity](../PRODUCTION.md) and [playable screenplay](../../scripts/architect/bell.gd) supersede the survey premise, proposed chronology and alternate stair ending here.
+
 **Proposed campaign shooting script.** The [current script](../SCREENPLAY.md) remains the record of the existing game. Refer to the [story](STORY_BIBLE.md) and [causal rules](CAUSAL_GAMEPLAY_DESIGN.md) for the evidence and access limits. Times are story time. Brackets describe action and camera. Conditional lines replace the corresponding beat. Each scene is skippable to its next stable point. A skip never makes a choice. Resume on the last completed interaction. Chapter replay begins from the recorded entry state.
 
 ## I · The second bell

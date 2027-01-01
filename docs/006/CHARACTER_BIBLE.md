@@ -1,5 +1,7 @@
 # Character bible · proposed cast
 
+> Historical draft · 006. Prompt 007 selected the Allocator. The [production continuity](../PRODUCTION.md) and [playable screenplay](../../scripts/architect/bell.gd) supersede the survey premise, proposed chronology and alternate stair ending here.
+
 Ages are tonight’s unless indicated. Use these sheets for casting, illustrations, models and dialogue. Names beyond existing canon remain provisional. All characters are original. The camera can reveal a contradiction before a person can articulate it.
 
 ## Elias Venn · 34 · former behavioural systems architect

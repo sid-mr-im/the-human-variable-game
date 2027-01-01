@@ -55,3 +55,9 @@ score on request. No external fonts or character artwork are used.
 assets/eastbank.jpg is original ImageGen artwork of the shelter steps,
 converted from the 1672 × 941 source to JPEG. The two additional voices
 use the existing Parent and Child cast. The flood is a new story decision.
+
+## The Second Bell · 007
+
+Original generated production illustrations from OpenAI ImageGen on 1 January 2027. No external character references or third-party assets were supplied. The four quadrant sheets are bell_history (family, flood, inquiry, loss), bell_present (transfer, headphones, records, platform), bell_winter (counsel, dispatch, laptop, catch deck) and bell_roof (meeting, Saye, confrontation, fall) in assets/. Used under the service output terms. Keep source files in the repository. UI crops each sheet in Godot. Visual matches are interpretive, particularly the recorded and painted cast compared with the existing licensed room figures.
+
+Playback uses the existing cleared score, environment beds, effects and exact matching Kokoro dialogue takes listed above. Unmatched lines remain subtitled. The new Sound ferry effect did not download with its signed continuation and is excluded. No synthetic voice is represented as an actor recording.
