@@ -166,7 +166,9 @@ func _enter(instant: bool) -> void:
 		interior.hide()
 		interior.process_mode = PROCESS_MODE_DISABLED
 		interior = null
+	game.get_node("Vesper").body.process_mode = PROCESS_MODE_DISABLED
 	if run.area=="end":
+		game.get_node("Vesper").hide()
 		_play(_ending())
 		return
 	curtain.hide()
@@ -180,6 +182,13 @@ func _enter(instant: bool) -> void:
 	game.player.velocity = Vector3.ZERO
 	game.player.figure.rotation.y = 0
 	if set_id=="":
+		if run.area=="roof":
+			var city = game.get_node("Vesper")
+			city.show()
+			city.body.process_mode = PROCESS_MODE_PAUSABLE
+			city.evening(1.0)
+			city.environment.sky.sky_material.set_shader_parameter("night",1.0)
+			city.sunlight.light_energy = 0.26
 		if not rooms.has(run.area):
 			var room := Interior.new()
 			game.add_child(room)
@@ -200,7 +209,35 @@ func _sync_room() -> void:
 	if run.area=="press" and run.has("open_booth"): game.room.open_door()
 
 func _ending() -> Array:
-	return [[-1,"","","THE HUMAN VARIABLE WILL RETURN."]]
+	var blow := "Ruth catches his sleeve. The alarm draws a guard, but Saye wrenches her hand away." if run.has("warn") else "The lights go. Ruth pulls the release. Saye drives him against the rail."
+	var clerk := "The clerk struck my attachment. Adrian beat me." if run.has("strike") else ("Three signatures got the file to the examiner." if run.has("joint") else "Nobody filed the joint objection. All I have is what went out live.")
+	var file := "I photographed the inventory." if run.has("presscopy") else "I put the slip under Mara’s label."
+	if run.has("reserve"): file = "I left the union an independent copy."
+	var trail := "The union can still file its own copy." if run.has("reserve") else "There isn’t a second filing."
+	return [
+		[7,"23:56    •    Service landing","Mara Vale","You made a timetable of us. You even knew which train Leon would run for."],
+		[13,"Inside the tower","Corin Saye","He’s got a second feed. If he gets to that switch, every address is public. Put him over the rail."],
+		[13,"Inside the tower","Ruth Calder","My boy’s behind one of those doors. I won’t wait to see if he’s bluffing."],
+		[8,"Adrian    ·    telephone","Adrian Holt","I’ll put him in a courtroom myself. Ruth, don’t touch him.","phone"],
+		[14,"23:58    •    At the rail","Nia Reyes","You put me on a schedule. How much time did I get to miss my father?"],
+		[14,"At the rail","Elias Venn","I thought if you heard him, just once…"],
+		[14,"At the rail","Nia Reyes","Finish the sentence. What was I supposed to do for you?"],
+		[14,"The landing alarm" if run.has("warn") else "Power cut","Landing microphone",blow,"door"],
+		[15,"23:59","Nia Reyes","Elias! Give me your hand!"],
+		[-1,"","Harbour below","[A single impact. Water against steel.]"],
+		[7,"00:01    •    Searchlights","Mara","They’ve brought his coat up. Nia, you can let go now."],
+		[5,"00:02    •    Studio return","Nia","When Dad died I kept calling his number to hear him say his name. I just dialled Elias."],
+		[5,"Police statement","Producer",("We recorded the order. Saye can’t call this a fall." if run.has("record") else "The line was private. They need your statement.")+(" Your warning’s in the alarm log." if run.has("warn") else " They found your prints on the cutoff.")],
+		[2,"Morning edition","Editor",("Your father is cleared. The guarantee renews at six." if run.has("deal") else run.broadcast_result())],
+		[-1,"THE HUMAN VARIABLE    /    PART I","The Second Bell","Created by Siddhant Sarthak\nOriginal illustrations and music · OpenAI tools"],
+		[-1,"CREDITS","Made with Godot","Characters · Mint    /    Animation · Quaternius\nFull asset credits and licences in the main menu."],
+		[11,"00:06    •    Lower service landing","Elias Venn   ·   thought","My left hand won’t close. I thought Ruth would hesitate. I was wrong."],
+		[4,"Under the label    •    Earlier tonight","Elias Venn   ·   thought",file+" I couldn’t get them to stand together against Saye. I could get them to stand together against me."],
+		[12,"Winter minutes    •    Joint objection clause","Elias Venn   ·   thought",clerk+" "+trail],
+		[11,"Lower landing    •    A carbon copy inside his cuff","Elias Venn   ·   thought","The spanner’s still here. My copy says first ferry. Someone changed the original to eleven fifty. Ten minutes before I fell."],
+		[11,"Incoming message    •    The sender’s initials match","Unknown","You were supposed to die.","phone"],
+		[-1,"","","THE HUMAN VARIABLE WILL RETURN."]
+	]
 
 func _input(event: InputEvent) -> void:
 	if not visible or get_tree().paused: return

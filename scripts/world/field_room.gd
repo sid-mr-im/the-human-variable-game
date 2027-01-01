@@ -37,6 +37,9 @@ func _label(at: Vector3, words: String, rot := 0.0) -> void:
 func build(state: RefCounted, finishes: RefCounted) -> void:
 	area = state.area
 	wood = finishes.timber
+	if area=="roof":
+		_roof(state)
+		return
 	var plaster: Material = finishes.concrete.duplicate()
 	plaster.set_shader_parameter("tint",Vector3(0.62,0.48,0.38) if area=="home" else Vector3(0.34,0.5,0.57))
 	_solid(Vector3(0,-0.13,0),Vector3(10,0.26,14),wood if area=="home" else finishes.paving)
@@ -148,3 +151,22 @@ func _dress() -> void:
 
 func finishing() -> Material:
 	return F.finish("b1a69b",0.73)
+
+
+func _roof(state: RefCounted) -> void:
+	for id: String in state.sites:
+		var at: Vector3 = state.sites[id].at
+		if absf(at.x)>3: _desk(id,at,state.sites[id].title)
+		else:
+			var panel := F.bevel(self,at+Vector3.UP*1.25,Vector3(0.89,0.64,0.54),dark)
+			_label(at+Vector3(0,1.32,0.28 if id=="cut" else -0.28),"TRANSMITTER" if id=="cut" else "ALARM",0 if id=="cut" else PI)
+			F.box(panel,Vector3(0,-0.12,0.29 if id=="cut" else -0.29),Vector3(0.37,0.07,0.05),lit)
+			if id=="warn":
+				_solid(at+Vector3.UP*0.49,Vector3(0.32,0.98,0.32),dark)
+	for side in [-1,1]:
+		var lamp := OmniLight3D.new()
+		add_child(lamp)
+		lamp.position = Vector3(side*2.7,2.5,0)
+		lamp.light_color = Color("a8c4ec" if side<0 else "e6b66d")
+		lamp.light_energy = 1.76
+		lamp.omni_range = 7

@@ -37,6 +37,14 @@ func _initialize() -> void:
 			assert(op.has("holt")==op.has("confess"))
 			if op.has("deal"): assert(not op.has("saye") and op.has("excluded"))
 			if op.has("confess"): assert(op.has("saye"))
-	print("011 nine outcomes through Saye")
+			assert(not op.commit("cut"))
+			for close: String in ["bookings trace ruth joint celia warn","trace bookings record celia ruth cut"]:
+				var last = Field.restore(op.encode())
+				for id: String in close.split(" "):
+					assert(last.commit(id),id)
+				assert(last.area=="end" and last.exposure().Elias)
+				assert(Field.restore(last.encode()).exposure()==last.exposure())
+				assert(not last.commit("warn"))
+	print("011 eighteen complete routes through Checkmate")
 	print("011 apartment, film and three archive routes pass")
 	quit()

@@ -19,11 +19,8 @@ var logbook: Array = []
 var flags := {}
 var receipts := {}
 var sites := {}
-var notice := ""
 var arrival := ""
 var line := ""
-var next := ""
-var order := 0
 
 func _init() -> void:
 	_build()
@@ -175,6 +172,19 @@ func _build() -> void:
 			_site("deal",0,-4.5,"Countersign the correction and surrender the file","Nia|Dad’s name comes off the finding tonight. The contract stays out of the news. Tomorrow’s system still goes live.","offer","Nia|I need to know what Saye wants in return. Line two.","roof")
 		"roof":
 			arrival = "Nia   ·   service phone|"+(broadcast_result() if has("broadcast") else "The city cleared Dad. Saye gets his renewal.")+" Mara just sent me the appointment book. My name’s in it."
+
+			_site("bookings",-3.6,2,"Unclip Mara’s appointment book","Mara   ·   handwritten|"+("He knew Leon would miss the train. He wrote down the price of his shift." if has("sign") and not has("witness") else "He timed your arrival against my van. Marked down which of us had somebody waiting.")+" My signature’s on his timetable.")
+			_site("trace",3.6,2,"Compare the carbon with the tower log","Nia|My interview was pencilled in seven months ago. Even the question I’d ask Dad. Adrian signed underneath. The last ferry time’s been overwritten.")
+			_site("ruth",-3.6,-0.6,"Answer Ruth’s call","Ruth Calder|"+("I gave you the order to save my crew. He’s attached our home numbers to a midnight release." if has("protect") else "He sent my crew their home addresses. Same list goes out at midnight. My son’s on it.")+" I’m going up there.")
+			_site("celia",3.6,-0.6,"Open Celia’s sealed envelope","Celia Ward|"+("You were right about my cut. He kept the addresses too." if has("ward") else "The names I blacked out are on his list.")+" My key stops the transmitter. Saye wants the man stopped as well.")
+			_site("joint",-3.6,-3.3,"Countersign the joint objection","Adrian   ·   on the line|I’ve got Mara and Ruth. Your signature makes three. I’ll send the objection outside the city. Let the police handle Venn.","bookings trace ruth|celia","Nia|I want both copies of that timetable and someone to confirm the danger before I sign.")
+			_site("record",3.6,-3.3,"Patch the landing microphone to air","Studio producer|We’re live. If they go after him now, everyone hears it.","trace bookings","Nia|I need Mara’s original against the tower log before I put this on air.")
+			_site("warn",0,5.7,"Ring the landing alarm","Nia|Elias! Get away from the rail!","joint|record ruth celia","Nia|Ruth’s phone and Celia’s envelope tell me what’s coming. I need the objection filed or a live witness.","end")
+			_site("cut",1.3,-3.6,"Cut power to the landing transmitter","Nia|No list. No light on the steps either.","joint|record ruth celia","Nia|Before I pull the feed, I need both warnings and a record outside the tower.","end")
+		"end": arrival = ""
+
+func exposure() -> Dictionary:
+	return {"Ruth":has("calder"),"Celia":has("ward"),"Adrian":has("holt"),"Saye":has("saye"),"Elias":has("record") or has("joint")}
 
 func legal_result() -> String:
 	if has("strike"): return "Holt kept Venn’s attachment out. We need another witness."
