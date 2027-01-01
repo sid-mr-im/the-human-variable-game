@@ -1,3 +1,25 @@
+# 010 · local visual review
+
+Production v2.1.0 remains 3b97b47. No publication. Open index.html in the extracted review folder to compare shots. The archive contains changed source and evidence, not a standalone game. The strategic notebook, script and save data are unchanged.
+
+**What to look for** — Mara’s view settles on the slip turning over the reel. Compare Leon against the old white shirt and empty shelves. Follow the line of sight through the press partition to the faders behind Booth Four. Adrian’s file and register are separate shots. The terrace is the existing archive route. Part I keeps its painted night scene.
+
+**Limits** — The live doubles still diverge from the plates, especially Nia’s hair, Adrian’s glasses and Mara’s cut of jacket. Aiming turns the head, with no independent eyes, fingers or lip sync. Forearm attachments can slip relative to hands. No new first-person hands, background performers or full character rigs. A few repeated plates, stylised shelving, specular banding and some high-contrast labels remain. The new register and screens suggest activity, not a simulated newsroom. These are visual improvements in progress. Human acceptance remains open.
+
+**Rendering** — Single-threaded Compatibility. Existing photographic colour, normal and packed roughness maps, contact decals, local lights and MultiMesh runs. A reusable dynamic set made static lightmaps, reflection captures and dynamic light cookies poor first choices for this pass. No screen-space AO dependency. Existing web package is already above the aspirational 50 MB target. Deferred downloads need a separately versioned pack and a fallback at the first transition. Avoided adding that dependency. Settings can lower 3D resolution to 75% per axis while retaining UI resolution.
+
+**Evidence** — The recorded route is driven through browser controls at real time with accelerated dialogue advancement. Playback is not a human test. Native studio captures use fixed camera placements, the prior staff script from 3b97b47 and a common test light. Terrace movement is a separate native fixed-step movie. Initial review inspected the earlier silent operation film and released screenshots. The QA suite checks all five skin weight sums, planted lower legs, finite transforms, camera interruption and hidden evidence reset. See skin.log, walk.log, suite.log and base.log.
+
+
+**Measured on this laptop** — 009 Chromium baseline v-1d395e3c92dbdd517bc4, cold 22.85 s, warm 1.40 s, 56,903,931 bytes and p95 browser frame interval 8.2 ms. The final film is from cdd85d1, v-cd43beadcd1816b7eafa, on Chrome with AMD Radeon 860M. Full route, cold 28.75 s, 56,925,468 bytes, p95 8.3 ms. The two recorded Web Audio contexts were aligned at stop because the engine track starts silently during loading. Frame-perfect sync is unverified. Controls advance quickly, so some lines cut short. Reviewed sampled frames and opening audio.
+
+The last runtime change a880868 applies saved resolution before warming rooms. Final export v-282caf45dc66c34ad1e6. Firefox low, 1020×576 inside 1360×768, cold 26.50 s, warm 22.57 s, 56,929,560 bytes. 3,941 room intervals, p95 16.24 ms, max 16.90 ms. The first low run had a 1.97 s stall. It did not recur in this run. Chrome full resolution with reduced motion through Adrian, 7,345 room intervals, p95 8.4 ms and max 16.3 ms. These are requestAnimationFrame intervals, not GPU counters or guarantees for other machines. Capture, shader caches and concurrent local work vary between runs. No independent user playthrough or browser memory benchmark.
+
+The regression suite passed 19,503 checks, the 009 draft and three campaign routes, 1,200 Bell runs and the 30/60 Hz movement tests. See the included browser logs for playback, persistence and recovery. For a local repeat use tools/build-web and tools/serve-web, then tests/010.cjs with the existing Playwright setup and builds/010-review/after present. Use --video for Chrome or --firefox for low resolution. The next review needs a character artist and a first-time player.
+
+
+---
+
 # 009 · Local Director’s Cut only
 
 Recovery branch checkpoint-009-start at a1d3fcc. Preserve public sites. Latest step is HEAD on director-cut, run git log -1. See PRODUCTION.md for the released baseline.
