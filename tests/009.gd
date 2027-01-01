@@ -1,0 +1,27 @@
+extends SceneTree
+const Bell := preload("res://scripts/architect/bell.gd")
+var failures := 0
+
+func check(ok: bool, why: String) -> void:
+	if not ok:
+		push_error(why)
+		failures += 1
+
+func _initialize() -> void:
+	for path: String in ["trim pad desk shift summon private records time source seal ring share trace quiet admit break hide names union voice veto stay","joke photo desk index summon public records notice law appeal board keep ask hold cert obey own trial editor order joint warn"]:
+		var s := Bell.new()
+		s.page()
+		var single := 0
+		while s.scene!="end" and s.logbook.size()<100:
+			if s.choices.size()==1: single+=1
+			var id: String = s.choices.keys()[0]
+			for opt: String in s.choices:
+				if opt in path.split(" "):
+					id=opt
+					break
+			check(s.play(id),"invalid route")
+			var copy := Bell.new()
+			check(copy.decode(s.encode()) and copy.scene==s.scene and copy.mark==s.mark,"roundtrip "+s.scene)
+		check(s.scene=="end","end")
+		print("009 inputs ",s.logbook.size()," single ",single)
+	quit(1 if failures else 0)

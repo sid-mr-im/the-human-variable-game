@@ -90,18 +90,22 @@ func family() -> void:
 			show(0,"Nia","Eastbank   /   Seven years ago     17:20","Nia Reyes","Dad. The little holes. That’s where the sound goes in. I need ten seconds for my radio audition. Try to sound employed.")
 			go("toast","Hold the cassette lid shut")
 		"toast":
-			show(0,"Nia","The Reyes kitchen","Tomas   ·   Dad","Good evening, Vesper. The last ferry leaves at six. The captain would like to apologise for the weather.")
+			show(0,"Nia","The Reyes kitchen    ·    Student radio audition","Tomas   ·   Dad","Good evening, Vesper. The last ferry leaves at six. The captain would like to apologise for the weather.")
 			offer("joke","Keep his joke in the audition","bell")
 			offer("trim","Wind past it. He’ll just make me laugh.","bell")
 		"bell":
-			show(0,"Nia","Two bells from the harbour","Tomas",("There goes my career." if has("trim") else "There goes yours.")+" Hear that second bell? Someone’s still on the pier. Means the captain’s coming back for them.")
+			show(0,"Nia","Two bells from the harbour","Tomas",("You cut my best line." if has("trim") else "If they give me your job, I’m giving it back.")+" Hear that second bell? Someone’s still on the pier. Means the captain’s coming back for them.")
 			go("call","Slip his toast into his shirt pocket")
 		"call":
-			show(0,"Nia","Municipal dispatch   ·   incoming call","Ruth Calder   ·   shift supervisor","Tom, I need you in dispatch. The storm’s turned. They’ve opened Jo’s school for everyone who can’t get uphill on foot.")
+			show(0,"Nia","Municipal dispatch   ·   incoming call","Ruth Calder   ·   shift supervisor","Tom, I need you back on the bus desk. The river’s over the wall. Jo’s taking people into the school till we can get them uphill.")
 			go("school")
 		"school":
-			show(1,"Jo","Eastbank school    18:11","Jo Venn   ·   caretaker","Leave the pushchair with me. I’ve got six already. Get him up the stairs. The buses can still take the road behind us.")
-			go("child","Reach down for the next child")
+			show(1,"Jo","Eastbank school    18:11","Jo Venn   ·   caretaker","Mr Hall, lean on me. Leave the pushchair, love. I’ve got six already. My brother Elias promised me we’d get buses up the back road.")
+			go("child","Pass the child upstairs and come back for Mr Hall")
+			offer("signal","Put a torch in the window for the driver","torch")
+		"torch":
+			show(1,"Jo","Eastbank    ·    The driver flashes twice","Jo Venn","There. He’s seen us. Mr Hall, give me your other hand.")
+			go("child")
 		"child":
 			show(1,"Jo","18:12    ·    The bus slows","Child","Mum, that's our bus.")
 			go("dark")
@@ -109,13 +113,13 @@ func family() -> void:
 			show(1,"Jo","18:12    ·    The lights go out","Mother on the steps","That bus saw us. Why’s he taking the bridge? Jo, the underpass is full. We can’t get out that way!")
 			go("dispatch")
 		"dispatch":
-			show(9,"Tomas","Dispatch    18:13    ·    The tower recorder turns","Tomas","Ruth, I’ve got people trapped at the school. The water’s coming through the doors. Read me that order again.")
+			show(9,"Tomas","Dispatch    18:13    ·    The tower recorder turns","Tomas",("My driver saw a torch at that window. " if has("signal") else "They’re trapped in the school. ")+"Ruth, you’re telling me all six go across the bridge? Read me that order again.")
 			go("keys","Hold the line open")
 		"keys":
-			show(3,"Elias","Relief hall    ·    The next morning","Volunteer","Jo Venn. They found her downstairs with Mr Hall. They both drowned. I’m so sorry. Are you family?")
+			show(3,"Elias","Relief hall    ·    The next morning","Relief volunteer","Jo Venn. They found her downstairs with Mr Hall. They both drowned. I’m so sorry. Are you family?")
 			go("cat","Take the keys from her coat")
 		"cat":
-			show(3,"Elias","Eastbank relief hall","Elias Venn","Her brother. Can you open the bag for me? I’ve got to go and feed her cat.")
+			show(3,"Elias","Eastbank relief hall","Elias Venn","I’m her brother. Did anyone feed her cat? Sorry. Can you get the bag open? My hands won’t…")
 			go("hearing")
 		"hearing":
 			show(2,"Nia","Public inquiry    ·    Six months later","Celia Ward   ·   city records","A fault redirected the buses. Mr Reyes was the last operator. We supplied everything we could recover.")
@@ -131,7 +135,7 @@ func family() -> void:
 			offer("photo","Photograph the public gap for the paper","winter")
 			offer("pad","Keep Dad’s private times to find his call","winter")
 		"winter":
-			show(12,"Elias","Seven months ago    ·    Archive meeting","Inez Bell   ·   press desk","When the tower closes, the safety recordings go off site. If someone disputes a box I keep that one here. The rest go. Who’s asking?")
+			show(12,"Elias","Seven months ago    ·    Archive meeting","Inez Bell   ·   press desk","The radio tower recorded a second copy of every dispatch call. When it closes, those tapes go off site. If someone disputes a box I keep that one here. The rest go. Who’s asking?")
 			go("minutes","Give my name for the minutes")
 		"minutes":
 			show(12,"Elias","Adrian keeps writing after you sit down","Adrian","Elias Venn. You built the bus allocator. If you challenge your own contract, I’ll have to get an independent witness. I won’t let another driver take the blame.")
@@ -140,13 +144,13 @@ func family() -> void:
 			show(10,"Elias","Today    06:00    ·    Jo’s keys beside your laptop","Elias   ·   thought","They’re renewing my system tomorrow. Here’s the test I signed. Protect the Exchange first. Eastbank gets zero buses. I saw that zero before Jo died.")
 			go("paper","Compare the renewal with my signed test")
 		"paper":
-			show(5,"Elias","Vesper newsroom    17:35","Nia   ·   investigations","The city says every district passed. Dad died two years ago still trying to clear his name. Get me the tower recording and I’ll find out what really went down that line.")
+			show(5,"Elias","Vesper newsroom    17:35","Nia   ·   investigations","They claim every district passed. Dad died two years ago still trying to clear his name. Get me the tower recording and I’ll find out what really went down that line.")
 			go("gate","Show her the missing test page")
 		"gate":
 			show(5,"Elias","Objections close at midnight","Eva Lin   ·   editor","An independent witness and that test could freeze renewal. The tape could prove they used it. The van leaves at six forty-six. After that we wait weeks.")
 			go("promise","Give Nia the transfer notice")
 		"promise":
-			show(5,"Elias","Nia takes the public list","Nia","They blamed Dad. I want to hear what he actually said.")
+			show(5,"Elias","Nia takes the transfer notice","Nia","They blamed Dad. I want to hear what he actually said.")
 			go("cart","Cross to the tower before the transfer")
 
 
@@ -430,3 +434,6 @@ func plan_label() -> String:
 		if has(key):
 			parts.append({"porter":"Leon","summon":"Adrian","clerk":"Inez","public":"Public dispute","paystub":"Pay slip","private":"Private test","witness":"Cart clerk","records":"Records clerk","notice":"If posted","time":"18:51","law":"Counsel","source":"Ruth"}[key])
 	return "    ›    ".join(parts)
+
+func cinematic() -> bool:
+	return choices.size()==1 and scene in ["call","torch","child","dark","dispatch","keys","cat","father","gap","minutes","promise","counter","turn","answer_wait","before_booth","confront","ward","pact","threat","intent","edge","drop","fall","black","result","reckoning","after","unknown"]

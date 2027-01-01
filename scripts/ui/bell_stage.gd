@@ -21,6 +21,14 @@ var locked := false
 var warning := ""
 var note := Label.new()
 var qa := false
+var seconds_left := -1.0
+
+func _process(delta: float) -> void:
+	if seconds_left<0 or not visible: return
+	seconds_left = maxf(0,seconds_left-delta)
+	if seconds_left==0 and sound.spoken=="" and not locked:
+		seconds_left = -1
+		act(run.choices.keys()[0])
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -183,8 +191,13 @@ func render() -> void:
 	if run.scene in ["toast","taps"]: sound.cue("deck")
 	if run.scene in ["call","last"]: sound.cue("phone")
 	if run.scene in ["black","school"]: sound.cue("door")
-	for id: String in run.choices:
-		button(run.choices[id][0],act.bind(id))
+	seconds_left = -1
+	if run.cinematic():
+		seconds_left = maxf(3.2,run.line.split(" ").size()*0.36+1.2)
+		note.text = "Space   ·   Advance"
+	else:
+		for id: String in run.choices:
+			button(run.choices[id][0],act.bind(id))
 	if run.scene in ["material","reserve","condition","fallback"]:
 		button("Rework the draft",func() -> void:
 			if not locked and run.revise(): render())
@@ -198,7 +211,16 @@ func render() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if get_tree().paused or not visible or locked or not event.is_pressed() or event.is_echo(): return
 	if event is InputEventKey:
+		if seconds_left>=0 and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_1]:
+			act(run.choices.keys()[0])
+			get_viewport().set_input_as_handled()
+			return
 		var index: int = event.keycode-KEY_1
 		if index>=0 and index<options.get_child_count():
 			options.get_child(index).pressed.emit()
 
+
+func _gui_input(event: InputEvent) -> void:
+	if seconds_left>=0 and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+		act(run.choices.keys()[0])
+		accept_event()
