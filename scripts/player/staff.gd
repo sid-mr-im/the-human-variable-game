@@ -1,6 +1,11 @@
 extends Node3D
-## Retain the source poses and materials. Skin the upper body once per model,
-## keeping the feet planted for dialogue. The two pivots are in model space.
+## Relative performance layered over the distinct scanned rest poses.
+const Talk := preload("res://scripts/player/conversation.gd")
+const F := preload("res://scripts/world/forms.gd")
+var role := ""
+var focus := 0.0
+var speaking := 0.0
+var rate := 1.0
 static var meshes := {}
 const NECK := Vector3(0,0.615,0.015)
 const SPINE := Vector3(0,0.03,0)
@@ -12,6 +17,9 @@ var gaze := Vector2.ZERO
 
 
 func setup(asset: PackedScene, height: float) -> void:
+	role = asset.resource_path.get_file().get_basename()
+	elapsed = float(role.hash()%101)*0.18
+	rate = 0.89+float(role.hash()%23)*0.01
 	var model := asset.instantiate() as Node3D
 	add_child(model)
 	model.scale = Vector3.ONE * (height/1.907)
@@ -36,11 +44,39 @@ func setup(asset: PackedScene, height: float) -> void:
 	skin.add_bind(0,Transform3D.IDENTITY)
 	skin.add_bind(1,Transform3D(Basis.IDENTITY,-SPINE))
 	skin.add_bind(2,Transform3D(Basis.IDENTITY,-NECK))
+	for side: int in [-1,1]:
+		var parent := 1
+		var previous := SPINE
+		for pivot: Vector3 in [Vector3(side*0.19,0.49,-0.03),Vector3(side*0.249,0.165,0.0)]:
+			var index := skeleton.get_bone_count()
+			skeleton.add_bone("Arm%d"%index)
+			skeleton.set_bone_parent(index,parent)
+			skeleton.set_bone_rest(index,Transform3D(Basis.IDENTITY,pivot-previous))
+			skin.add_bind(index,Transform3D(Basis.IDENTITY,-pivot))
+			parent = index
+			previous = pivot
+	skeleton.reset_bone_poses()
 	if not meshes.has(source):
 		meshes[source] = _skin(source)
 	part.mesh = meshes[source]
+	var cloth := source.surface_get_material(0).duplicate() as StandardMaterial3D
+	cloth.albedo_color = Color({"inez":"89a082","leon":"ded4be","mara":"a8b6ca","nia":"edab88","adrian":"c3bdb9"}.get(role,"ffffff"))
+	part.material_override = cloth
 	part.skin = skin
 	part.skeleton = part.get_path_to(skeleton)
+	# Anchor work to the moving forearm, in the source's centred coordinates.
+	var grip := BoneAttachment3D.new()
+	skeleton.add_child(grip)
+	grip.bone_idx = 6 if role in ["leon","adrian"] else 4
+	var anchor := Vector3(-0.033,0.075,0.226) if role=="leon" else Vector3(0,-0.294,0.096)
+	if role=="mara": anchor = Vector3(0,-0.226,0.17)
+	if role=="inez": anchor = Vector3(0,-0.074,0.15)
+	var file := F.bevel(grip,anchor,Vector3(0.18,0.012,0.24) if role!="nia" else Vector3(0.08,0.012,0.15),F.finish("73412a" if role=="adrian" else "243030"))
+	file.rotation.x = 0.28 if role=="leon" else 1.07
+	if role!="nia":
+		F.box(file,Vector3.UP*0.009,Vector3(0.165,0.005,0.222),F.finish("d7c9ae"))
+		for line in 5:
+			F.box(file,Vector3(-0.01,0.012,0.07-line*0.024),Vector3(0.107,0.001,0.005),F.finish("564841"))
 
 
 static func _skin(source: ArrayMesh) -> ArrayMesh:
@@ -59,6 +95,16 @@ static func _skin(source: ArrayMesh) -> ArrayMesh:
 		weights[4*i] = 1.0-upper
 		weights[4*i+1] = upper-head
 		weights[4*i+2] = head
+		var arm := smoothstep(0.176,0.23,absf(pos.x))*smoothstep(-0.41,-0.22,pos.y)*(1.0-smoothstep(0.44,0.61,pos.y))
+		if arm>0.0:
+			var first := 3 if pos.x<0 else 5
+			var elbow := 1.0-smoothstep(0.09,0.24,pos.y)
+			bones[4*i+2] = first
+			bones[4*i+3] = first+1
+			weights[4*i] *= 1.0-arm
+			weights[4*i+1] *= 1.0-arm
+			weights[4*i+2] = arm*(1.0-elbow)
+			weights[4*i+3] = arm*elbow
 	arrays[Mesh.ARRAY_BONES] = bones
 	arrays[Mesh.ARRAY_WEIGHTS] = weights
 	var posed := ArrayMesh.new()
@@ -68,15 +114,26 @@ static func _skin(source: ArrayMesh) -> ArrayMesh:
 
 
 func _process(delta: float) -> void:
-	if not skeleton.is_inside_tree():
+	if not is_visible_in_tree() or skeleton.get_bone_count()<7:
 		return
-	elapsed += delta
-	var wanted := Vector2(0.018*sin(elapsed*0.6),0.047*sin(elapsed*0.79))
+	elapsed += delta*rate
+	speaking = lerpf(speaking,float(attentive),1.0-exp(-delta*4))
+	focus = lerpf(focus,1.0-speaking,1.0-exp(-delta*2.2))
+	var f := fposmod(elapsed*40.0/2.933,40.0)
+	var tracks := [Talk.UPPERARM_R,Talk.LOWERARM_R,Talk.UPPERARM_L,Talk.LOWERARM_L]
+	for i in 4:
+		var pose: Vector3 = tracks[i][int(f)].lerp(tracks[i][int(f)+1],f-floorf(f))
+		pose *= speaking*0.55
+		if (i>=2)==(role in ["leon","adrian"]):
+			var bend := 0.17 if role in ["leon","inez","mara"] else 0.45
+			pose.x -= bend*(0.56+0.44*focus)+0.042*sin(elapsed*2.4+i)
+		skeleton.set_bone_pose_rotation(i+3,Quaternion.from_euler(pose))
+	var wanted := Vector2(0.22*focus+0.018*sin(elapsed*0.6),0.047*sin(elapsed*0.79))
 	if attentive:
 		var direction := to_local(aim)-Vector3.UP*1.56
 		wanted.y = clampf(atan2(direction.x,direction.z),-0.28,0.28)
 		wanted.x = clampf(-atan2(direction.y,Vector2(direction.x,direction.z).length()),-0.12,0.14)
 	gaze = gaze.lerp(wanted,1.0-exp(-delta*5))
 	var breath := 0.007*sin(elapsed*1.83)
-	skeleton.set_bone_pose_rotation(1,Quaternion.from_euler(Vector3(breath,gaze.y*0.16,0.009*sin(elapsed*0.81))))
+	skeleton.set_bone_pose_rotation(1,Quaternion.from_euler(Vector3(breath,gaze.y*0.16,0.021*sin(elapsed*0.81))))
 	skeleton.set_bone_pose_rotation(2,Quaternion.from_euler(Vector3(gaze.x-breath,gaze.y*0.84,0.012*sin(elapsed*0.49))))

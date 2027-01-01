@@ -26,7 +26,7 @@ var decision_point := Vector3(0.48,0,-1.45)
 var floor_mat: Material
 var wood: Material
 var steel: Material
-var wall := F.finish("899397")
+var wall: Material
 var shade := F.shaded(CONTACT)
 var black := F.finish("16252b",0.28)
 var paper := F.finish("e1d8bd")
@@ -46,11 +46,12 @@ func setup(operation: Session, finishes: RefCounted) -> void:
 	floor_mat = finishes.paving
 	wood = finishes.timber
 	steel = finishes.aluminium
+	wall = finishes.concrete.duplicate()
+	wall.set_shader_parameter("tint",Vector3(0.63,0.72,0.7) if mara else (Vector3(0.76,0.54,0.38) if counsel else Vector3(0.28,0.45,0.55)))
 	_shell()
 	if counsel:
 		_workstation(Vector3(-3.8,0,1.7))
 		_station("file",Vector3(-3.4,0,1.7),"Read my inquiry file")
-		_sign(self,Vector3(-3.4,1.6,1.7),"COUNSEL   /   ORIGINAL",Color.WHITE)
 		_station("notice",Vector3(0,0,-1.45),"Examine public transfer board")
 		_solid(Vector3(0,1.18,-2.5),Vector3(3.5,2.36,0.3),black)
 		_sign(self,Vector3(0,1.95,-2.32),"PUBLIC   /   TRANSFER REGISTER",amber.albedo_color)
@@ -76,9 +77,7 @@ func setup(operation: Session, finishes: RefCounted) -> void:
 	colleague = _person(LEON if mara else INEZ,decision_point + Vector3(0.38,0,-0.68),1.81 if mara else 1.67)
 	colleague.rotation.y = -0.24
 	nameplate = _sign(self,Vector3(0.85,2.05,-2.13),"LEON" if mara else "INEZ",Color.WHITE)
-	_sign(self,Vector3(-3.4,1.58,1.7),"INBOX   /   %d" % session.mail().size(),blue.albedo_color)
-	if stations.has("board"):
-		_sign(self,Vector3(3.5,1.58,1.7),"TRANSFER   /   01",amber.albedo_color)
+
 
 
 func _station(id: String, pos: Vector3, prompt: String) -> void:
@@ -120,9 +119,9 @@ func _sign(parent: Node3D, pos: Vector3, copy: String, color: Color) -> Label3D:
 	var text := Label3D.new()
 	text.text = copy
 	text.font_size = 42
-	text.pixel_size = 0.0035
+	text.pixel_size = 0.00165
 	text.modulate = color
-	text.outline_size = 5
+	text.outline_size = 1
 	text.double_sided = false
 	text.position = pos
 	parent.add_child(text)
@@ -137,14 +136,14 @@ func _shell() -> void:
 		_solid(Vector3(0,1.65,side*7),Vector3(10,3.3,0.2),wall)
 		F.box(self,Vector3(side*4.87,0.13,0),Vector3(0.07,0.26,14),black)
 		for z in [-5,0,5]:
-			F.box(self,Vector3(side*2.6,3.24,z),Vector3(0.43,0.08,3.4),white)
+			F.box(self,Vector3(side*2.6,3.24,z),Vector3(0.19,0.055,1.85),white)
 			F.box(self,Vector3(side*4.81,2.88,z),Vector3(0.12,0.12,4.9),steel)
 	for z in [-4,2]:
 		var light := OmniLight3D.new()
 		add_child(light)
-		light.position = Vector3(0,2.85,z)
+		light.position = Vector3(-1.75 if z<0 else 1.7,2.85,z)
 		light.omni_range = 8.5
-		light.light_energy = 1.72
+		light.light_energy = 0.85
 		light.light_color = Color("ffe3ba") if z < 0 else Color("c4e6ff")
 	_sign(self,Vector3(0,2.68,-6.87),"VESPER    /    TRANSFER  01" if mara else ("LEGAL   /   RECORDS" if counsel else "BOOTH   04"),Color.WHITE)
 	F.box(self,Vector3(0,1.8,6.85),Vector3(6,2.2,0.15),wood)
@@ -167,7 +166,16 @@ func _shell() -> void:
 	key.spot_range = 6.8
 	key.shadow_enabled = true
 	key.light_color = Color("fff0d3")
-	key.light_energy = 1.15
+	key.light_energy = 0.72
+	key.position.x = -1.86
+	key.look_at(Vector3(0.8,1.38,-2.1))
+	var rim := OmniLight3D.new()
+	add_child(rim)
+	rim.position = Vector3(2.05,2.22,-3.03)
+	rim.light_energy = 1.38
+	rim.light_color = Color("f7ac66" if mara or counsel else "83ccff")
+	rim.omni_range = 4.2
+	_details()
 
 
 func _contact(pos: Vector3, size: Vector2) -> void:
@@ -191,9 +199,13 @@ func _workstation(pos: Vector3) -> void:
 	var meters: Array[Transform3D] = []
 	for i in 46:
 		var size := Vector3(0.012,0.05+0.18*absf(sin(i*5.42)*cos(i*0.17)),0.01)
+		if counsel or mara:
+			size = Vector3(0.08+0.13*absf(sin(i*32.2)),0.009,0.012)
+			meters.append(Transform3D(Basis.from_scale(size),pos+Vector3(-0.42+(i%4)*0.27,1.265-floorf(i/4.0)*0.027,-0.25)))
+			continue
 		meters.append(Transform3D(Basis.from_scale(size),pos+Vector3(-0.5+i*0.022,1.16,-0.25)))
 	F.batch(self,meters,blue)
-	_sign(self,pos+Vector3(0,1.36,-0.24),"VESPER     /     AUDIO" if mara else ("LEGAL   /   CASE FILE" if counsel else "PRESS     /     NEWSWIRE"),Color.WHITE)
+	_sign(self,pos+Vector3(0,1.36,-0.24),"TRANSFER LOG" if mara else ("LEGAL   /   CASE FILE" if counsel else "PRESS     /     NEWSWIRE"),Color.WHITE)
 	F.pillar(self,pos+Vector3(-0.65,0.93,0.28),0.041,0.052,0.15,paper)
 	F.pillar(self,pos+Vector3(-0.65,1.01,0.28),0.04,0.04,0.004,black)
 	F.box(self,pos+Vector3(-0.2,0.87,0.17),Vector3(0.62,0.03,0.21),steel)
@@ -218,19 +230,26 @@ func _archive() -> void:
 				var shelf := origin + Vector3(0,0.12+level*0.46,0.79)
 				F.box(self,shelf,Vector3(1.86,0.04,0.16),steel)
 				for reel in 10:
-					var p := shelf + Vector3(-0.78+reel*0.17,0.21,0)
-					sleeves.append(Transform3D(Basis.from_scale(Vector3(0.15,0.36,0.13)),p))
+					var h := 0.28+0.021*((level*11+reel*3+row)%6)
+					var p := shelf + Vector3(-0.78+reel*0.17,h/2+0.02,0)
+					sleeves.append(Transform3D(Basis.from_scale(Vector3(0.15,h,0.13)),p))
 					var y := 0.08 if reel%3==0 else -0.08
 					stripes.append(Transform3D(Basis.from_scale(Vector3(0.14,0.04,0.005)),p+Vector3(0,y,0.07)))
 					labels.append(Transform3D(Basis.from_scale(Vector3(0.09,0.02,0.005)),p+Vector3(0,y-0.055,0.07)))
 			_sign(self,origin+Vector3(0,2.51,0.9),"%d%s   /   SOUND" % [5+row,"A" if side<0 else "B"],Color.WHITE)
 	F.batch(self,sleeves,paper)
+	_flush()
 	F.batch(self,stripes,F.finish("9b3825"))
 	F.batch(self,labels,black)
 	for side in [-1,1]:
 		for z in [-5.4,-3.45,-1.5]:
-			for y in [0.4,1.2,2.0]:
-				F.box(self,Vector3(side*2.81,y,z),Vector3(0.025,0.12,1.32),steel)
+			for i in 5:
+				var rack := Vector3(side*2.8,0.1+i*0.46,z)
+				F.box(self,rack,Vector3(0.13,0.035,1.65),steel)
+				for j in 3:
+					var h := 0.27+0.043*((i+j+int(-z))%4)
+					var p := rack+Vector3(-side*0.034,h/2+0.02,(j-1)*0.51)
+					_carton(p,h,side,i+j)
 	trolley = Node3D.new()
 	add_child(trolley)
 	trolley.position = Vector3(-0.76,0,-2.1)
@@ -247,8 +266,11 @@ func _archive() -> void:
 	for height in [0.22,0.95]:
 		F.bevel(trolley,Vector3.UP*height,Vector3(1.37,0.055,0.92),steel)
 		for j in 4:
-			F.box(trolley,Vector3(-0.45+j*0.3,height+0.16,0),Vector3(0.27,0.27,0.65),paper)
-	_sign(trolley,Vector3(0,0.65,0.48),"LAST CART   /   18:46",Color.WHITE)
+			var carton := Vector3(-0.45+j*0.3,height+0.16,0)
+			F.box(trolley,carton,Vector3(0.27,0.27,0.65),kraft if j%2 else paper)
+			F.box(trolley,carton+Vector3(0,0.1,0),Vector3(0.28,0.056,0.661),kraft)
+			F.box(trolley,carton+Vector3(0,0,0.328),Vector3(0.145,0.05,0.006),black)
+	_sign(trolley,Vector3(0,0.95,0.48),"LAST CART   /   18:46",Color.WHITE)
 	F.pillar(trolley,Vector3(0,1.18,0.4),0.025,0.025,1.42,steel).rotation.z = PI/2
 	if session.knows("mara","cut"):
 		stations.erase("board")
@@ -330,7 +352,7 @@ func _deck(pos: Vector3) -> void:
 	lamp.position = Vector3(0,1.54,0.42)
 	lamp.omni_range = 2.6
 	lamp.light_color = Color("ffcb74")
-	lamp.light_energy = 0.0
+	lamp.light_energy = 0.32
 
 
 func _physics_process(delta: float) -> void:
@@ -340,6 +362,7 @@ func _physics_process(delta: float) -> void:
 	if door:
 		door.position.x = move_toward(door.position.x,door_target,delta*2.6)
 	if playback:
+		lamp.light_energy = 0.58+0.12*sin(Time.get_ticks_msec()*0.012)
 		for reel in reels:
 			reel.rotation.z -= delta*3.5
 
@@ -368,3 +391,74 @@ func play_reel() -> void:
 	if session.knows("nia","recording"):
 		playback = true
 		lamp.light_energy = 2.4
+
+
+
+var kraft := F.finish("a8805c")
+var trim := F.finish("876543",0.36)
+var runs := {}
+
+
+func _piece(at: Vector3, size: Vector3, mat: Material) -> void:
+	if not runs.has(mat):
+		var transforms: Array[Transform3D] = []
+		runs[mat] = transforms
+	runs[mat].append(Transform3D(Basis.from_scale(size),at))
+
+
+func _carton(p: Vector3, h: float, side: int, index: int) -> void:
+	_piece(p,Vector3(0.14,h,0.47),kraft if index%3 else paper)
+	_piece(p+Vector3.UP*(h*0.5-0.03),Vector3(0.158,0.06,0.489),trim)
+	_piece(p+Vector3(-side*0.073,0.005,0),Vector3(0.01,0.089,0.2),paper)
+	_piece(p+Vector3(-side*0.08,0.022,0),Vector3(0.007,0.013,0.13),black)
+
+
+func _details() -> void:
+	# Background fixtures are recessed into the existing walls and furniture.
+	for side: int in [-1,1]:
+		for i in 4:
+			var x := side*(2.8+i*0.13)
+			_piece(Vector3(x,3.14,0),Vector3(0.065,0.074,13.76),steel if mara else wood)
+		for j in 5:
+			var z := j*2.52-5.2
+			_piece(Vector3(side*3.0,3.085,z),Vector3(0.82,0.035,0.08),black)
+		for i in 12:
+			var p := Vector3(side*(1.5+i*0.278),1.56,-6.76)
+			_piece(p,Vector3(0.24,2.68,0.18),wood if counsel else black)
+			_piece(p+Vector3(0,0,0.1),Vector3(0.014,2.67,0.018),trim)
+		var pin := Vector3(side*4.77,1.74,1.74)
+		_piece(pin,Vector3(0.06,1.13,1.61),black)
+		for i in 6:
+			var p := pin+Vector3(-side*0.037,0.07*sin(i*4.5),-0.63+i*0.245)
+			_piece(p,Vector3(0.01,0.31,0.21),paper if i%3 else kraft)
+			for j in 8:
+				_piece(p+Vector3(-side*0.009,0.1-j*0.024,0),Vector3(0.007,0.006,0.14),black)
+		var heading := _sign(self,pin+Vector3(-side*0.05,0.4,0),"SHIFT LOG     •     SERVICE" if mara else ("HEARINGS" if counsel else "BROADCASTS"),Color.WHITE)
+		heading.rotation.y = -side*PI/2
+	if counsel:
+		for i in 9:
+			var p := Vector3((i-4)*0.33,0.92,-2.293)
+			_piece(p,Vector3(0.28,0.38,0.01),paper if i!=3 else kraft)
+			_piece(p+Vector3.UP*0.19,Vector3(0.085,0.032,0.024),trim)
+			for j in 12:
+				_piece(p+Vector3(0,0.12-j*0.023,0.009),Vector3(0.19,0.006,0.005),black)
+		for i in 11:
+			_piece(Vector3(3.2+i*0.1,1.03,1.99),Vector3(0.09,0.34,0.21),wood if i%3 else black)
+			_piece(Vector3(3.2+i*0.1,1.1,2.1),Vector3(0.084,0.032,0.01),trim)
+	elif not mara:
+		for side: int in [-1,1]:
+			for i in 29:
+				_piece(Vector3(side*(1.35+i*0.12),0.58,-3.48),Vector3(0.076,1.14,0.085),black)
+			for i in 15:
+				_piece(Vector3(side*(0.54+i*0.036),0.974,-5.6),Vector3(0.014,0.013,0.42),black)
+				_piece(Vector3(side*(0.54+i*0.036),0.996,-5.6+0.13*sin(i*7.8)),Vector3(0.029,0.032,0.065),paper if i%4 else amber)
+		_piece(Vector3(0,2.1,-6.76),Vector3(2.82,0.9,0.14),black)
+		for i in 68:
+			_piece(Vector3(-1.25+i*0.037,2.07,-6.67),Vector3(0.014,0.06+0.42*absf(cos(i)*sin(i*0.23)),0.015),amber)
+	if not mara: _flush()
+
+
+func _flush() -> void:
+	for mat: Material in runs:
+		F.batch(self,runs[mat],mat)
+	runs.clear()

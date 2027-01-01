@@ -57,7 +57,18 @@ func _ready() -> void:
 	bg.color = Color("091218")
 	var backing := ColorRect.new()
 	add_child(backing)
-	backing.color = bg.color
+	backing.color = Color("091016e8")
+	var fade := GradientTexture2D.new()
+	fade.fill_from = Vector2(0,0)
+	fade.fill_to = Vector2(0,1)
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = PackedColorArray([Color("09101600"),Color("091016e8")])
+	var edge := TextureRect.new()
+	backing.add_child(edge)
+	edge.texture = fade
+	edge.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	edge.offset_top = -120
+	edge.mouse_filter = MOUSE_FILTER_IGNORE
 	backing.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	backing.offset_top = -370
 	add_child(art)
@@ -70,7 +81,7 @@ func _ready() -> void:
 	banner.z_index = 2
 	status.z_index = 2
 	shade.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	shade.color = Color("091218eb")
+	shade.color = Color("0c1118ad")
 	shade.offset_bottom = 78
 	for label: Label in [banner,status,speaker,text]:
 		add_child(label)
@@ -132,6 +143,7 @@ func load_slot() -> void:
 
 func launch(action: String) -> void:
 	manual = JavaScriptBridge.eval("holdLines.checked",true)
+	get_viewport().scaling_3d_scale = 0.75 if JavaScriptBridge.eval("document.querySelector('#economy').checked",true) else 1.0
 	reduced = JavaScriptBridge.eval("motion.checked",true)
 	large = JavaScriptBridge.eval("document.querySelector('#large').checked",true)
 	text.add_theme_font_size_override("font_size",40 if large else 34)
@@ -160,9 +172,9 @@ func button(title: String, callback: Callable) -> void:
 	b.add_theme_font_size_override("font_size",(25 if large else 23) if run.choices.size()>=4 else (30 if large else 27))
 	for state: String in ["normal","hover","focus","pressed"]:
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color("18313c") if state=="normal" else Color("285160")
-		box.border_width_left = 4
-		box.border_color = Color("eab57b") if state!="normal" else Color("447381")
+		box.bg_color = Color("161d23d9") if state=="normal" else Color("343634")
+		box.border_width_bottom = 2
+		box.border_color = Color("eab57b") if state!="normal" else Color("52514d")
 		box.content_margin_left = 20
 		box.content_margin_right = 20
 		b.add_theme_stylebox_override(state,box)
@@ -201,6 +213,9 @@ func render() -> void:
 	banner.text = run.place
 	status.text = ("REPLAY    " if replay else "")+warning+"    "+run.actor.to_upper()
 	speaker.text = run.speaker.to_upper()
+	var accent := str({"Mara":"f1c482","Nia":"f39f80","Adrian":"b3c7de"}.get(run.actor,"e1cda8"))
+	speaker.add_theme_color_override("font_color",Color(accent))
+	status.add_theme_color_override("font_color",Color(accent))
 	note.text = run.plan_label()
 	text.text = run.line
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if run.picture<0 else HORIZONTAL_ALIGNMENT_LEFT
@@ -224,12 +239,12 @@ func render() -> void:
 			art.texture = atlas
 			art.pivot_offset = Vector2(art.size.x/2,0)
 			art.scale = Vector2.ONE
+			art.modulate.a = 1.0
 			if motion: motion.kill()
 			if not reduced:
 				art.modulate.a = 0.4
 				motion = create_tween().set_parallel()
 				motion.tween_property(art,"modulate:a",1.0,0.5)
-				motion.tween_property(art,"scale",Vector2.ONE*1.025,14)
 	art.visible = not room_view and last>=0
 	if not run.checks().is_empty():
 		var heard := run.inspection_text()

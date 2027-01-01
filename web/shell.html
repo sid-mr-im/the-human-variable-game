@@ -42,7 +42,7 @@ a{color:#d1dcdc}
 <label>Music <input type="range" id="scoreGain" min="0" max="1" step="0.05" value="0.8"></label>
 <label>Pause on every subtitle <input type="checkbox" id="holdLines"></label>
 <label>Dialogue <input id="dialogue" type="range" min="0" max="1" step="0.05" value="0.9"></label>
-<label>Reduced camera motion <input type="checkbox" id="motion"></label><label>Larger text <input type="checkbox" id="large"></label></details>
+<label>Lower 3D resolution <input type="checkbox" id="economy"></label><label>Reduced camera motion <input type="checkbox" id="motion"></label><label>Larger text <input type="checkbox" id="large"></label></details>
 <details><summary>Controls and requirements</summary>
 <p>Choose with the mouse or number keys. Tab and Enter also work.<br>WASD walks, arrow keys turn and E inspects nearby objects. Click a destination to walk to it.<br>Space skips dialogue. Decisions wait. Escape pauses.</p>
 <p>Desktop Chrome or Firefox · WebGL 2 · WebAssembly · Keyboard and mouse</p>
@@ -171,6 +171,9 @@ holdLines.onchange=()=>write('thv.hold',holdLines.checked)
 const dialogue=document.querySelector('#dialogue')
 dialogue.value=read('thv.dialogue')||'0.9'
 dialogue.oninput=()=>write('thv.dialogue',dialogue.value)
+const budget=document.querySelector('#economy')
+budget.checked=read('thv.economy')==='true'
+budget.onchange=()=>write('thv.economy',String(budget.checked))
 motion.checked=read('thv.motion')==='true'
 volume.oninput=()=>{write('thv.volume',volume.value);theme.volume=Number(volume.value)*Number(scoreGain.value)*0.55}
 cover.classList.toggle('still',motion.checked)

@@ -105,6 +105,8 @@ func _ready() -> void:
 			player.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 			player.process_mode = Node.PROCESS_MODE_DISABLED
 			player.figure.hide()
+			$Vesper.environment.ambient_light_energy = 0.32
+			$Vesper.environment.ambient_light_color = Color("9baebd")
 			bell.load_slot()
 			comic.hide()
 			hud.hide()
@@ -729,6 +731,9 @@ var bell_figure: Staff
 var last_set := ""
 var bell_rooms := {}
 var bell_people := {}
+var eye_level := 1.58
+var stride := 0.0
+var lean := 0.0
 func _bell_view(scene: String, instant: bool) -> void:
 	player.velocity = Vector3.ZERO
 	waypoint = ""
@@ -769,9 +774,11 @@ func _bell_view(scene: String, instant: bool) -> void:
 	$Vesper.hide()
 	player.figure.hide()
 	opening.make_current()
-	var start := Vector3(-1.25,1.98,5.23)
-	var end := Vector3(0,1.60,3.8)
-	var target := Vector3(0.72,0.58,-2.2)
+	var shoulder := -1.0 if scene in ["press","before_booth","walk"] else 1.0
+	eye_level = float({"press":1.52,"before_booth":1.52,"mara":1.61,"adrian":1.69,"walk":1.67}.get(scene,1.58))
+	var start := Vector3(shoulder*1.48,eye_level+0.27,5.32)
+	var end := Vector3(0,eye_level+0.02,3.8)
+	var target := end+Vector3(0,-0.784,-6)
 	if scene in ["before_booth","mara","press","adrian","walk","lists","pay"]:
 		player.global_position = Vector3(0,0.02,3.8)
 		var set_state := Session.new()
@@ -822,19 +829,25 @@ func _bell_view(scene: String, instant: bool) -> void:
 		return
 	bell_move = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	bell_move.tween_method(func(t: float) -> void:
-		opening.position = start.lerp(end,t)
-		opening.look_at(Vector3(0,1.1,3.72).lerp(target,t))
-		opening.fov = lerpf(59,72,t)
+		var guide := Vector3(shoulder*0.65,eye_level+0.085,3.16)
+		opening.position = start.bezier_interpolate(Vector3(shoulder*0.98,eye_level+0.18,4.1),guide,end,t)
+		var glance := Vector3(-shoulder*0.24,1.18,3.05)
+		var look := glance.lerp(target,smoothstep(0.12,0.9,t))
+		opening.look_at(look)
+		opening.fov = lerpf(61,72,smoothstep(0.12,0.94,t))
 		if bell_figure:
-			bell_figure.aim = end.lerp(target,t)
-			bell_figure.visible = t<0.77
-		else: player.figure.visible = t<0.79
+			bell_figure.attentive = t>0.37
+			bell_figure.aim = target
+			bell_figure.visible = t<0.69
+		else:
+			player.figure.visible = t<0.69
+			player.figure.animate(0.0,get_process_delta_time())
 		,0.0,1.0,2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _bell_person(set_state: Session) -> void:
 	bell_figure = Staff.new()
 	room.add_child(bell_figure)
-	bell_figure.setup(CAST[set_state.actor()],1.74)
+	bell_figure.setup(CAST[set_state.actor()],eye_level+0.13)
 	bell_figure.position = Vector3(0,0.02,3.8)
 	bell_figure.rotation.y = PI
 	bell_figure.aim = Vector3(0,1.4,0)
@@ -880,8 +893,12 @@ func _physics_process(dt: float) -> void:
 	player.velocity = player.velocity.move_toward(direction*2.5,dt*13)
 	player.velocity.y = -0.5
 	player.move_and_slide()
-	opening.position = player.position+Vector3.UP*1.58
-	opening.rotation = Vector3(-0.13,angle,0)
+	var speed := Vector2(player.velocity.x,player.velocity.z).length()
+	stride += speed*dt*4.35
+	lean = lerpf(lean,0.0 if bell.reduced else speed*0.004,1.0-exp(-dt*8.0))
+	opening.position = player.position+Vector3.UP*(eye_level+lean*sin(stride*2.0))
+	opening.rotation = Vector3(-0.13,angle,lean*0.33*sin(stride))
+	room.face_target = opening.position
 	near_action = ""
 	var actions: Dictionary = bell.run.checks()
 	if actions.is_empty(): actions = bell.run.choices
