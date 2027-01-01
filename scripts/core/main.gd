@@ -803,6 +803,7 @@ func _bell_view(scene: String, instant: bool) -> void:
 			room.process_mode = Node.PROCESS_MODE_PAUSABLE
 			room.show()
 		if scene=="before_booth" and bell.run.has("open_booth"): room.open_door()
+		if room.slip: room.reveal_spool(scene=="mara" and bell.run.has("inspect_tag"),true)
 		if scene in ["walk","lists","pay"]:
 			player.global_position = Vector3(0,0.02,3.8)
 			player.figure.visible = true
@@ -899,7 +900,11 @@ func _physics_process(dt: float) -> void:
 	stride += speed*dt*4.35
 	lean = lerpf(lean,0.0 if bell.reduced else speed*0.004,1.0-exp(-dt*8.0))
 	opening.position = player.position+Vector3.UP*(eye_level+lean*sin(stride*2.0))
-	opening.rotation = Vector3(-0.13,angle,lean*0.33*sin(stride))
+	# Stay on the evidence through its reaction line. Release the gaze on input.
+	var pitch := opening.rotation.x
+	if waypoint!="" or move.length()>0.01 or absf(turn)>0:
+		pitch = lerpf(pitch,-0.13,1.0-exp(-dt*6.0))
+	opening.rotation = Vector3(pitch,angle,lean*0.33*sin(stride))
 	room.face_target = opening.position
 	near_action = ""
 	var actions: Dictionary = bell.run.checks()
@@ -919,12 +924,13 @@ func _finish_reach(id: String) -> void:
 	waypoint = ""
 	player.velocity = Vector3.ZERO
 	var targets := {"ask_leon":Vector3(0.86,1.32,-2.13),"ask_inez":Vector3(0.86,1.29,-2.13),
-		"inspect_tag":Vector3(-0.76,0.75,-1.68),"inspect_rights":Vector3(3.76,1.35,1.7),
+		"inspect_tag":Vector3(-0.91,0.97,-1.94),"inspect_rights":Vector3(3.76,1.35,1.7),
 		"open_booth":Vector3(0,1.26,-3.65),"start_deck":Vector3(0,1.17,-5.95),
-		"inspect_case":Vector3(-3.45,0.9,1.86),"inspect_booking":Vector3(0,1.4,-2.4)}
+		"inspect_case":Vector3(-3.33,0.54,1.94),"inspect_booking":Vector3(0,1.4,-2.4)}
 	if not targets.has(id):
 		bell.resolve(id)
 		return
+	if id=="inspect_tag": room.reveal_spool(true,bell.reduced)
 	var target: Vector3 = targets[id]
 	var aim := opening.global_transform.looking_at(target)
 	angle = aim.basis.get_euler().y

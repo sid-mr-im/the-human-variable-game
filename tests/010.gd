@@ -3,6 +3,10 @@ extends SceneTree
 const Staff := preload("res://scripts/player/staff.gd")
 var errors := 0
 
+class Stage extends Control:
+	var run := preload("res://scripts/architect/bell.gd").new()
+	var walking := false
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -37,4 +41,30 @@ func _run() -> void:
 				if not rig.get_bone_pose(index).is_finite(): errors+=1
 		print(id," vertices ",vertices.size()," driven joints ",used.size()," cumulative errors ",errors)
 		actor.free()
+	await _rooms()
 	quit(1 if errors else 0)
+
+func _rooms() -> void:
+	var game = load("res://scenes/world/main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.bell = Stage.new()
+	for id in ["mara","press","adrian","walk"]:
+		game._bell_view(id,true)
+		if not game.opening.position.is_equal_approx(Vector3(0,game.eye_level+0.02,3.8)): errors+=1
+		game._bell_view("",true)
+	game._bell_view("mara",false)
+	for i in 12: await process_frame
+	# Interrupt a live approach, then restore an instant view and check fresh state.
+	game._bell_view("press",true)
+	game._bell_view("mara",true)
+	var room = game.room
+	if room.slip.rotation.z!=0: errors+=1
+	room.reveal_spool(true,true)
+	if room.slip.rotation.z<2.9: errors+=1
+	game._bell_view("adrian",true)
+	game._bell_view("walk",true)
+	if room.slip.rotation.z!=0: errors+=1
+	print("Instant cameras, interrupted approach, shared trolley reset. Cumulative errors ",errors)
+	game.bell.free()
+	game.free()

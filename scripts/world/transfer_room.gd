@@ -17,6 +17,7 @@ var read := {}
 var door: AnimatableBody3D
 var door_target := 0.0
 var trolley: Node3D
+var slip: Node3D
 var wheels: Array[Node3D] = []
 var deck: Node3D
 var colleague: Staff
@@ -274,6 +275,20 @@ func _archive() -> void:
 			F.box(trolley,carton,Vector3(0.27,0.27,0.65),kraft if j%2 else paper)
 			F.box(trolley,carton+Vector3(0,0.1,0),Vector3(0.28,0.056,0.661),kraft)
 			F.box(trolley,carton+Vector3(0,0,0.328),Vector3(0.145,0.05,0.006),black)
+	# The paper hides the spool until Mara turns over the weight slip.
+	var hub := Vector3(-0.15,1.265,0.16)
+	F.pillar(trolley,hub,0.126,0.126,0.026,black,40)
+	F.pillar(trolley,hub+Vector3.UP*0.014,0.101,0.101,0.008,trim,40)
+	for i in 3:
+		F.box(trolley,hub+Vector3.UP*0.021,Vector3(0.245,0.005,0.018),steel).rotation.y = PI*i/3.0
+	F.pillar(trolley,hub+Vector3.UP*0.024,0.024,0.024,0.01,black)
+	slip = Node3D.new()
+	trolley.add_child(slip)
+	slip.position = hub+Vector3(-0.141,0.033,0)
+	F.box(slip,Vector3(0.141,0,0),Vector3(0.282,0.003,0.301),paper)
+	for i in 8:
+		F.box(slip,Vector3(0.138,0.002,0.104-i*0.029),Vector3(0.21,0.001,0.005),black)
+	F.box(slip,Vector3(0.141,-0.002,0),Vector3(0.262,0.002,0.055),kraft)
 	_sign(trolley,Vector3(0,0.95,0.48),"LAST CART   /   18:46",Color.WHITE)
 	F.pillar(trolley,Vector3(0,1.18,0.4),0.025,0.025,1.42,steel).rotation.z = PI/2
 	if session.knows("mara","cut"):
@@ -393,6 +408,15 @@ func _physics_process(delta: float) -> void:
 		lamp.light_energy = 0.58+0.12*sin(Time.get_ticks_msec()*0.012)
 		for reel in reels:
 			reel.rotation.z -= delta*3.5
+
+
+func reveal_spool(found: bool, instant: bool) -> void:
+	if not slip: return
+	var turn := PI*0.94 if found else 0.0
+	if instant or not found:
+		slip.rotation.z = turn
+	else:
+		slip.create_tween().tween_property(slip,"rotation:z",turn,0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func open_door() -> void:
