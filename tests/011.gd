@@ -24,5 +24,19 @@ func _initialize() -> void:
 		assert(fork.retained()==(not fork.has("copy")))
 		assert(not fork.commit("listen"))
 		assert(not fork.receipts.Nia.has(fork.receipts.Elias[0]))
+		for path: String in [
+			"privacy carbon petition post appeal advice confess contract offer authorization verify broadcast",
+			"carbon clerk post appeal booking strike offer deal",
+			"privacy carbon quiet appeal advice booking protect_worker recuse contract engineer offer authorization broadcast"]:
+			var op = Field.restore(fork.encode())
+			assert(not op.commit("post"))
+			for id: String in path.split(" "):
+				assert(op.commit(id),id)
+			assert(op.area=="roof" and Field.restore(op.encode()).flags==op.flags)
+			assert(op.has("ward")==op.has("post"))
+			assert(op.has("holt")==op.has("confess"))
+			if op.has("deal"): assert(not op.has("saye") and op.has("excluded"))
+			if op.has("confess"): assert(op.has("saye"))
+	print("011 nine outcomes through Saye")
 	print("011 apartment, film and three archive routes pass")
 	quit()

@@ -78,8 +78,18 @@ static func restore(raw: String):
 		if not event is String or not replay.commit(event): return null
 	return replay
 
-func _effect(_id: String) -> void:
-	pass
+func _effect(id: String) -> void:
+	match id:
+		"clerk":
+			if backup() or has("listen"): flags.attested = true
+		"send":
+			if not has("protect") and (has("listen") or (has("log") and backup())): flags.calder = true
+		"post":
+			if editor_proof(): flags.ward = true
+		"confess": flags.holt = true
+		"broadcast":
+			if saye_proof(): flags.saye = true
+		"strike": flags.excluded = true
 
 func _build() -> void:
 	sites.clear()
@@ -137,7 +147,52 @@ func _build() -> void:
 				_site("listen",0,-5.9,"Thread the tape and press play","Tower copy   ·   Tomas, then Ruth|I object. Leave one for the school. — I heard you, Tom. Saye’s order. I sent all six.","open_booth","Nia|The booth is locked.")
 			_site("send",3.45,4,"Carry the dispatch file to records","Nia|What did the inquiry remove?","log|protect|listen","Nia|Without a hearing I can still call Ruth or ask for the written objection.","records")
 		"records":
-			arrival = "Nia|Dad’s objection falls inside the missing nine minutes. Celia signed the transcript. I need to find out what else was on that page."
+			arrival = "Nia|"+("Ruth’s order is on record." if has("calder") else "I can’t name Ruth publicly.")+" Celia signed the transcript. Did she cut the order or protect a source?"
+
+			_site("privacy",-3.6,2,"Unseal the privacy schedule","Celia Ward   ·   margin note|My red pencil protects the families’ addresses. The dispatch order is on another channel. Look for the blue carbon.")
+			_site("carbon",3.6,-0.6,"Lift the blue carbon","Nia|Same page number. The address column survived on this sheet. Someone cut across the instruction instead. I need a second source.")
+			_site("clerk",-3.6,-3.3,"Interview the night clerk","Night clerk|"+("That’s my transfer stamp. Celia sent two cuts to the printer. Take my signed copy." if backup() or has("listen") else "A photograph won’t protect me. Bring me Celia’s request and I’ll confirm the page numbers."),"carbon|privacy","Nia|What exactly am I asking this woman to risk her job over? I should check the blue copy or the privacy schedule.")
+			_site("petition",3.6,2,"Serve a narrow disclosure request","Celia   ·   reply|You can have the instruction index. I’m sealing the addresses. I struck the order too. Saye called it a security risk.","privacy","Nia|If I demand everything she can refuse on privacy grounds. I need the schedule.")
+			if not has("quiet"): _site("post",-3.6,-0.6,"File the two pages with the editor","News desk|"+("Independent match. We’ll name Ward for cutting the order and keep the addresses out." if editor_proof() else "We can print the gap, not the allegation. The missing page alone doesn’t prove who cut it."),"carbon clerk|petition","Nia|I need the blue copy and either the night clerk or a reply from Celia.")
+			if not has("post"): _site("quiet",3.6,-3.3,"Deposit sealed pages with the union","Union receipt|Addresses protected. Ward’s name stays off the broadcast. We’ll preserve the documents for a hearing.","privacy carbon","Nia|The union needs the privacy schedule with the carbon.")
+			_site("appeal",0,-4.5,"Send the appeal packet to Holt","Nia|Dad gave up his appeal because the city said that transcript was complete.","post|quiet","Nia|I need a receipted filing. The editor can publish a supported claim. The union can hold it privately.","law")
+		"law":
+			arrival = "Adrian Holt   ·   incoming packet|Nia’s asking me to reopen her father’s case. I told him to settle. Tonight the city decides whether to hire me."
+			_site("advice",-3.6,1.7,"Open Tomas’s settlement file","Adrian|My handwriting. Do not appeal. They tied every pension on that shift to one man’s signature.")
+			_site("booking",0,-2.38,"Compare bookings against the public register","Adrian|"+("Venn filed both times under my rule. My signature held the reel and took me off certification. He arranged my conflict." if has("file") else "Venn asked for the rule in his own name. Then he booked the only people who could invoke it. His evidence needs another sponsor."))
+			_site("protect_worker",3.6,1.7,"Send a protection order to the union","Adrian|"+("Leon gets his shift back. The union can move without Venn." if has("sign") and not has("witness") else "No names from that shift. The union will stand behind its own account."),"advice","Adrian|I need the pension clause before I can bind the city.")
+			_site("strike",-3.45,4,"Challenge Venn’s attachment","Adrian|"+("I can’t certify my own hold. The independent clerk accepted my conflict challenge. His attachment is out." if has("file") else "The register proves Venn arranged the evidence trail. I’ve excluded his attachment. The reporter can still use independent originals."),"booking","Adrian|A suspicion isn’t grounds. Check the booking register.","studio")
+			_site("confess",3.45,4,"Sign and release my advice","Adrian|My signature goes on the record. The job goes with it. Reopen the appeal.","advice","Adrian|I should read my own advice before releasing it.","studio")
+			_site("recuse",0,5.8,"Surrender the case to independent counsel","Adrian|The clerk gets the appointments. I’m protecting the crew and walking away from the job.","protect_worker booking","Adrian|I need a protection order and the booking record before another lawyer takes over.","studio")
+		"studio":
+			arrival = "Nia   ·   studio wire|"+legal_result()+" Saye’s holding on line two. The city renews at six unless we get an objection in by midnight."
+			_site("offer",-3.6,2,"Pick up line two","Corin Saye   ·   private line|I can clear your father tonight. In writing. Give me the guarantee file and keep the allocation story off air. You know how long an appeal takes.")
+			_site("contract",3.6,2,"Open the Exchange contract","Nia|If even one bus goes elsewhere, Saye loses the Exchange’s insurance guarantee. He had a financial reason to invoke it. That isn’t proof he did.")
+			_site("authorization",-3.6,-0.6,"Compare original authorization sheets","Nia|Saye invoked the guarantee at 18:12. Venn approved the zero-seat test and removed manual control. My father couldn’t have intervened.")
+			_site("verify",3.6,-0.6,"Request an independent signature","Union counsel|"+("We can authenticate the instruction without Venn. Our witness saw the original." if independent() else "Venn supplied the only copy. We can’t certify handwriting from that. Try the tower duty officer."),"authorization","Nia|I need the original sheet first.")
+			_site("engineer",3.6,-3.3,"Call the tower duty officer","Duty officer|"+("The call and the contract agree. I’ll go on air and identify Saye’s authorization." if has("listen") or has("ward") or has("protect") else "I can explain the equipment. I never heard Saye speak. Don’t call me a witness."),"contract","Nia|I need to know which guarantee the operator was under.")
+			_site("broadcast",-3.6,-3.3,"Put the verified findings on air","Nia   ·   live|"+broadcast_result(),"offer authorization contract verify|engineer","Producer|Read the contract and the authorizations. Hear Saye’s response and check with the union or the duty officer before we transmit.","roof")
+			_site("deal",0,-4.5,"Countersign the correction and surrender the file","Nia|Dad’s name comes off the finding tonight. The contract stays out of the news. Tomorrow’s system still goes live.","offer","Nia|I need to know what Saye wants in return. Line two.","roof")
+		"roof":
+			arrival = "Nia   ·   service phone|"+(broadcast_result() if has("broadcast") else "The city cleared Dad. Saye gets his renewal.")+" Mara just sent me the appointment book. My name’s in it."
+
+func legal_result() -> String:
+	if has("strike"): return "Holt kept Venn’s attachment out. We need another witness."
+	if has("confess"): return "Holt published his advice. Dad’s appeal can reopen."
+	return "Holt sent the bookings to outside counsel. The crew is protected."
+
+func editor_proof() -> bool:
+	return has("carbon") and (has("petition") or has("attested"))
+
+func independent() -> bool:
+	return has("protect_worker") or has("quiet") or has("reserve") or has("confess")
+
+func saye_proof() -> bool:
+	return (has("verify") and independent()) or (has("engineer") and (has("listen") or has("ward") or has("protect")))
+
+func broadcast_result() -> String:
+	if saye_proof(): return "We’ve verified Saye invoked the guarantee. Renewal suspended. The hearing will examine Venn’s test."
+	return "We can prove the financial incentive, not who invoked it. Saye denies it. The renewal stands."
 
 func retained() -> bool:
 	return has("file") or has("secure") or has("sign")

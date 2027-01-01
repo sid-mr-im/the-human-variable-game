@@ -550,7 +550,7 @@ var viewing_glass: Sprite3D
 var cart_motion: Tween
 
 func dress_for(state: RefCounted, instant: bool) -> void:
-	if not counsel:
+	if state.area in ["press","floor","cart","law"]:
 		if field_desks.is_empty():
 			for side: int in [-1,1]:
 				var p := Vector3(side*3.45,0,4.0)
@@ -564,8 +564,11 @@ func dress_for(state: RefCounted, instant: bool) -> void:
 				for i in 5:
 					F.box(self,p+Vector3(-side*0.06,0.94+i*0.005,0.16+i*0.01),Vector3(0.31,0.005,0.23),paper)
 				F.pillar(self,p+Vector3(0,1.04,-0.32),0.066,0.033,0.21,trim)
-		field_desks[-1].text = {"floor":"PUBLIC FILING","cart":"WEIGHT EXCEPTIONS","press":"WRITTEN REQUESTS"}.get(state.area,"")
-		field_desks[1].text = {"floor":"UNION COPIES","cart":"DISPATCH STAMP","press":"RECORDS HATCH"}.get(state.area,"")
+		field_desks[-1].text = {"floor":"PUBLIC FILING","cart":"WEIGHT EXCEPTIONS","press":"WRITTEN REQUESTS","law":"EVIDENCE CHALLENGE"}.get(state.area,"")
+		field_desks[1].text = {"floor":"UNION COPIES","cart":"DISPATCH STAMP","press":"RECORDS HATCH","law":"SIGNED RELEASE"}.get(state.area,"")
+	if counsel:
+		_sign(self,Vector3(0,1.68,6.53),"INDEPENDENT COUNSEL",Color.WHITE).rotation.y = PI
+		F.box(self,Vector3(0,1.22,6.51),Vector3(1.05,0.07,0.17),steel)
 	if not mara: return
 	if not viewing_glass:
 		viewing_glass = Sprite3D.new()

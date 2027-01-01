@@ -68,6 +68,7 @@ func build(state: RefCounted, finishes: RefCounted) -> void:
 			F.box(self,Vector3(p.x+0.5,1.08,6.55),Vector3(0.05,0.3,0.09),brass)
 			_label(Vector3(p.x,1.72,6.54),state.sites[id].title,PI)
 		else: _desk(id,p,state.sites[id].title)
+	_dress()
 	if area=="home":
 		_photo(Vector3(-4.7,1.89,2.0),16,1.62,PI/2)
 		_photo(Vector3(-4.7,1.89,-3.3),2,1.62,PI/2)
@@ -105,3 +106,45 @@ func _desk(id: String,p: Vector3,title: String) -> void:
 		for i in 5:
 			F.box(table,Vector3(0.37+i*0.073,1.02,-0.14),Vector3(0.066,0.28,0.23),dark if i%2 else brass)
 	_label(p+Vector3.UP*1.26,title,table.rotation.y)
+
+
+func _dress() -> void:
+	match area:
+		"hall":
+			_label(Vector3(-4.59,2.41,0),"STAFF    /    TEA ROOM",PI/2)
+			_label(Vector3(4.59,2.41,0),"VISITOR RECEPTION",-PI/2)
+			_solid(Vector3(-4.43,0.44,0),Vector3(0.78,0.88,6.8),wood)
+			for i in 4:
+				F.pillar(desks.family,Vector3(0.28+i*0.13,0.96,0.22),0.041,0.052,0.14,linen)
+			F.pillar(desks.family,Vector3(-0.4,1.12,-0.17),0.15,0.16,0.47,finishing())
+			F.pillar(desks.family,Vector3(-0.4,1.37,-0.17),0.16,0.08,0.04,dark)
+			_photo(Vector3(-4.7,1.81,-0.65),4,1.5,PI/2)
+			_photo(Vector3(4.7,1.83,2.0),5,1.46,-PI/2)
+		"records":
+			_photo(Vector3(-4.66,1.89,2),6,1.58,PI/2)
+			_photo(Vector3(4.66,1.89,-0.6),2,1.58,-PI/2)
+			for side in [-1,1]:
+				for j in 4:
+					var p := Vector3(side*3.75,0.33+j*0.59,5.96)
+					_solid(p,Vector3(1.79,0.57,0.84),dark)
+					F.box(self,p+Vector3(0,0,-0.43),Vector3(0.4,0.08,0.05),brass)
+		"studio":
+			_label(Vector3(0,2.96,-6.53),"VESPER    /    STUDIO   2",0)
+			_photo(Vector3(-4.59,1.96,2),13,2.2,PI/2)
+			_photo(Vector3(4.59,1.96,-0.6),9,2.2,-PI/2)
+			for side in [-1,1]:
+				for j in 28:
+					F.box(self,Vector3(side*4.76,1.71,-4.9+j*0.36),Vector3(0.093,3.1,0.152),dark)
+				var p := Vector3(2.5*side,0,5.2)
+				F.solid(self,p+Vector3.UP*0.87,Vector3(0.46,1.74,0.46))
+				F.pillar(self,p+Vector3.UP*0.76,0.058,0.04,1.52,brass)
+				F.bevel(self,p+Vector3.UP*1.54,Vector3(0.36,0.35,0.55),dark)
+				F.pillar(self,p+Vector3(0,1.54,-0.34),0.14,0.098,0.22,dark).rotation.x = PI/2
+				F.box(self,p+Vector3.UP*1.74,Vector3(0.09,0.025,0.08),F.finish("ff4120",0,1.0))
+			for i in 12:
+				var x := 0.053*i-0.31
+				F.box(desks.broadcast,Vector3(x,0.92,0.22),Vector3(0.022,0.013,0.34),dark)
+				F.box(desks.broadcast,Vector3(x,0.945,0.18+0.11*sin(i)),Vector3(0.04,0.04,0.075),lit if i%4==0 else linen)
+
+func finishing() -> Material:
+	return F.finish("b1a69b",0.73)
