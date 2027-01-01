@@ -1,0 +1,216 @@
+scene	speaker	text	asset
+adrian	Adrian   ·   private notes	My own handwriting. ‘Do not appeal.’ The city will pay me very well to leave this closed. Who booked the witnesses?	subtitle
+adrian	Adrian Holt	Nia’s asking me to reopen the file that made my career. I have three minutes before they close the register.	subtitle
+adrian	Duty clerk	Both witnesses are busy. Your own copy can start an inquiry but I can’t certify it. Your job interview is tomorrow, isn’t it?	subtitle
+adrian	Duty clerk	We can take your signed request. The city will see who reopened the settlement. Your job interview is tomorrow, isn’t it?	subtitle
+adrian	Duty register	No public complaint from the contractor. Check your own case before signing.	subtitle
+adrian	Duty register	Venn’s name appears on both sides of the dispute.	subtitle
+after	Elias   ·   thought	I couldn’t make them stand together against Saye. I could make them stand together against me. Adrian beat me. He cut my evidence out.	subtitle
+after	Elias   ·   thought	I couldn’t make them stand together against Saye. I could make them stand together against me. I didn’t know who’d be standing at the switch.	subtitle
+answer	Celia Ward	I removed home addresses. If you want to accuse me of more than that, bring a witness. I’ll open the redaction ledger if you sign for the names.	subtitle
+answer	Celia Ward	I used to take those calls. One man came to my house. You can check the omissions in my office. No photographs. If you sign, your editor gets a copy of your undertaking.	subtitle
+arrange	Elias   ·   thought	I need Mara to separate one box. I can bring one person to her bench before they seal the load. Who can give her a reason to act?	subtitle
+bargain	Eva	He cut us off. I have enough independent confirmation to carry the correction ourselves.	subtitle
+bargain	Eva	He pulled the line before the answer. Tomorrow’s front page is still blank.	subtitle
+bargain	Eva	I got him saying your father followed orders. Now they’ll quote us on that contract.	subtitle
+before_booth	Inez	It's ready. Booth Four. Take your time.	res://audio/dialogue/inez_9255ee31c0.mp3
+before_booth	Inez	I’ve released the lock. Slide the door, then use the blue key on the deck. I’ll stay out here.	subtitle
+before_booth	Inez	You’ve got the room to yourself. Take your time.	subtitle
+before_booth	Nia	I've spent seven years reading what they said he did. I'm afraid I'll hear them say it in his voice.	res://audio/dialogue/nia_b07f843b62.mp3
+bell	Tomas	If they give me your job, I’m giving it back. Hear that second bell? Someone’s still on the pier. Means the captain’s coming back for them.	subtitle
+bell	Tomas	You cut my best line. Hear that second bell? Someone’s still on the pier. Means the captain’s coming back for them.	subtitle
+black	Nia	Elias?   …   Oh God. Where’s the light? Somebody get a light down there.	subtitle
+booth	Control   ·   radio	Keep the buses at the Exchange.	res://audio/dialogue/control_7925efc4e0.mp3
+booth	Tomas   ·   tower recording	Calder, confirm. All six to the Exchange? I can see the school from here. Ruth, they’re waving at the bus.	subtitle
+call	Ruth Calder   ·   shift supervisor	Tom, I need you back on the bus desk. The river’s over the wall. Jo’s taking people into the school till we can get them uphill.	subtitle
+cart	Leon Park   ·   porter	Pound for our driver’s retirement? You can take change. Just leave more than you take. Mara, you’re signing the card. I can’t spell his name.	subtitle
+cat	Elias Venn	I’m her brother. Did anyone feed her cat? Sorry. Can you get the bag open? My hands won’t…	subtitle
+catch	Elias   ·   thought	That ink’s still wet. I don’t want the only copy of my evidence in this building.	subtitle
+challenge	Adrian   ·   thought	He booked me upstairs during the only transfer I could challenge. That was deliberate.	subtitle
+challenge	Adrian   ·   thought	He kept my warning about the witness rule. Then he filed under his own name. He was counting on an objection.	subtitle
+challenge	Celia Ward	A reporter signed for that ledger. I won’t give her name to your prospective employer.	subtitle
+challenge	Celia Ward	My first boss made me keep both carbons. He said one was for when the director forgot. Venn asked about your shift in winter.	subtitle
+challenge	Leon Park   ·   phone	He asked where you’d be, not what the rules were. I kept the card. You can have it.	subtitle
+challenge	Leon Park   ·   phone	I’ve missed bedtime twice this week. Find yourself another witness.	subtitle
+child	Child	Mum, that's our bus.	res://audio/dialogue/child_ac3d721f2d.mp3
+choice	Celia Ward	I froze the camera. Our addresses are on his phone. Take his access away. I can’t watch this.	subtitle
+choice	Celia Ward	The camera’s still running. I’m sending the feed to Eva. Get Venn inside.	subtitle
+coalition	Mara Vale	I got Leon home. There was a reporter at the station asking about the man who arranged his shift. Ruth’s here. Can we meet before the broadcast?	subtitle
+coalition	Mara Vale	Leon’s sister picked his boy up in her slippers. Elias knew about the train. He asked me how late she’d wait. Ruth’s here. Can we meet before the broadcast?	subtitle
+condition	Elias   ·   thought	I can hold the press slot until a notice appears. If no one posts, she’ll need somewhere else to go. I won’t know what Mara decides inside.	subtitle
+conflict	Saye   ·   private call	My first job was driving the night bus. I still know half those families. I need counsel who can keep the depot open. Can you get Venn off this case before the morning?	subtitle
+confront	Nia	I came for my father. You don't get to decide what I hear.	res://audio/dialogue/nia_4f330d5e90.mp3
+copy	Nia	I was behind the tea urn. Adrian wrote down your question and Inez’s promise. Then you booked people like seats. Did you ever ask what Leon wanted?	subtitle
+counter	Adrian	I’ll answer Venn upstairs. Keep his name off the settlement file.	subtitle
+counter	Adrian	Nobody independent here. I’m freezing press access. Leave that box in the building until we settle this.	subtitle
+counter	Adrian	The clerk saw my signature. I’m staying for the hearing.	subtitle
+counter	Adrian	There’s no public challenge. Get that van away on time.	subtitle
+counter	Adrian	They filed after I left? Don’t touch the box. I’ll have the clerk pull the meeting log.	subtitle
+counter	Adrian	Venn wants me upstairs? Send my assistant. Nobody independent here. I’m freezing press access. Leave that box in the building until we settle this.	subtitle
+counter	Adrian	Venn wants me upstairs? Send my assistant. The clerk saw my signature. I’m staying for the hearing.	subtitle
+crew	Mara Vale	Leon got home. Now the city wants him to testify. Saye brought a letter from Venn to the union. Venn’s threatening to send our addresses to the families.	subtitle
+crew	Mara Vale	Leon got home. Now the city wants him to testify. Saye just rang from downstairs. Venn’s threatening to send our addresses to the families.	subtitle
+crew	Mara Vale	Leon lost the shift. His boy waited up for him. Saye brought a letter from Venn to the union. Venn’s threatening to send our addresses to the families.	subtitle
+crew	Mara Vale	Leon lost the shift. His boy waited up for him. Saye just rang from downstairs. Venn’s threatening to send our addresses to the families.	subtitle
+crosscheck	Adrian   ·   thought	Venn asked Inez what a complaint would save. I told him exactly how I’d interfere. If I stop him now, who benefits? I can get one witness before the night shift.	subtitle
+dark	Child	He saw us.	res://audio/dialogue/child_441a4a4b9f.mp3
+dark	Mother	It is. Wave at him.	res://audio/dialogue/parent_d4bb580b14.mp3
+dark	Mother on the steps	That bus saw us. Why’s he taking the bridge? Jo, the underpass is full. We can’t get out that way!	subtitle
+design	Elias   ·   thought	One attachment. The test could stop tomorrow’s rollout. The orders could put Saye in front of the families. Jo would have wanted both.	subtitle
+dispatch	Tomas	My driver saw a torch at that window. Ruth, you’re telling me all six go across the bridge? Read me that order again.	subtitle
+dispatch	Tomas	They’re trapped in the school. Ruth, you’re telling me all six go across the bridge? Read me that order again.	subtitle
+dispatch	Tomas   ·   dispatch	Eastbank is still waiting.	res://audio/dialogue/dispatcher_688ffed96c.mp3
+dispatch_note	Ruth Calder	I can confirm the addresses were there. Celia took out the order as well. Your editor owes us a correction.	subtitle
+dispatch_note	Ruth Calder	I saw the porter’s overtime report. You’ll have to go on without me.	subtitle
+dispatch_note	Ruth Calder	Name me. Leave the night crew out of it. I read a signed order at 18:13.	subtitle
+drop	Elias	He brought food round every Tuesday. I let him wash up. I couldn’t bring myself to tell him.	subtitle
+drop	Elias	I gave you ten minutes. When they handed me Jo’s coat I sat there till dark.	subtitle
+drop	Elias	I’d have given her anything. Except the one seat I knew she’d need.	subtitle
+drop	Elias	Ten minutes. I sat through the whole inquiry with Jo’s keys in my hand. I could’ve cleared him then.	subtitle
+edge	Nia	Elias! Move! You put me on a schedule. How much time did I get to miss my father?	subtitle
+edge	Nia	I gave up the story to clear Dad. Tell me you’d have done that for Jo.	subtitle
+edge	Nia	I read out the advice Dad got. I never read the end. He asked Adrian to make sure you weren’t alone after Jo died.	subtitle
+edge	Nia	Look at me. I’ve got your phone. You put me on a schedule. How much time did I get to miss my father?	subtitle
+exit	Lift attendant	There goes my best… Oh. Hear that? Didn’t get far. I’ll fetch it in the morning.	subtitle
+fall	Nia	Give me your hand. Elias! Give me your hand!	subtitle
+fallback	Elias   ·   thought	Who should get my spare appointment? Once I send the invitations I can’t take them back.	subtitle
+father	Nia	Dad, tell them what you told me.	res://audio/dialogue/nia_8b5c71090b.mp3
+gap	Inquiry chair	The recording is missing. We have the written log.	res://audio/dialogue/inquiry_chair_78847df68c.mp3
+gap	Tomas	I asked twice. Play it back. Nine minutes of my shift just disappeared.	subtitle
+gate	Eva Lin   ·   editor	An independent witness and that test could freeze renewal. The tape could prove they used it. The van leaves at six forty-six. After that we wait weeks.	subtitle
+hearing	Celia Ward   ·   city records	A fault redirected the buses. Mr Reyes was the last operator. We supplied everything we could recover.	subtitle
+intent	Adrian	I represented those people. He went after their children. I know what we’re about to do. I’m staying.	subtitle
+intent	Adrian	If we stop him here nobody has to live behind a locked door. I know what we’re about to do. I’m staying.	subtitle
+intent	Adrian	I’ll revoke his pass. That’s all. I sold a good man’s silence once already. Nia, keep your microphone on.	subtitle
+intent	Adrian   ·   to Nia	Your father asked me to fight. I told him to take the settlement. I was afraid I'd lose.	res://audio/dialogue/adrian_a819e8f8ef.mp3
+judgment	Duty clerk	His contractor submissions are out. Independent evidence still counts. We’re opening a separate review of your advice.	subtitle
+judgment	Duty clerk	Saye agreed. Nobody on that shift can be sued. He wants your original file.	subtitle
+judgment	Duty clerk	Saye won’t sign. Ruth’s union is taking your file to outside counsel.	subtitle
+judgment	Duty clerk	The complaints officer has no record of your objection. Venn keeps his standing.	subtitle
+keys	Relief volunteer	Jo Venn. They found her downstairs with Mr Hall. They both drowned. I’m so sorry. Are you family?	subtitle
+kitchen	Nia Reyes	Dad. The little holes. That’s where the sound goes in. I need ten seconds for my radio audition. Try to sound employed.	subtitle
+last	Unknown	You were supposed to die.	subtitle
+lawyer	Adrian	The city wants me on their legal team. One more allegation about that settlement and I lose the job. Any questions about my advice come directly to me.	subtitle
+letter	Elias   ·   thought	Jo used to send Christmas cards to half these houses. If Saye thinks I’ll print the addresses, he’ll have to call me back.	subtitle
+listen_again	Nia	Dad. I'd forgotten how tired you sounded.	res://audio/dialogue/nia_6b58e55bbc.mp3
+lists	Elias   ·   thought	City index starts at 18:21. The tower’s starts at 18:12. Same box. If that goes on the van the only surviving copy goes with it.	subtitle
+live	Corin Saye	Your father shouldn’t have carried the blame alone. Give me the first question. I’ll clear Tomas on air if you leave the contract out.	subtitle
+live	Corin Saye	You’ve seen my signature. You know who authorised those buses. Give me the first question. I’ll clear Tomas on air if you leave the contract out.	subtitle
+mara	Leon	That’s Venn’s signature on a zero-seat test. If I log it his name goes public. Whoever signs as witness has to stay.	subtitle
+mara	Leon	There’s my pay slip. Please don’t put me on that form. Whoever signs as witness has to stay.	subtitle
+mara	Leon	They docked my pay for the last late van. If you’re keeping a box, check the weight against the label first.	subtitle
+mara	Leon	Two different starting times. They’ll blame us for that. Whoever signs as witness has to stay.	subtitle
+mara	Mara	The driver’s got his coat on. If I sign without checking that cart, the next mistake goes on Leon’s pay slip.	subtitle
+mara	Mara   ·   under the paper label	Empty case, it says. Then why’s there a full reel in my hands? Leon signed the weight slip. I need to talk to him.	subtitle
+material	Elias   ·   thought	My name on a public dispute forces a check. Adrian can block a hearing. A private handover gives Mara room to refuse.	subtitle
+meeting	Ruth Calder	I won’t ask Saye to save us. Venn tested this town like a machine. Now he’s doing it to us. Tonight we take the keys back.	subtitle
+meeting	Ruth Calder	Saye’s brought the acceptance sheet. Venn knew what the zero meant. He let Tom carry it for seven years.	subtitle
+minutes	Adrian	Elias Venn. You built the bus allocator. If you challenge your own contract, I’ll have to get an independent witness. I won’t let another driver take the blame.	subtitle
+morning	Elias   ·   thought	They’re renewing my system tomorrow. Here’s the test I signed. Protect the Exchange first. Eastbank gets zero buses. I saw that zero before Jo died.	subtitle
+orderbook	Adrian	My copy of the routing order names Saye. I need the register to prove it.	res://audio/dialogue/adrian_cddfb3430e.mp3
+orderbook	Adrian Holt	I represented Nia's father. I let them call it a malfunction.	res://audio/dialogue/adrian_07185f5522.mp3
+outside	Elias   ·   thought	The van’s gone. I couldn’t see inside. I have a minute to change the follow-up. The meeting and the clerk are already spoken for.	subtitle
+pact	Ruth Calder	He named my street. Saye says he has the rest. Seven years I’ve watched him get away with that signature. A lockout won’t stop him walking out of here with a copy.	subtitle
+pact	Ruth Calder	He sent Saye my son’s address. Seven years I’ve watched him get away with that signature. A lockout won’t stop him walking out of here with a copy.	subtitle
+pact	Ruth Calder	You kept your word about the crew. Get him off that platform, Nia. Saye’s been asking which switch drops the floor.	subtitle
+paper	Nia   ·   investigations	They claim every district passed. Dad died two years ago still trying to clear his name. Get me the tower recording and I’ll find out what really went down that line.	subtitle
+pay	Leon	Last late cart cost me a shift. Mara covered the rent herself. My sister’s got my boy till seven. If I miss that train I’m sleeping on her stairs.	subtitle
+pay	Leon Park	Seven o'clock train. Apparently that's a scheduling preference.	res://audio/dialogue/leon_f460442064.mp3
+prep	Lift attendant	You’re the last one with kit up here, Mr Venn. Night shift wants the rigging cleared. What time can I give them?	subtitle
+press	Inez	I can help you listen. I can’t change the book. Check what they’ll make you sign first.	subtitle
+press	Inez   ·   your first editor	Your dad fixed my recorder with a bread tie. I owe him. I can let you listen with a claim or a public number. Copying needs separate permission.	subtitle
+press	Inez   ·   your first editor	Your dad fixed my recorder with a bread tie. I owe him. I can let you listen with a claim or a public number. Copying needs separate permission. Adrian’s hold won’t let you in. It does let us challenge the redaction.	subtitle
+press	Inez   ·   your first editor	Your dad fixed my recorder with a bread tie. I owe him. I can let you listen with a claim or a public number. Copying needs separate permission. Your booth booking expired. I can still verify the claim for a hearing.	subtitle
+press	Nia   ·   thought	Dad hated that press window. Now I need the woman behind it to let me hear his last shift.	subtitle
+press	Visiting register	Listening by appointment. No copies. Ask at the desk for supervised access.	subtitle
+press	Visiting register	Witness required. A filed hold can be challenged at records.	subtitle
+promise	Nia	They blamed Dad. I want to hear what he actually said.	res://audio/dialogue/nia_a65c211db3.mp3
+read	Elias   ·   thought	Mara gave me a private claim. She wants the crew kept out of print.	subtitle
+read	Elias   ·   thought	Mara sent me to voicemail.	subtitle
+read	Elias   ·   thought	Nothing posted. That tells me nothing about the box.	subtitle
+read	Elias   ·   thought	The board says 6B stayed. Adrian blocked press access. He’s just preserved the reel for us.	subtitle
+read	Elias   ·   thought	The board says 6B stayed. Nia can use this number.	subtitle
+receipt	Elias   ·   thought	I filed Saye’s chain of command where only a joint objection could move it. Attachment excluded by counsel. Eva’s copy survived outside the case.	subtitle
+receipt	Elias   ·   thought	I filed Saye’s chain of command where only a joint objection could move it. Attachment excluded by counsel. Union copy retained in confidence.	subtitle
+receipt	Elias   ·   thought	I filed Saye’s chain of command where only a joint objection could move it. Three signatures transferred Saye’s chain of command to an independent examiner.	subtitle
+receipt	Elias   ·   thought	I filed the zero-seat test where only a joint objection could move it. Attachment excluded by counsel. Eva’s copy survived outside the case.	subtitle
+receipt	Elias   ·   thought	I filed the zero-seat test where only a joint objection could move it. Attachment excluded by counsel. Union copy retained in confidence.	subtitle
+receipt	Elias   ·   thought	I filed the zero-seat test where only a joint objection could move it. Three signatures transferred the zero-seat test to an independent examiner.	subtitle
+reckon	Nia	Adrian sent over your signed complaint. You wanted him to hold the box. You predicted where everyone would be. Where did you put me?	subtitle
+reckon	Nia	I asked the staff for their appointment slips. Every time I rang, someone already knew I was coming. You predicted where everyone would be. Where did you put me?	subtitle
+reckon	Nia	The winter minutes. You heard Adrian promise to intervene. You got him upstairs first, then made Mara carry the risk. You predicted where everyone would be. Where did you put me?	subtitle
+reckon	Nia	You knew he’d want the file buried. You made the union lawyer go upstairs. You predicted where everyone would be. Where did you put me?	subtitle
+reckon	Nia	Your copy gave me a way around the booth. Celia made me sign the ledger. Now the city knows exactly who came looking. You predicted where everyone would be. Where did you put me?	subtitle
+reckoning	Eva	Celia has released the redaction ledger. The addresses stay sealed. Nia turns over the phone. Her prints are on it.	subtitle
+reckoning	Eva	Celia has released the redaction ledger. The addresses stay sealed. Nia’s warning is on the studio mic. The police want the original.	subtitle
+reckoning	Eva	Eva opened the sealed letter. There was never a public mailing. Celia kept the camera on. The police have the whole thing.	subtitle
+reckoning	Eva	Eva opened the sealed letter. There was never a public mailing. Nia turns over the phone. Her prints are on it.	subtitle
+reckoning	Eva	Eva opened the sealed letter. There was never a public mailing. Nia’s warning is on the studio mic. The police want the original.	subtitle
+reckoning	Eva	Ruth’s son has to move. Saye kept the addresses. Celia kept the camera on. The police have the whole thing.	subtitle
+reckoning	Eva	Ruth’s son has to move. Saye kept the addresses. Nia turns over the phone. Her prints are on it.	subtitle
+reckoning	Eva	Ruth’s son has to move. Saye kept the addresses. Nia’s warning is on the studio mic. The police want the original.	subtitle
+reckoning	Eva	The union is reopening Tomas’s settlement. Adrian withdrew from the city job. Celia kept the camera on. The police have the whole thing.	subtitle
+reckoning	Eva	The union is reopening Tomas’s settlement. Adrian withdrew from the city job. Nia turns over the phone. Her prints are on it.	subtitle
+reckoning	Eva	The union is reopening Tomas’s settlement. Adrian withdrew from the city job. Nia’s warning is on the studio mic. The police want the original.	subtitle
+reply	Saye	Exactly what you signed. Don’t ask me to be ashamed alone. I have your acceptance sheet. Pull your objection or I send it to every family.	subtitle
+reply	Saye	Which half of the repairs should we have gone without? I have your acceptance sheet. Pull your objection or I send it to every family.	subtitle
+reserve	Inez	I’ve got one clerk till seven. At the cart they can answer a challenge. At records they can witness a preservation request for the original order.	subtitle
+result	Eva	An examiner has the chain of command. Renewal goes ahead under review. No correction. Saye walked.	subtitle
+result	Eva	An examiner has the chain of command. Renewal goes ahead under review. Our correction ran without Saye.	subtitle
+result	Eva	An examiner has the chain of command. Renewal goes ahead under review. Ruth’s been called in to answer for the instruction.	subtitle
+result	Eva	An examiner has the chain of command. Renewal goes ahead under review. Saye cleared your father. He’s already calling the silence on the contract an endorsement.	subtitle
+result	Eva	An examiner has the chain of command. Renewal goes ahead under review. Saye’s signature is on air.	subtitle
+result	Eva	An examiner has the chain of command. Renewal goes ahead under review. The inquiry request is public.	subtitle
+result	Eva	An examiner has the chain of command. Renewal goes ahead under review. We confirmed the diversion. The crew stay anonymous.	subtitle
+result	Eva	Eva’s copy and independent evidence stopped the renewal. No correction. Saye walked.	subtitle
+result	Eva	Eva’s copy and independent evidence stopped the renewal. Our correction ran without Saye.	subtitle
+result	Eva	Eva’s copy and independent evidence stopped the renewal. Ruth’s been called in to answer for the instruction.	subtitle
+result	Eva	Eva’s copy and independent evidence stopped the renewal. Saye cleared your father. He’s already calling the silence on the contract an endorsement.	subtitle
+result	Eva	Eva’s copy and independent evidence stopped the renewal. Saye’s signature is on air.	subtitle
+result	Eva	Eva’s copy and independent evidence stopped the renewal. The inquiry request is public.	subtitle
+result	Eva	Eva’s copy and independent evidence stopped the renewal. We confirmed the diversion. The crew stay anonymous.	subtitle
+result	Eva	No independent challenge in time. At six the same rules go back into effect. No correction. Saye walked.	subtitle
+result	Eva	No independent challenge in time. At six the same rules go back into effect. Our correction ran without Saye.	subtitle
+result	Eva	No independent challenge in time. At six the same rules go back into effect. Ruth’s been called in to answer for the instruction.	subtitle
+result	Eva	No independent challenge in time. At six the same rules go back into effect. Saye cleared your father. He’s already calling the silence on the contract an endorsement.	subtitle
+result	Eva	No independent challenge in time. At six the same rules go back into effect. Saye’s signature is on air.	subtitle
+result	Eva	No independent challenge in time. At six the same rules go back into effect. The inquiry request is public.	subtitle
+result	Eva	No independent challenge in time. At six the same rules go back into effect. We confirmed the diversion. The crew stay anonymous.	subtitle
+result	Eva	The examiner has the test. Renewal is frozen. No correction. Saye walked.	subtitle
+result	Eva	The examiner has the test. Renewal is frozen. Our correction ran without Saye.	subtitle
+result	Eva	The examiner has the test. Renewal is frozen. Ruth’s been called in to answer for the instruction.	subtitle
+result	Eva	The examiner has the test. Renewal is frozen. Saye cleared your father. He’s already calling the silence on the contract an endorsement.	subtitle
+result	Eva	The examiner has the test. Renewal is frozen. Saye’s signature is on air.	subtitle
+result	Eva	The examiner has the test. Renewal is frozen. The inquiry request is public.	subtitle
+result	Eva	The examiner has the test. Renewal is frozen. We confirmed the diversion. The crew stay anonymous.	subtitle
+roof	Eva	Saye sent us the acceptance sheet. Elias signed the zero. And he used your father to bring us here. What can we prove before midnight?	subtitle
+roof	Eva	Venn beat Saye to it. He published his own test. Elias signed the zero. And he used your father to bring us here. What can we prove before midnight?	subtitle
+rule	Adrian Holt	We don’t. Give me the pen. I’ll put it in the minutes myself. The driver goes. The box stays. Now, sir, I’ll have your name.	subtitle
+ruth	Ruth	He asked twice so somebody would listen back. I’ll confirm the order if you keep the other operators out of this. Give me your word.	subtitle
+ruth	Ruth	You put a porter on a public form already. I won’t give you my shift list. Keep the voices off air and I’ll verify the instruction myself.	subtitle
+school	Child   ·   Eastbank, seven years ago	What's the second bell for?	res://audio/dialogue/child_d0b2e1bd7f.mp3
+school	Jo Venn   ·   caretaker	Mr Hall, lean on me. Leave the pushchair, love. I’ve got six already. My brother Elias promised me we’d get buses up the back road.	subtitle
+school	Mother   ·   Eastbank	It means, I'm coming back.	res://audio/dialogue/parent_67ac3d6ba7.mp3
+signature	Elias   ·   thought	The author’s name is blacked out. But the council left a serial number in the margin. The duty book should have its twin.	subtitle
+source_check	Celia Ward	The union promised custody. It didn’t promise you a copy. I’ve got the correction slip. You can print my reason for the cut or put another witness on record.	subtitle
+source_check	Celia Ward	You have the order number. That only proves a form was issued. I’ve got the correction slip. You can print my reason for the cut or put another witness on record.	subtitle
+switch	Adrian	All three signatures. He’s locked out. Nia, I told your father he could trust me. I can’t ask you to. Just step back.	subtitle
+switch	Adrian	All three signatures. He’s locked out. Nia, I told your father he could trust me. I can’t ask you to. Just step back. Ruth won’t touch the switch. Saye’s moving towards it.	subtitle
+switch	Adrian	I struck his file from the record. Nia, I told your father he could trust me. I can’t ask you to. Just step back.	subtitle
+switch	Adrian	I struck his file from the record. Nia, I told your father he could trust me. I can’t ask you to. Just step back. Ruth won’t touch the switch. Saye’s moving towards it.	subtitle
+taps	Ruth   ·   recording	Confirmed. Run the allocation as signed. Tom, stay on the line with me.	subtitle
+test	Adrian   ·   on speaker	The register matches my copy. Saye signed it. They chose the Exchange over Eastbank.	res://audio/dialogue/adrian_5dc7c3f284.mp3
+test	Nia	You had a test where Eastbank got nothing. Tell me the machine broke. Please.	subtitle
+threat	Corin Saye	He’s standing on the old stage. Drop it. They’ll call it a demolition accident. If he walks away he’ll do this to the next family.	subtitle
+toast	Tomas   ·   Dad	Good evening, Vesper. The last ferry leaves at six. The captain would like to apologise for the weather.	subtitle
+torch	Jo Venn	There. He’s seen us. Mr Hall, give me your other hand.	subtitle
+turn	Mara	Leon, give me a minute. Once I sign, the cart goes.	res://audio/dialogue/mara_f6dd1a57ec.mp3
+union	Adrian Holt   ·   Dad’s lawyer	Sign and they leave your crew’s pensions alone. You give up the appeal. Nia, his notebook has home numbers in it. Keep it between you two.	subtitle
+unknown	Elias   ·   thought	The spanner’s still here. My copy says first ferry. Someone changed the original to eleven fifty. Ten minutes before I fell.	subtitle
+verify	Duty clerk	The hold stops disposal. If you want the signature checked I need your authority to open the back page. Your advice to Tomas is on it.	subtitle
+walk	Mara Vale   ·   archive engineer	I sign for every box. Give me a reason to keep one that’ll stand up in an audit. You’ve time for two stops before I seal the cart.	subtitle
+ward	Celia Ward	I gave you the ledger because you promised to keep those people safe. I can hold the security feed on an empty roof. Get him away from that phone.	subtitle
+ward	Celia Ward	They think I hid nine minutes to protect Saye. I hid the addresses of the people who called. I can hold the security feed on an empty roof. Get him away from that phone.	subtitle
+ward	Celia Ward	You printed my explanation. I’m returning the favour. I’ll leave the security feed running. Someone should see what they’re doing up there.	subtitle
+winter	Inez Bell   ·   press desk	The radio tower recorded a second copy of every dispatch call. When it closes, those tapes go off site. If someone disputes a box I keep that one here. The rest go. Who’s asking?	subtitle
+zero	Elias	I told myself the council would never switch it on. Saye knew what losing that insurance meant. Jo said to try living at the bottom of my list.	subtitle

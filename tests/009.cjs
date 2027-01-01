@@ -65,7 +65,7 @@ for(let i=0;i<110;i++){
  let pick=ids.findIndex(x=>plan.split(' ').includes(x))
  if(pick<0)pick=0
  await p.keyboard.press('Digit'+(pick+1),{delay:80})
- try{await p.waitForFunction(k=>window.bellQA[3]>k,step,{timeout:12000})}
+ try{await p.waitForFunction(k=>!window.bellPresenting && window.bellQA[3]>k,step,{timeout:25000})}
  catch(e){console.log(await p.evaluate(()=>[document.hasFocus(),terraceActive,bellQA]));await shot('blocked');throw e}
  await wait(process.argv.includes('--read')?Math.max(2500,await p.evaluate(()=>bellReading*315)):360)
  if(['mara','press','adrian','walk','outside'].includes(await p.evaluate(()=>bellQA[0]))){

@@ -90,11 +90,12 @@ class HarbourScore extends EventTarget {
   this.source.loop=true
   this.source.loopStart=overlap/buf.sampleRate
   this.source.loopEnd=buf.duration
+  this.duration=buf.duration
   this.output=this.ctx.createGain()
   this.output.gain.value=this.level
   this.source.connect(this.output).connect(this.ctx.destination)
   this.started=this.ctx.currentTime
-  this.source.start()
+  this.source.start(0,this.offset||0)
  }
  async play(){
   if(!this.paused)return
@@ -119,6 +120,10 @@ class HarbourScore extends EventTarget {
 }
 const music=document.querySelector('#music'), theme=window.bellMode?new HarbourScore():new Audio('theme.mp3')
 theme.loop=true
+window.duckScore=on=>{
+ if(!window.bellMode)return
+ theme.volume=Number(volume.value)*(on ? .14 : .36)
+}
 let musicOff=false
 theme.preload='none'
 music.onclick=async()=>{
@@ -141,6 +146,11 @@ function write(name,value){
 }
 window.loadCampaign=slot=>read(key+slot)
 window.saveCampaign=value=>{
+ if(window.bellMode && theme.source && !theme.paused){
+  const start=theme.source.loopStart, span=theme.duration-start
+  const cursor=theme.currentTime+(theme.offset||0)
+  write(key+'.music',String(cursor<start?cursor:start+(cursor-start)%span))
+ }
  if(window.validSlot===0 && read(key+0)===value)return true
  if(window.validSlot===0 && !write(key+1,read(key+0)))return false
  if(!write(key+0,value))return false
@@ -227,7 +237,11 @@ window.terraceReady=()=>{
   enter(start.textContent==='Resume'?'resume':'new')
  }
  function enter(action){
-  if(action==="continue")window.inRelay=window.resumeNeedsCursor
+  if(action==="continue"){
+   window.inRelay=window.resumeNeedsCursor
+   const offset=Number(read(key+'.music'))
+   if(window.bellMode && !theme.source && offset>0 && offset<47)theme.offset=offset
+  }
   window.menuAction=action
   window.terraceActive=true
   cover.hidden=true

@@ -624,3 +624,21 @@ func harmed() -> bool:
 
 func verified_conflict() -> bool:
 	return has("minutes_check") or (has("crew_check") and not harmed()) or (has("directory") and not (has("ledger") and has("deal")))
+
+# These short exchanges play within the shot. Skipping them cannot make a decision.
+func prelude() -> Array:
+	match scene:
+		"dark": return [["Mother","It is. Wave at him."],["Child","He saw us."]]
+		"dispatch": return [["Tomas   ·   dispatch","Eastbank is still waiting."]]
+		"booth": return [["Control   ·   radio","Keep the buses at the Exchange."]]
+		"gap": return [["Inquiry chair","The recording is missing. We have the written log."]]
+		"pay": return [["Leon Park","Seven o'clock train. Apparently that's a scheduling preference."]]
+		"orderbook": return [["Adrian Holt","I represented Nia's father. I let them call it a malfunction."]]
+		"before_booth": return [["Inez","It's ready. Booth Four. Take your time."]]
+		"test":
+			if has("cert"): return [["Adrian   ·   on speaker","The register matches my copy. Saye signed it. They chose the Exchange over Eastbank."]]
+		"intent":
+			if has("admit") or has("advice"): return [["Adrian   ·   to Nia","Your father asked me to fight. I told him to take the settlement. I was afraid I'd lose."]]
+		"black": return []
+		"school": return [["Child   ·   Eastbank, seven years ago","What's the second bell for?"],["Mother   ·   Eastbank","It means, I'm coming back."]]
+	return []

@@ -25,9 +25,24 @@ var warning := ""
 var note := Label.new()
 var qa := false
 var seconds_left := -1.0
+var performing := false
+var spoken_last := false
+var generation := 0
+var pending_id := ""
 
 func _process(delta: float) -> void:
-	if seconds_left<0 or not visible: return
+	if not visible: return
+	var talking: bool = sound.spoken!=""
+	if talking!=spoken_last:
+		JavaScriptBridge.eval("window.duckScore("+str(talking)+")",true)
+		spoken_last=talking
+	if performing: return
+	if not talking and pending_id!="":
+		var id := pending_id
+		pending_id=""
+		act(id)
+		return
+	if seconds_left<0: return
 	seconds_left = maxf(0,seconds_left-delta)
 	if seconds_left==0 and sound.spoken=="" and not locked:
 		seconds_left = -1
@@ -154,7 +169,10 @@ func button(title: String, callback: Callable) -> void:
 	if options.get_child_count()==1: b.grab_focus()
 
 func act(id: String) -> void:
-	if locked or book.visible: return
+	if locked or book.visible or performing: return
+	if sound.spoken!="":
+		pending_id=id
+		return
 	if walking:
 		explore.emit(id)
 		return
@@ -165,6 +183,11 @@ func resolve(id: String) -> void:
 	render()
 
 func render() -> void:
+	generation+=1
+	var own := generation
+	pending_id=""
+	performing=false
+	if qa: JavaScriptBridge.eval("window.bellPresenting=true",true)
 	for b in options.get_children():
 		options.remove_child(b)
 		b.queue_free()
@@ -210,6 +233,26 @@ func render() -> void:
 		var heard := run.inspection_text()
 		speaker.text = heard[0].to_upper()
 		text.text = heard[1]
+	if run.checks().is_empty() and not run.prelude().is_empty():
+		performing=true
+		var body := text.text
+		var nameplate := speaker.text
+		seconds_left=-1
+		for beat: Array in run.prelude():
+			if not performing: break
+			speaker.text = str(beat[0]).to_upper()
+			text.text = beat[1]
+			sound.speak("“"+text.text+"”")
+			note.text="Space   ·   Skip exchange"
+			var remaining := maxf(1.7,text.text.split(" ").size()*0.32)
+			while performing and (remaining>0 or sound.spoken!=""):
+				await get_tree().process_frame
+				if generation!=own: return
+				if not get_tree().paused: remaining-=get_process_delta_time()
+		performing=false
+		text.text=body
+		speaker.text=nameplate
+		note.text=run.plan_label()
 	sound.speak("“"+text.text+"”")
 	sound.change(1 if run.picture in [4,5,6] else 0)
 	if run.scene in ["toast","taps"]: sound.cue("deck")
@@ -233,12 +276,17 @@ func render() -> void:
 		button("Main menu",func() -> void: JavaScriptBridge.eval("location.reload()",true))
 	if qa:
 		var state := [run.scene,run.checks().keys() if not run.checks().is_empty() else run.choices.keys(),run.actor,run.logbook.size()]
-		JavaScriptBridge.eval("window.bellReading=%d;window.bellQA=%s"%[run.line.split(" ").size(),JSON.stringify(state)],true)
+		JavaScriptBridge.eval("window.bellPresenting=false;window.bellReading=%d;window.bellQA=%s"%[run.line.split(" ").size(),JSON.stringify(state)],true)
 	if run.scene=="credits": sound.cue("deck")
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if book.visible or get_tree().paused or not visible or locked or not event.is_pressed() or event.is_echo(): return
 	if event is InputEventKey:
+		if performing and event.keycode==KEY_SPACE:
+			performing=false
+			sound.stop_speech()
+			get_viewport().set_input_as_handled()
+			return
 		if seconds_left>=0 and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_1]:
 			act(run.choices.keys()[0])
 			get_viewport().set_input_as_handled()
