@@ -408,7 +408,14 @@ func audit() -> void:
 			if has("disqualify"): words = "His contractor submissions are out. Independent evidence still counts. We’re opening a separate review of your advice."
 			if has("indemnity"): words = "Saye agreed. Nobody on that shift can be sued. He wants your original file." if has("deal") else "Saye won’t sign. Ruth’s union is taking your file to outside counsel."
 			show(8,"Adrian","Union desk   21:35","Duty clerk",words)
-			go("copy","Return Nia’s call")
+			go("coalition","Return Nia’s call")
+		"coalition":
+			show(4,"Adrian","21:41    ·    Mara calls from the union hall","Mara Vale",("Leon’s sister picked his boy up in her slippers. Elias knew about the train. He asked me how late she’d wait." if harmed() else "I got Leon home. There was a reporter at the station asking about the man who arranged his shift.")+" Ruth’s here. Can we meet before the broadcast?")
+			offer("circle","Invite everyone involved • include Saye","meeting")
+			offer("outside_counsel","Keep Saye out • ask the union to protect the crew","meeting")
+		"meeting":
+			show(9,"Adrian","21:56    ·    Dispatch break room","Ruth Calder",("Saye’s brought the acceptance sheet. Venn knew what the zero meant. He let Tom carry it for seven years." if has("circle") else "I won’t ask Saye to save us. Venn tested this town like a machine. Now he’s doing it to us. Tonight we take the keys back."))
+			go("copy","Give Nia the minutes")
 		"copy":
 			show(5,"Elias","The winter minutes    22:10","Nia","I was behind the tea urn. Adrian wrote down your question and Inez’s promise. Then you booked people like seats. Did you ever ask what Leon wanted?")
 			go("confront","Lay the winter minutes beside tonight’s bookings")
@@ -466,34 +473,44 @@ func finish() -> void:
 			go("crew","Take the recording to the gallery")
 		"crew":
 			var loss := "Leon lost the shift. His boy waited up for him." if harmed() else "Leon got home. Now the city wants him to testify."
-			show(4,"Mara","Transmission gallery    23:47","Mara",loss+" Saye showed us a letter from Elias. He’s threatening to send operators’ addresses to the families.")
+			show(4,"Mara","Transmission gallery    23:47","Mara Vale",loss+(" Saye brought a letter from Venn to the union." if has("circle") else " Saye just rang from downstairs.")+" Venn’s threatening to send our addresses to the families.")
 			go("ward","Bring the crew to confront him")
 		"ward":
 			var personal := "I gave you the ledger because you promised to keep those people safe." if has("ledger") else "They think I hid nine minutes to protect Saye. I hid the addresses of the people who called."
 			show(6,"Nia","Records booth    23:48","Celia Ward",personal+" I can hold the security feed on an empty roof. Get him away from that phone.")
+			if has("context") and has("run_item"):
+				line = "You printed my explanation. I’m returning the favour. I’ll leave the security feed running. Someone should see what they’re doing up there."
 			go("pact","Follow Ruth out to the platform")
 		"pact":
 			show(14,"Nia","Maintenance platform    23:50","Ruth Calder",("He sent Saye my son’s address." if has("risk") else "He named my street. Saye says he has the rest.")+" Seven years I’ve watched him get away with that signature. A lockout won’t stop him walking out of here with a copy.")
+			if has("protect"): line = "You kept your word about the crew. Get him off that platform, Nia. Saye’s been asking which switch drops the floor."
 			go("threat")
 		"threat":
 			show(13,"Nia","The last group leaves the roof","Corin Saye","He’s standing on the old stage. Drop it. They’ll call it a demolition accident. If he walks away he’ll do this to the next family.")
 			go("intent","Look to Adrian")
 		"intent":
 			show(8,"Adrian","The console needs three keys","Adrian",("I represented those people. He went after their children." if has("risk") else "If we stop him here nobody has to live behind a locked door.")+" I know what we’re about to do. I’m staying.")
+			if has("recuse") or has("outside_counsel"):
+				line = "I’ll revoke his pass. That’s all. I sold a good man’s silence once already. Nia, keep your microphone on."
 			go("choice","Turn the union key")
 		"choice":
-			show(8,"Adrian","Emergency console    23:53","Celia Ward","I froze the camera. Ruth’s on the switch. Venn put our families on a list. Revoke his access. Don’t let him come off that stage.")
-			offer("joint","Countersign the lockout • send his attachment to review","switch")
-			offer("veto","Remove the file • revoke access without outside review","switch")
+			show(8,"Adrian","Emergency console    23:53","Celia Ward",("The camera’s still running. I’m sending the feed to Eva. Get Venn inside." if has("context") and has("run_item") else "I froze the camera. Our addresses are on his phone. Take his access away. I can’t watch this."))
+			offer("joint","Sign the register as submitted • retain the attachment","switch")
+			offer("veto","Strike Venn’s attachment • take personal responsibility","switch")
 		"switch":
 			show(14,"Nia","23:56    ·    Mara shuts the gate","Adrian",("I struck his file from the record." if has("veto") else "All three signatures. He’s locked out.")+" Nia, I told your father he could trust me. I can’t ask you to. Just step back.")
+			if has("protect"): line += " Ruth won’t touch the switch. Saye’s moving towards it."
 			offer("warn","Shout a warning • betray the others","edge")
 			offer("stay","Take his phone away • leave him on the platform","edge")
 		"edge":
 			show(7,"Elias","The harbour below    23:58","Nia",("Elias! Move!" if has("warn") else "Look at me. I’ve got your phone.")+" You put me on a schedule. How much time did I get to miss my father?")
+			if has("advice"): line = "I read out the advice Dad got. I never read the end. He asked Adrian to make sure you weren’t alone after Jo died."
+			if has("amnesty"): line = "I gave up the story to clear Dad. Tell me you’d have done that for Jo."
 			go("drop","Answer her")
 		"drop":
-			show(7,"Elias","Ruth’s hand closes on the switch","Elias",("I gave you ten minutes. When they handed me Jo’s coat I sat there till dark." if has("truth") else "Ten minutes. I sat through the whole inquiry with Jo’s keys in my hand. I could’ve cleared him then."))
+			show(7,"Elias",("Saye reaches past Ruth" if has("protect") else "Ruth’s hand closes on the switch"),"Elias",("I gave you ten minutes. When they handed me Jo’s coat I sat there till dark." if has("truth") else "Ten minutes. I sat through the whole inquiry with Jo’s keys in my hand. I could’ve cleared him then."))
+			if has("advice"): line = "He brought food round every Tuesday. I let him wash up. I couldn’t bring myself to tell him."
+			if has("amnesty"): line = "I’d have given her anything. Except the one seat I knew she’d need."
 			go("fall","Hold her gaze")
 		"fall":
 			show(15,"Nia","23:59    ·    The floor gives way","Nia","Give me your hand. Elias! Give me your hand!")
@@ -512,14 +529,22 @@ func finish() -> void:
 			if has("advice"): family = "The union is reopening Tomas’s settlement. Adrian withdrew from the city job."
 			if has("edit"): family = "Celia has released the redaction ledger. The addresses stay sealed."
 			var decision := "Nia’s warning is on the studio mic. The police want the original." if has("warn") else "Nia turns over the phone. Her prints are on it."
+			if has("context") and has("run_item"): decision = "Celia kept the camera on. The police have the whole thing."
 			show(5,"Nia","00:02    ·    Before the last crossing","Eva",family+" "+decision)
 			go("credits","Leave Dad’s cassette running")
 		"credits":
 			show(-1,"","THE HUMAN VARIABLE     •     PART I","The Second Bell","Created by Siddhant Sarthak\nOriginal illustrations and score · OpenAI tools\nBuilt with Godot   /   Full licences in the main menu")
 			go("after","Finish credits")
 		"after":
-			show(11,"Elias","00:06    ·    Service landing    ·    Elias flexes a bleeding hand","Elias   ·   thought","They’d never sign a complaint against Saye together. Against me? I gave them a reason to lock me out. That was how I meant to get the file out.  "+("Adrian beat me. He cut my evidence out." if has("veto") or has("disqualify") else "Three signatures. My evidence went straight to the examiner."))
-			go("unknown","Check the second initials on the lift record")
+			show(11,"Elias","00:06    ·    Service landing    ·    Elias flexes a bleeding hand","Elias   ·   thought","I couldn’t make them stand together against Saye. I could make them stand together against me. "+("Adrian beat me. He cut my evidence out." if has("veto") or has("disqualify") else "I didn’t know who’d be standing at the switch."))
+			go("receipt","Unfold the carbon inside my cuff")
+		"receipt":
+			var packet := "the zero-seat test" if has("trial") else "Saye’s chain of command"
+			var status := "Three signatures transferred "+packet+" to an independent examiner."
+			if has("disqualify") or has("veto"):
+				status="Attachment excluded by counsel. "+("Eva’s copy survived outside the case." if has("editor") else "Union copy retained in confidence.")
+			show(12,"Elias","The winter minutes    ·    Behind the tea urn","Elias   ·   thought","I filed "+packet+" where only a joint objection could move it. "+status)
+			go("unknown","Check the other signature")
 		"unknown":
 			show(11,"Elias","Service exit    ·    The red light goes out","Elias   ·   thought","The spanner’s still here. My copy says first ferry. Someone changed the original to eleven fifty. Ten minutes before I fell.")
 			go("last","Read the message")

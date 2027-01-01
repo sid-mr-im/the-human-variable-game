@@ -38,6 +38,10 @@ func _initialize() -> void:
 		s.page()
 		var single := 0
 		while s.scene!="end" and s.logbook.size()<100:
+			if s.scene=="after": check(s.has("to_credits"),"credits before reveal")
+			if not s.has("to_credits"):
+				check(not s.line.contains("joint objection") and not s.line.contains("catch deck"),"spoiler")
+			if s.scene=="last": check(s.line=="You were supposed to die.","message")
 			for k in 2:
 				if s.checks().is_empty(): break
 				var id0: String = s.checks().keys()[-1]
