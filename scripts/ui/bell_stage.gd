@@ -1,8 +1,10 @@
 extends Control
 const Bell := preload("res://scripts/architect/bell.gd")
-const SHEETS := [preload("res://assets/bell_history.png"), preload("res://assets/bell_present.png")]
+const SHEETS := [preload("res://assets/bell_history.png"), preload("res://assets/bell_present.png"),preload("res://assets/bell_winter.png"),preload("res://assets/bell_roof.png")]
 var run := Bell.new()
 var saved: Array = []
+signal viewpoint(scene: String, instant: bool)
+var bg := ColorRect.new()
 var art := TextureRect.new()
 var banner := Label.new()
 var speaker := Label.new()
@@ -17,22 +19,31 @@ var motion: Tween
 var last := -2
 var locked := false
 var warning := ""
-var previous := ""
+var note := Label.new()
 var qa := false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var bg := ColorRect.new()
+	bg.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	bg.color = Color("091218")
+	var backing := ColorRect.new()
+	add_child(backing)
+	backing.color = bg.color
+	backing.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	backing.offset_top = -370
 	add_child(art)
+	move_child(art,1)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var shade := ColorRect.new()
 	add_child(shade)
+	shade.z_index = 1
+	banner.z_index = 2
+	status.z_index = 2
 	shade.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	shade.color = Color("ca091218")
+	shade.color = Color("091218eb")
 	shade.offset_bottom = 78
 	for label: Label in [banner,status,speaker,text]:
 		add_child(label)
@@ -42,6 +53,10 @@ func _ready() -> void:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_theme_color_override("font_color",Color("faf4e9"))
+	add_child(note)
+	note.add_theme_font_size_override("font_size",23)
+	note.add_theme_color_override("font_color",Color("9cc8c8"))
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(options)
 	options.add_theme_constant_override("separation",20)
 	resized.connect(layout)
@@ -50,12 +65,16 @@ func _ready() -> void:
 
 func layout() -> void:
 	var base := size.y-370
-	art.size = Vector2(size.x,base)
+	art.size = Vector2(size.x,maxf(base-78,size.x/1.78))
+	art.position.y = 78
+	art.z_index = 0
 	banner.position = Vector2(64,10)
 	banner.size = Vector2(size.x-128,58)
 	status.position = Vector2(64,10)
 	status.size = banner.size
 	speaker.position = Vector2(72,base+17)
+	note.position = Vector2(600,base+17)
+	note.size = Vector2(size.x-680,34)
 	text.position = Vector2(72,base+58)
 	text.size = Vector2(size.x-144,149)
 	options.position = Vector2(72,size.y-145)
@@ -130,6 +149,7 @@ func render() -> void:
 	banner.text = run.place
 	status.text = ("REPLAY    " if replay else "")+warning+"    "+run.actor.to_upper()
 	speaker.text = run.speaker.to_upper()
+	note.text = run.plan_label()
 	text.text = run.line
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if run.picture<0 else HORIZONTAL_ALIGNMENT_LEFT
 	if run.picture<0:
@@ -137,6 +157,9 @@ func render() -> void:
 		text.position.y = size.y*0.42
 	else:
 		layout()
+	var room_view := run.scene in ["mara","press","adrian","walk","lists","pay"]
+	bg.visible = not room_view
+	viewpoint.emit(run.scene,reduced)
 	if last != run.picture:
 		last = run.picture
 		art.visible = last>=0
@@ -146,28 +169,34 @@ func render() -> void:
 			var half := atlas.atlas.get_size()/2
 			atlas.region = Rect2(Vector2(last%2,(last%4)/2)*half+Vector2.ONE*5,half-Vector2.ONE*10)
 			art.texture = atlas
-			art.pivot_offset = art.size/2
+			art.pivot_offset = Vector2(art.size.x/2,0)
 			art.scale = Vector2.ONE
 			if motion: motion.kill()
 			if not reduced:
 				art.modulate.a = 0.4
 				motion = create_tween().set_parallel()
 				motion.tween_property(art,"modulate:a",1.0,0.5)
-				motion.tween_property(art,"scale",Vector2.ONE*1.06,14)
+				motion.tween_property(art,"scale",Vector2.ONE*1.025,14)
+	art.visible = not room_view and last>=0
+	sound.speak("“"+run.line+"”")
 	sound.change(1 if run.picture in [4,5,6] else 0)
-	if run.scene in ["toast","taps","credits"]: sound.cue("deck")
+	if run.scene in ["toast","taps"]: sound.cue("deck")
 	if run.scene in ["call","last"]: sound.cue("phone")
 	if run.scene in ["black","school"]: sound.cue("door")
 	for id: String in run.choices:
 		button(run.choices[id][0],act.bind(id))
+	if run.scene in ["material","reserve","condition","fallback"]:
+		button("Rework the draft",func() -> void:
+			if not locked and run.revise(): render())
 	if run.scene=="end":
 		button("Main menu",func() -> void: JavaScriptBridge.eval("location.reload()",true))
 	if qa:
-		JavaScriptBridge.eval("window.bellQA="+JSON.stringify([run.scene,run.choices.keys(),run.actor,run.logbook.size()]),true)
-	previous = run.actor
+		var state := [run.scene,run.choices.keys(),run.actor,run.logbook.size()]
+		JavaScriptBridge.eval("window.bellReading=%d;window.bellQA=%s"%[run.line.split(" ").size(),JSON.stringify(state)],true)
+	if run.scene=="credits": sound.cue("deck")
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not visible or locked or not event.is_pressed() or event.is_echo(): return
+	if get_tree().paused or not visible or locked or not event.is_pressed() or event.is_echo(): return
 	if event is InputEventKey:
 		var index: int = event.keycode-KEY_1
 		if index>=0 and index<options.get_child_count():

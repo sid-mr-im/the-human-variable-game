@@ -90,3 +90,21 @@ the credentials Nia could use. The forecast names possible outcomes.
 The revision view explains what actually applies to that transfer.
 The restored relay needs a free cursor. The shell now reads the intended
 input mode before requesting pointer lock.
+
+
+## Preview and continuation evidence
+
+The seven-day preview is https://the-human-variable--director-cut-akzingkd.web.app/
+The channel release 49ffe60efc7468b7 serves v-e5f5003d3de96cb0997c from
+commit 0cfadf8. All nine downloaded files matched the local export.
+The live entry still points to v-558453594863b56f5ac4. No production
+deployment was performed. Do not promote the preview.
+
+After a complete Firefox restart, Continue restored Mara while the tower
+cut was interrupted. A refreshed revision screen retained the conditional
+queue. The player changed it to a case number, reached Nia and played her
+first line. The previous checkpoint recovered a corrupted primary.
+Simulated unavailable storage showed a warning and allowed play.
+The fix passes the destination input mode to the browser before a
+Continue gesture. See builds/plan-firefox.log and builds/plan-hosted-verify.log.
+The browser run measures playback, not performance quality.

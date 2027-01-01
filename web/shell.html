@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Human Variable</title><link rel="icon" href="data:,">
+<title>The Human Variable · The Second Bell</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body,html,canvas,main{width:100%;height:100%;margin:0;overflow:hidden;background:#07141c;color:#f6f2e9;font:18px system-ui}
 canvas{display:block;outline:none;touch-action:none}main{position:fixed;inset:0;display:flex;align-items:center;overflow:auto;isolation:isolate}
@@ -56,14 +56,76 @@ const canvas=document.querySelector('canvas'), start=document.querySelector('#st
 window.terraceActive=false
 window.bellMode=location.search!=='?archive'
 window.inRelay=window.bellMode
-const music=document.querySelector('#music'), theme=new Audio('theme.mp3')
+// One persistent, sample-clocked transport. Overlap the original tail with
+// the introduction once at decode time so no scene or loop seeks the media.
+class HarbourScore extends EventTarget {
+ constructor(){
+  super()
+  this.paused=true
+  this.volume=.35
+  this.fallback=new Audio('theme.mp3')
+  this.fallback.preload='none'
+  this.fallback.loop=true
+ }
+ set volume(n){
+  this.level=n
+  if(this.output)this.output.gain.setTargetAtTime(n,this.ctx.currentTime,.09)
+  if(this.fallback)this.fallback.volume=n
+ }
+ get currentTime(){return this.source?this.ctx.currentTime-this.started:this.fallback.currentTime}
+ async prepare(){
+  const res=await fetch('theme.mp3')
+  if(!res.ok)throw Error('Score unavailable')
+  const buf=await this.ctx.decodeAudioData(await res.arrayBuffer())
+  const overlap=Math.min(Math.floor(buf.length/8),Math.floor(buf.sampleRate*2.4))
+  for(let ch=0;ch<buf.numberOfChannels;ch++){
+   const samples=buf.getChannelData(ch)
+   for(let i=0;i<overlap;i++){
+    const t=i/overlap, tail=buf.length-overlap+i, k=t*t*(3-2*t)
+    samples[tail]=samples[tail]*(1-k)+samples[i]*k
+   }
+  }
+  this.source=this.ctx.createBufferSource()
+  this.source.buffer=buf
+  this.source.loop=true
+  this.source.loopStart=overlap/buf.sampleRate
+  this.source.loopEnd=buf.duration
+  this.output=this.ctx.createGain()
+  this.output.gain.value=this.level
+  this.source.connect(this.output).connect(this.ctx.destination)
+  this.started=this.ctx.currentTime
+  this.source.start()
+ }
+ async play(){
+  if(!this.paused)return
+  this.paused=false
+  try{
+   this.ctx??=new AudioContext()
+   await this.ctx.resume()
+   this.ready??=this.prepare()
+   await this.ready
+  }catch{
+   if(!this.paused)await this.fallback.play()
+  }
+  if(!this.paused)this.dispatchEvent(new Event('play'))
+ }
+ pause(){
+  if(this.paused)return
+  this.paused=true
+  this.ctx?.suspend()
+  this.fallback.pause()
+  this.dispatchEvent(new Event('pause'))
+ }
+}
+const music=document.querySelector('#music'), theme=window.bellMode?new HarbourScore():new Audio('theme.mp3')
 theme.loop=true
+let musicOff=false
 theme.preload='none'
 music.onclick=async()=>{
  if(theme.paused){
   theme.volume=Number(volume.value)*0.55
-  try{await theme.play(); music.textContent='Pause music'}catch{music.textContent='Play music'}
- }else{theme.pause();music.textContent='Play music'}
+  try{await theme.play(); musicOff=false; music.textContent='Pause music'}catch{music.textContent='Play music'}
+ }else{theme.pause();musicOff=true;music.textContent='Play music'}
 }
 const resume=document.querySelector('#continueGame'), replay=document.querySelector('#replay')
 const volume=document.querySelector('#volume'), motion=document.querySelector('#motion')
@@ -79,6 +141,7 @@ function write(name,value){
 }
 window.loadCampaign=slot=>read(key+slot)
 window.saveCampaign=value=>{
+ if(window.validSlot===0 && read(key+0)===value)return true
  if(window.validSlot===0 && !write(key+1,read(key+0)))return false
  if(!write(key+0,value))return false
  window.validSlot=0
@@ -169,8 +232,9 @@ window.terraceReady=()=>{
   window.terraceActive=true
   cover.hidden=true
   if(window.bellMode){
+   window.inRelay=true
    theme.volume=Number(volume.value)*0.36
-   theme.play().catch(()=>{})
+   if(!musicOff)theme.play().catch(()=>{})
    canvas.dispatchEvent(new MouseEvent("mousedown",{button:0,bubbles:true}))
    canvas.dispatchEvent(new MouseEvent("mouseup",{button:0,bubbles:true}))
   }else theme.pause()
@@ -193,6 +257,6 @@ function fail(err){
 try{
  const missing=Engine.getMissingFeatures({threads:false})
  if(missing.length || !window.WebAssembly || !document.createElement('canvas').getContext('webgl2'))fail('WebGL 2 / WebAssembly')
- else new Engine($GODOT_CONFIG).startGame({canvas,onProgress:(n,t)=>{if(t){meter.max=t;meter.value=Math.min(n,t);notice.textContent=n<t?Math.floor(100*n/t)+'%':'Preparing…'}}}).catch(fail)
+ else new Engine($GODOT_CONFIG).startGame({canvas,onProgress:(n,t)=>{if(t && !meter.hidden){meter.max=t;meter.value=Math.min(n,t);notice.textContent=n<t?Math.floor(100*n/t)+'%':'Preparing…'}}}).catch(fail)
 }catch(e){fail(e)}
 </script></body></html>

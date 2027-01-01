@@ -98,13 +98,22 @@ func _ready() -> void:
 		if JavaScriptBridge.eval("window.bellMode",true):
 			bell = preload("res://scripts/ui/bell_stage.gd").new()
 			bell.sound = sound
+			bell.viewpoint.connect(_bell_view)
 			$Interface.add_child(bell)
 			bell.hide()
+			player.process_mode = Node.PROCESS_MODE_DISABLED
+			player.figure.hide()
 			bell.load_slot()
 			comic.hide()
 			hud.hide()
 			$Vesper.hide()
 			sound.music.stream = null
+			# Compile the actual sets behind the loading plate, never on a decision.
+			for set_id: String in ["walk","mara","press","adrian"]:
+				_bell_view(set_id,true)
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+			_bell_view("",true)
 		else:
 			_load_menu()
 		JavaScriptBridge.eval("window.terraceReady()",true)
@@ -187,6 +196,7 @@ func finish_opening() -> void:
 
 
 func _capture(active: bool) -> void:
+	if bell: return
 	captured = active
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.inRelay="+str(mode in [Mode.RELAY,Mode.FINALE]),true)
@@ -709,3 +719,100 @@ func _save() -> void:
 		saved_count = operation.actions.size()
 	else:
 		hud.storage_warning()
+
+# This session only furnishes a set. Bell owns every decision and receipt.
+var bell_move: Tween
+var bell_figure: Staff
+var last_set := ""
+var bell_rooms := {}
+var bell_people := {}
+func _bell_view(scene: String, instant: bool) -> void:
+	if bell_move: bell_move.kill()
+	var old_set := last_set
+	last_set = scene
+	if scene in ["lists","pay","walk"] and old_set in ["lists","pay","walk"] and room:
+		var sign_side := 1 if scene=="lists" else -1
+		var stop := Vector3(0,1.6,3.8) if scene=="walk" else Vector3(sign_side*2.42,1.56,2.96)
+		var focus := Vector3(0.72,0.58,-2.2) if scene=="walk" else Vector3(sign_side*3.8,0.8,1.7)
+		var origin := opening.global_transform
+		var destination := Transform3D(Basis(),stop).looking_at(focus)
+		if bell_figure: bell_figure.hide()
+		player.figure.hide()
+		bell_move = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+		bell_move.tween_property(opening,"global_transform",destination,0.01 if instant else origin.origin.distance_to(stop)/2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		return
+	if bell_figure:
+		bell_figure.hide()
+		bell_figure = null
+	if room:
+		room.hide()
+		room.process_mode = Node.PROCESS_MODE_DISABLED
+		room = null
+	$Vesper.hide()
+	player.figure.hide()
+	opening.make_current()
+	var start := Vector3(-1.25,1.98,5.23)
+	var end := Vector3(0,1.60,3.8)
+	var target := Vector3(0.72,0.58,-2.2)
+	if scene in ["mara","press","adrian","walk","lists","pay"]:
+		var set_state := Session.new()
+		if scene=="adrian":
+			set_state.stage = Session.Stage.RESOLVED
+			set_state.counsel_active = true
+			target.x = 0
+		else:
+			set_state.stage = Session.Stage.PRESS if scene=="press" else Session.Stage.ENGINEER
+		var role := set_state.actor()
+		if not bell_rooms.has(role):
+			room = Room.new()
+			add_child(room)
+			room.setup(set_state,$Vesper.body.finish)
+			room.face_target = end
+			bell_rooms[role] = room
+		else:
+			room = bell_rooms[role]
+			room.process_mode = Node.PROCESS_MODE_PAUSABLE
+			room.show()
+		if scene in ["walk","lists","pay"]:
+			player.global_position = Vector3(0,0.02,3.8)
+			player.figure.visible = true
+			if scene!="walk":
+				_bell_view(scene,instant)
+				return
+		else:
+			if not bell_people.has(role):
+				_bell_person(set_state)
+				bell_people[role] = bell_figure
+			else:
+				bell_figure = bell_people[role]
+				bell_figure.show()
+	else:
+		return
+	opening.near = 0.045
+	# Loading runs while the gameplay tree is paused. A paused tween never
+	# moves the camera into the set, so prime its actual view synchronously.
+	if instant:
+		var loading := not bell.visible
+		opening.position = start if loading else end
+		opening.look_at(Vector3(0,1.1,3.72) if loading else target)
+		opening.fov = 72
+		if bell_figure: bell_figure.visible = loading
+		else: player.figure.visible = loading
+		return
+	bell_move = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	bell_move.tween_method(func(t: float) -> void:
+		opening.position = start.lerp(end,t)
+		opening.look_at(Vector3(0,1.1,3.72).lerp(target,t))
+		opening.fov = lerpf(59,72,t)
+		if bell_figure: bell_figure.visible = t<0.83
+		else: player.figure.visible = t<0.79
+		,0.0,1.0,2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _bell_person(set_state: Session) -> void:
+	bell_figure = Staff.new()
+	room.add_child(bell_figure)
+	bell_figure.setup(CAST[set_state.actor()],1.74)
+	bell_figure.position = Vector3(0,0.02,3.8)
+	bell_figure.rotation.y = PI
+	bell_figure.aim = Vector3(0,1.4,0)
+	bell_figure.attentive = true

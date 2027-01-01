@@ -53,3 +53,20 @@ Firebase CLI 16.0.1 matched project number 944434674685 to the-human-variable. B
 ## 31 December 2026 · final sprint
 
 Hosting-only release 1798724493086000, version 82aaada2dd39517e, bundle v-558453594863b56f5ac4, source d038fbb tagged v1.0-rc. The public entry and all five runtime payloads matched the local export. The previous release is 1798723312892000, version a6d01b38950c1429, tagged v0.2b-fallback. For an authorised rollback use that exact release in Firebase Hosting history. Verify the fallback digest and fresh entry after rollback. No billing or competition submission changes.
+
+
+## Director’s Cut · 005A
+
+The separate director-cut preview channel is authorised for seven days.
+It uses builds/preview.firebase.json beside builds/preview, with the
+previous release excluded. The live entry remains v-558453594863b56f5ac4.
+The preview is https://the-human-variable--director-cut-akzingkd.web.app/
+The last checked release is 49ffe60efc7468b7, bundle v-e5f5003d3de96cb0997c.
+All nine preview files matched local bytes. Firebase reported expiration
+on 8 January 2027. No promotion, billing or changes to production.
+
+## 007 · Permanent Director’s Cut
+
+Project the-human-variable, number 944434674685. Authenticated Firebase CLI billing check returned disabled. The new site ID is thv-second-bell. Only firebase.bell.json is appropriate. The project’s default Hosting site and its prior releases are competition records and must not be touched. The earlier default deploy examples do not apply here.
+
+After Godot export, separate browser validation and approval of this exact candidate, run python3 tools/verify_bell.py --frozen before using firebase deploy --config firebase.bell.json --project the-human-variable --only hosting:thv-second-bell. Compare every served file afterwards with python3 tools/verify_bell.py --remote. Verify the remote game separately. The local server on 8072 serves builds/preview, not a copy of the live competition package. See [handoff](PRODUCTION.md) for rollback.

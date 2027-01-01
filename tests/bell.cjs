@@ -11,17 +11,33 @@ p.on('response',r=>{if(r.status()>=400)console.log(r.status(),r.url())})
 const shot=async n=>p.screenshot({path:'builds/'+name+n+'.png'})
 await p.addInitScript(()=>{
 window.deltas=[]
+window.stalls=[]
+window.scoreEvents=[]
+for(const name of ['play','pause','seeking','waiting','ended'])document.addEventListener(name,e=>{if(e.target instanceof HTMLMediaElement)scoreEvents.push([name,e.target.currentTime])},true)
+const orig=AudioNode.prototype.connect
+window.mixes=[]
+AudioNode.prototype.connect=function(node,...args){
+ if(node instanceof AudioDestinationNode){
+  const meter=this.context.createAnalyser()
+  orig.call(this,meter)
+  const data=new Float32Array(512)
+  setInterval(()=>{meter.getFloatTimeDomainData(data);if(data.some(v=>Math.abs(v)>0.0003))mixes.push(performance.now())},120)
+ }
+ return orig.call(this,node,...args)
+}
 let prev=0
-function tick(t){if(prev)window.deltas.push(t-prev);prev=t;requestAnimationFrame(tick)}
+function tick(t){if(prev)window.deltas.push(t-prev);if(prev && t-prev>100 && window.bellQA)stalls.push([window.bellQA[0],Math.round(t-prev)]);prev=t;requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
 })
 let start=Date.now()
-await p.goto('http://127.0.0.1:8072/?qa')
+await p.goto((process.env.BELL_URL || 'http://127.0.0.1:8072/')+'?qa')
 await p.waitForSelector('#start',{timeout:100000})
 console.log('cold',Date.now()-start,await p.evaluate(()=>performance.getEntriesByType('resource').reduce((a,b)=>a+b.transferSize,0)))
 await shot('menu')
+await p.evaluate(()=>{for(const n of ['play','pause','waiting','seeking','ended'])theme.addEventListener(n,()=>scoreEvents.push([n,theme.currentTime]))})
 await p.click('#start')
 await wait(1300)
+await p.evaluate(()=>{deltas.length=0;stalls.length=0})
 await shot('start')
 start=Date.now()
 const plan=ff?'trim pad desk shift summon private records time source seal ring share trace quiet admit break hide names union voice veto stay':'joke photo desk index summon public records notice law appeal board keep ask hold cert obey own trial editor order joint warn'
@@ -29,15 +45,23 @@ for(let i=0;i<90;i++){
  let state=await p.evaluate(()=>window.bellQA)
  if(!state)throw Error('no qa')
  let [scene,ids,actor,step]=state
+ if(scene==='mara' || scene==='walk')console.log("arrival",scene,Date.now()-start)
  if(!i||ids.length>1||['credits','end'].includes(scene))console.log(scene,step)
  if(['walk','mara','press','test','switch','last','end'].includes(scene))await shot(scene)
  if(scene==='end')break
  let pick=ids.findIndex(x=>plan.split(' ').includes(x))
  if(pick<0)pick=0
- await p.keyboard.press('Digit'+(pick+1))
- await p.waitForFunction(k=>window.bellQA[3]>k,step,{timeout:4500})
- await wait(480)
+ await p.keyboard.press('Digit'+(pick+1),{delay:80})
+ try{await p.waitForFunction(k=>window.bellQA[3]>k,step,{timeout:12000})}
+ catch(e){console.log(await p.evaluate(()=>[document.hasFocus(),terraceActive,bellQA]));await shot('blocked');throw e}
+ await wait(process.argv.includes('--read')?Math.max(2500,await p.evaluate(()=>bellReading*315)):740)
+ if(['mara','press','adrian','walk','outside'].includes(await p.evaluate(()=>bellQA[0]))){
+  await shot('transition'+i)
+  await wait(2000)
+ }
 }
+console.log("stalls",await p.evaluate(()=>stalls))
+console.log("sound",await p.evaluate(()=>[mixes.length,scoreEvents,deltas.filter(t=>t>50).length,Math.max(...deltas.slice(-50000))]))
 console.log('run',Date.now()-start,await p.evaluate(()=>{let a=deltas.sort((x,y)=>x-y);return [a[a.length>>1],a[Math.floor(a.length*.95)],theme.currentTime,theme.paused,window.bellQA]}))
 start=Date.now()
 await p.reload()
@@ -46,5 +70,25 @@ console.log('warm',Date.now()-start)
 await p.click('#continueGame')
 await wait(900)
 console.log('restored',await p.evaluate(()=>window.bellQA))
+await p.reload()
+await p.click('#replay',{timeout:100000})
+await wait(1000)
+await p.keyboard.press('Digit2',{delay:100})
+await wait(800)
+console.log('replay',await p.evaluate(()=>[bellQA, JSON.parse(localStorage.getItem('thv.bell.1.0').slice(68)).length]))
+await shot('replay')
+await p.keyboard.press('Escape')
+await p.waitForSelector('#start',{state:'visible',timeout:3000})
+await p.click('#start')
+await wait(600)
+console.log('resume',await p.evaluate(()=>[terraceActive,inRelay,theme.paused,bellQA[0]]))
+await p.evaluate(()=>localStorage.setItem('thv.bell.1.0','bad data'))
+await p.reload()
+await p.waitForSelector('#continueGame',{timeout:100000})
+console.log('recovery',await p.locator('#notice').textContent())
+await p.click('#continueGame')
+await wait(1000)
+console.log('backup',await p.evaluate(()=>bellQA))
+if(!await p.evaluate(()=>bellQA[0]==='last'))throw Error('Expected backup at last scene')
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
