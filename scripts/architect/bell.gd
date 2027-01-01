@@ -32,6 +32,11 @@ func go(dest: String, label := "Continue") -> void:
 	offer("to_"+dest,label,dest)
 
 func play(id: String) -> bool:
+	if checks().has(id):
+		logbook.append(id)
+		mark[id] = true
+		page()
+		return true
 	if not choices.has(id):
 		return false
 	var next: String = choices[id][1]
@@ -471,4 +476,38 @@ func plan_label() -> String:
 	return "    ›    ".join(parts)
 
 func cinematic() -> bool:
-	return choices.size()==1 and scene in ["call","torch","child","dark","dispatch","keys","cat","father","gap","minutes","promise","counter","turn","answer_wait","before_booth","confront","ward","pact","threat","intent","edge","drop","fall","black","result","reckoning","after","unknown"]
+	return choices.size()==1 and scene in ["call","torch","child","dark","dispatch","keys","cat","father","gap","minutes","promise","counter","turn","answer_wait","confront","ward","pact","threat","intent","edge","drop","fall","black","result","reckoning","after","unknown"]
+
+# Optional physical receipts share the existing legal input log. B1 histories
+# without these entries still replay exactly as recorded.
+const TASKS := {
+	"mara":{"inspect_tag":"Cart   ·   Turn over the label","ask_leon":"Leon   ·   Who has to stay?"},
+	"press":{"inspect_rights":"Wall register   ·   Check access","ask_inez":"Press desk   ·   Speak to Inez"},
+	"before_booth":{"open_booth":"Slide the booth door","start_deck":"Enter Booth Four   ·   Press play"},
+	"adrian":{"inspect_case":"Case file   ·   Read my advice","inspect_booking":"Register   ·   Compare bookings"}
+}
+
+func checks() -> Dictionary:
+	var left: Dictionary = TASKS.get(scene,{}).duplicate()
+	for id: String in left.keys():
+		if has(id): left.erase(id)
+	if left.has("open_booth"): left.erase("start_deck")
+	return left
+
+func inspection_text() -> Array:
+	match scene:
+		"mara":
+			if has("inspect_tag"): return ["Mara   ·   under the paper label","Empty case, it says. Then why’s there a full reel in my hands? Leon signed the weight slip. I need to talk to him."]
+			if has("ask_leon"): return ["Leon","They docked my pay for the last late van. If you’re keeping a box, check the weight against the label first."]
+			return ["Mara","The driver’s got his coat on. If I sign without checking that cart, the next mistake goes on Leon’s pay slip."]
+		"press":
+			if has("inspect_rights"): return ["Visiting register",("Witness required. A filed hold can be challenged at records." if has("posted") and has("share") and blocked() else "Listening by appointment. No copies. Ask at the desk for supervised access.")]
+			if has("ask_inez"): return ["Inez","I can help you listen. I can’t change the book. Check what they’ll make you sign first."]
+			return ["Nia   ·   thought","Dad hated that press window. Now I need the woman behind it to let me hear his last shift."]
+		"before_booth":
+			return ["Inez","I’ve released the lock. Slide the door, then use the blue key on the deck. I’ll stay out here." if not has("open_booth") else "You’ve got the room to yourself. Take your time."]
+		"adrian":
+			if has("inspect_case"): return ["Adrian   ·   private notes","My own handwriting. ‘Do not appeal.’ The city will pay me very well to leave this closed. Who booked the witnesses?"]
+			if has("inspect_booking"): return ["Duty register","Venn’s name appears on both sides of the dispute." if has("public") else "No public complaint from the contractor. Check your own case before signing."]
+			return ["Adrian Holt","Nia’s asking me to reopen the file that made my career. I have three minutes before they close the register."]
+	return ["",""]

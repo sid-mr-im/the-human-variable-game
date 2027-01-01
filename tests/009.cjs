@@ -42,18 +42,18 @@ await shot('start')
 start=Date.now()
 let single=0, multi=0
 const plan=ff?'trim pad desk shift summon private records time source seal ring share trace quiet admit break hide names union voice veto stay':'joke photo desk index summon public records notice law appeal board keep ask hold cert obey own trial editor order joint warn'
-for(let i=0;i<90;i++){
+for(let i=0;i<110;i++){
  let state=await p.evaluate(()=>window.bellQA)
  if(!state)throw Error('no qa')
  let [scene,ids,actor,step]=state
  if(scene==='mara' || scene==='walk')console.log("arrival",scene,Date.now()-start)
- if(!i||ids.length>1||['credits','end'].includes(scene))console.log(scene,step)
+ if(!i||ids.length>1||['credits','end'].includes(scene))console.log(scene,step,ids[0])
  if(['walk','mara','press','test','switch','last','end'].includes(scene))await shot(scene)
  if(scene==='end')break
  if(ids.length===1)single++;else multi++
  if(scene==='arrange'){
   await shot('appointments')
-  for(const [x,y] of [[450,190],[440,290],[450,390],[450,490],[450,590],[1570,695]]){
+  for(const [x,y] of [[450,190],[440,290],[450,390],[ff?1300:450,490],[450,590],[1570,695]]){
    await p.mouse.click(x*1360/1920,y*1360/1920)
    await wait(160)
   }

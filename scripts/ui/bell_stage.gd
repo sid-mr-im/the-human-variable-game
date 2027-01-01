@@ -184,8 +184,8 @@ func render() -> void:
 		text.position.y = size.y*0.42
 	else:
 		layout()
-	walking = run.scene=="walk"
-	var room_view := run.scene in ["mara","press","adrian","walk","lists","pay"]
+	walking = run.scene=="walk" or not run.checks().is_empty()
+	var room_view := run.scene in ["before_booth","mara","press","adrian","walk","lists","pay"]
 	bg.visible = not room_view
 	viewpoint.emit(run.scene,reduced)
 	if last != run.picture:
@@ -206,13 +206,19 @@ func render() -> void:
 				motion.tween_property(art,"modulate:a",1.0,0.5)
 				motion.tween_property(art,"scale",Vector2.ONE*1.025,14)
 	art.visible = not room_view and last>=0
-	sound.speak("“"+run.line+"”")
+	if not run.checks().is_empty():
+		var heard := run.inspection_text()
+		speaker.text = heard[0].to_upper()
+		text.text = heard[1]
+	sound.speak("“"+text.text+"”")
 	sound.change(1 if run.picture in [4,5,6] else 0)
 	if run.scene in ["toast","taps"]: sound.cue("deck")
 	if run.scene in ["call","last"]: sound.cue("phone")
 	if run.scene in ["black","school"]: sound.cue("door")
 	seconds_left = -1
-	if run.scene=="arrange":
+	if not run.checks().is_empty():
+		for id: String in run.checks(): button(run.checks()[id],act.bind(id))
+	elif run.scene=="arrange":
 		book.open(run)
 	elif run.cinematic():
 		seconds_left = maxf(3.2,run.line.split(" ").size()*0.36+1.2)
@@ -226,7 +232,7 @@ func render() -> void:
 	if run.scene=="end":
 		button("Main menu",func() -> void: JavaScriptBridge.eval("location.reload()",true))
 	if qa:
-		var state := [run.scene,run.choices.keys(),run.actor,run.logbook.size()]
+		var state := [run.scene,run.checks().keys() if not run.checks().is_empty() else run.choices.keys(),run.actor,run.logbook.size()]
 		JavaScriptBridge.eval("window.bellReading=%d;window.bellQA=%s"%[run.line.split(" ").size(),JSON.stringify(state)],true)
 	if run.scene=="credits": sound.cue("deck")
 

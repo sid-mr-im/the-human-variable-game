@@ -736,7 +736,16 @@ func _bell_view(scene: String, instant: bool) -> void:
 		if bell_move: bell_move.kill()
 		last_set = scene
 		return
+	if room and (scene==last_set or (scene=="before_booth" and last_set=="press")) and scene in ["mara","press","adrian","before_booth"]:
+		last_set = scene
+		if scene=="before_booth" and bell.run.has("open_booth"):
+			room.open_door()
+			room.playback = bell.run.has("start_deck")
+			if room.playback: sound.cue("deck")
+		return
 	if bell_move: bell_move.kill()
+	angle = 0
+	near_action = ""
 	var old_set := last_set
 	last_set = scene
 	if scene in ["lists","pay","walk"] and old_set in ["lists","pay","walk"] and room:
@@ -763,14 +772,15 @@ func _bell_view(scene: String, instant: bool) -> void:
 	var start := Vector3(-1.25,1.98,5.23)
 	var end := Vector3(0,1.60,3.8)
 	var target := Vector3(0.72,0.58,-2.2)
-	if scene in ["mara","press","adrian","walk","lists","pay"]:
+	if scene in ["before_booth","mara","press","adrian","walk","lists","pay"]:
+		player.global_position = Vector3(0,0.02,3.8)
 		var set_state := Session.new()
 		if scene=="adrian":
 			set_state.stage = Session.Stage.RESOLVED
 			set_state.counsel_active = true
 			target.x = 0
 		else:
-			set_state.stage = Session.Stage.PRESS if scene=="press" else Session.Stage.ENGINEER
+			set_state.stage = Session.Stage.PRESS if scene in ["press","before_booth"] else Session.Stage.ENGINEER
 		var role := set_state.actor()
 		if not bell_rooms.has(role):
 			room = Room.new()
@@ -782,6 +792,7 @@ func _bell_view(scene: String, instant: bool) -> void:
 			room = bell_rooms[role]
 			room.process_mode = Node.PROCESS_MODE_PAUSABLE
 			room.show()
+		if scene=="before_booth" and bell.run.has("open_booth"): room.open_door()
 		if scene in ["walk","lists","pay"]:
 			player.global_position = Vector3(0,0.02,3.8)
 			player.figure.visible = true
@@ -813,7 +824,9 @@ func _bell_view(scene: String, instant: bool) -> void:
 		opening.position = start.lerp(end,t)
 		opening.look_at(Vector3(0,1.1,3.72).lerp(target,t))
 		opening.fov = lerpf(59,72,t)
-		if bell_figure: bell_figure.visible = t<0.83
+		if bell_figure:
+			bell_figure.aim = end.lerp(target,t)
+			bell_figure.visible = t<0.77
 		else: player.figure.visible = t<0.79
 		,0.0,1.0,2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
@@ -827,14 +840,18 @@ func _bell_person(set_state: Session) -> void:
 	bell_figure.attentive = true
 
 var waypoint := ""
-var spots := {"shift":Vector3(-2.65,0,2.7),"index":Vector3(2.65,0,2.7),"desk":Vector3(0.05,0,-0.7)}
+var spots := {"shift":Vector3(-2.65,0,2.7),"index":Vector3(2.65,0,2.7),"desk":Vector3(0.05,0,-0.7),
+	"inspect_tag":Vector3(-0.9,0,-0.85),"ask_leon":Vector3(0.88,0,-0.98),
+	"inspect_rights":Vector3(2.75,0,2.7),"ask_inez":Vector3(0.18,0,-1.1),
+	"open_booth":Vector3(-0.46,0,-2.62),"start_deck":Vector3(-0.22,0,-4.65),
+	"inspect_case":Vector3(-2.72,0,2.7),"inspect_booking":Vector3(0,0,-1.23)}
 var near_action := ""
 var angle := 0.0
 
 func _inspect(id: String) -> void:
 	if not room or not bell.walking or not spots.has(id): return
 	if near_action==id:
-		bell.resolve(id)
+		_finish_reach(id)
 	else:
 		waypoint=id
 
@@ -853,7 +870,9 @@ func _physics_process(dt: float) -> void:
 		if direction.length()<0.25:
 			var taken := waypoint
 			waypoint = ""
-			bell.resolve(taken)
+			if taken=="inspect_tag": sound.cue("deck")
+			if taken=="open_booth": sound.cue("door")
+			_finish_reach(taken)
 			return
 		direction = direction.normalized()
 		angle = lerp_angle(angle,atan2(-direction.x,-direction.z),minf(dt*6,1))
@@ -863,13 +882,33 @@ func _physics_process(dt: float) -> void:
 	opening.position = player.position+Vector3.UP*1.58
 	opening.rotation = Vector3(-0.13,angle,0)
 	near_action = ""
-	for id: String in bell.run.choices:
+	var actions: Dictionary = bell.run.checks()
+	if actions.is_empty(): actions = bell.run.choices
+	for id: String in actions:
 		if spots.has(id) and player.position.distance_to(spots[id])<1.45:
 			near_action=id
 	var prompt := "WASD   Walk     Arrows   Turn     Choose a destination to approach it"
 	if near_action!="":
-		prompt = "E     "+str(bell.run.choices[near_action][0])
+		prompt = "E     "+str(actions[near_action] if actions[near_action] is String else actions[near_action][0])
 		if Input.is_action_just_pressed("interact"):
-			bell.resolve(near_action)
+			_finish_reach(near_action)
 			return
 	bell.note.text = prompt
+
+func _finish_reach(id: String) -> void:
+	waypoint = ""
+	player.velocity = Vector3.ZERO
+	var targets := {"ask_leon":Vector3(0.86,1.32,-2.13),"ask_inez":Vector3(0.86,1.29,-2.13),
+		"inspect_tag":Vector3(-0.76,0.75,-1.68),"inspect_rights":Vector3(3.76,1.35,1.7),
+		"open_booth":Vector3(0,1.26,-3.65),"start_deck":Vector3(0,1.17,-5.95),
+		"inspect_case":Vector3(-3.8,0.9,1.7),"inspect_booking":Vector3(0,1.4,-2.4)}
+	if not targets.has(id):
+		bell.resolve(id)
+		return
+	var target: Vector3 = targets[id]
+	var aim := opening.global_transform.looking_at(target)
+	angle = aim.basis.get_euler().y
+	room.face_target = opening.position
+	bell_move = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	bell_move.tween_property(opening,"global_transform",aim,0.01 if bell.reduced else 0.42).set_trans(Tween.TRANS_SINE)
+	bell_move.tween_callback(bell.resolve.bind(id))

@@ -27,6 +27,13 @@ func _initialize() -> void:
 		s.page()
 		var single := 0
 		while s.scene!="end" and s.logbook.size()<100:
+			for k in 2:
+				if s.checks().is_empty(): break
+				var id0: String = s.checks().keys()[-1]
+				check(s.play(id0) and not s.play(id0),"receipt "+id0)
+				var reload := Bell.new()
+				check(reload.decode(s.encode()) and reload.checks()==s.checks(),"room restore")
+			check(not s.play("open_booth"),"no unauthorized booth")
 			if s.choices.size()==1: single+=1
 			var id: String = s.choices.keys()[0]
 			for opt: String in s.choices:
