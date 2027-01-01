@@ -54,3 +54,7 @@ The relay should express a hypothesis about people. Start with how Mara
 can keep the reel and how Nia can get access. Explain the corresponding
 message and cost before the player commits. Revision uses the actual
 transfer outcome. Distinguish a failed condition from a closed desk.
+
+### 010 · local, after 009
+
+Replace the uniform approach and two-pivot upper body with shoulder-side camera paths and sampled skeletal gesture layers. Keep the approved paintings, remove their automatic push-in, and use shared material maps and instanced trim within the browser budget. A new rigged cast remains open. Keep the painted night rooftop in Part I and the playable terrace in the archive route. The public release remains unchanged.

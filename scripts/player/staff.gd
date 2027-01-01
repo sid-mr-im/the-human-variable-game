@@ -102,7 +102,7 @@ static func _skin(source: ArrayMesh, id: String) -> ArrayMesh:
 		weights[4*i] = 1.0-upper
 		weights[4*i+1] = upper-head
 		weights[4*i+2] = head
-		var arm := smoothstep(0.176,0.23,absf(pos.x))*smoothstep(-0.41,-0.22,pos.y)*(1.0-smoothstep(0.44,0.61,pos.y))
+		var arm := smoothstep(0.176,0.23,absf(pos.x))*smoothstep(-0.41,-0.22,pos.y)*(1.0-smoothstep(0.44,0.58,pos.y))
 		if arm>0.0:
 			var first := 3 if pos.x<0 else 5
 			var elbow := 1.0-smoothstep(0.09,0.24,pos.y)
