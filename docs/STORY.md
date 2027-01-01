@@ -1,5 +1,7 @@
 # Vesper
 
+011 chronology — The storm breaches Eastbank’s barriers. The school is a temporary assembly point. During the flood, power fails at 18:12 and all six buses turn toward the guaranteed Exchange. Ruth confirms the instruction at 18:13. Elias cannot override his design. Jo’s line drops at 18:16. Six months later the inquiry lacks 18:12–18:21. Seven years after the flood the last transfer van leaves at 18:46, objections close at midnight and renewal takes effect at 06:00.
+
 ## Authoritative story bible and chronology
 
 This section governs dialogue, environment, simulation and cinematics. Track what occurred separately from what each witness can prove. A historical draft, inference or individual playthrough cannot amend canon. Record explicit changes in DECISIONS.md before propagating them.

@@ -1,5 +1,7 @@
 # Sound
 
+011 implementation — VOICE_APPROVED stays false throughout the campaign. Retain sources outside the web export. Use attributed reading time, pauses and manual advance independently of clip duration. Preserve score and effects without speech ducking. No independent voice approval.
+
 ## Binding campaign policy
 
 Spoken dialogue is off by default campaign-wide until complete coverage is independently verified by ear. Production permits only consistent full voicing or no speech anywhere. No partial opt-in. Preserve voice assets for integration. Keep the original orchestral score, ambience, footsteps, interactions, telephone and notification cues, cassette and mechanical effects and cinematic sound active subject to user settings. Carry every narrative fact in accessible speaker-attributed subtitles. Time each line for natural reading, length and emotional pauses. Never auto-interrupt an unfinished line. Allow intentional skip. Avoid score restarts, unintended silence, abrupt cuts and ducking without audible dialogue.

@@ -1,5 +1,7 @@
 # Verification
 
+011 — Run ./tools/godot headless --script res://tests/011.gd and serve the current web export on 8072. With playwright-core available run node tests/011.cjs --full --video and node tests/011.cjs --firefox. Archive evidence before rerunning. Check Continue, replay isolation, fallback checkpoint and the final message. Scripted input cannot establish player comprehension.
+
 ## Permanent acceptance gate
 
 Record the commit, export, browser, profile, path and limitations. Separate static analysis, import, automated regression, rendered browser play, listening, independent review and unaided first-time acceptance. Never infer these from one another. On gameplay changes compare at least two plausible physical strategies with the notebook closed. Observe preparation, an informed refusal, recovery, participant knowledge, delayed consequences and divergence after convergence. Verify historical playback without input, skip, replay isolation, perspective continuity, accessibility and restored controls. Ask an uncoached newcomer to explain the situation, urgency, reasoning and effects.

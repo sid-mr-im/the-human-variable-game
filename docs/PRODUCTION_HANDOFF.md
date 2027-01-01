@@ -1,10 +1,10 @@
-# Current handoff · governance after 010
+# 011 · local candidate, release pending
 
-- **Baseline** — director-cut. Latest verified visual checkpoint 6173da6 includes runtime a880868 and local export v-282caf45dc66c34ad1e6. The governance update changes documents only. See evidence and limitations below. No new playtest, voice approval or deployment.
-- **Production** — [v2.1.0 at 3b97b47](DEPLOYMENT.md), https://the-human-variable.web.app/. Preserve release history. No current publication permission.
-- **Gap** — The opening still takes historical input. Planning and destination controls still replace world actions. Participant embodiment, model correspondence and independent operations remain incomplete. Existing speech coverage has no independent full-campaign acceptance. The new speech-off default is required but has not been implemented here.
-- **Next executable task when implementation is requested** — Trace voice playback, caption advance and score ducking across the browser shell, stage and sound manager. Apply [audio integrity](AUDIO.md) on every path, preserve assets and test focus, skip, saves and replay. Then follow the [011 world-first slice](ROADMAP.md). Verify actual causes and comprehension with the notebook closed. The rationale is in [DECISIONS](DECISIONS.md).
-- **Session order** — Start at [AGENTS](../AGENTS.md). [MASTER_BRIEF](MASTER_BRIEF.md) links the governing documents. The records below describe prior builds only.
+Runtime **bb55ad1** on director-cut, recovery branch checkpoint-011-start at be351ac. A–F checkpoints 38d622f, af8e91a, 0697cc4, b2af005, 3a80a28, bb55ad1. Candidate v-bf41cebcbd8e83a1f180 and rollback copies in ignored builds/011/{candidate,rollback009} with adjacent SHA-256 manifests. Public v2.1.0 remains 3b97b47, Hosting release 1798804085398000. Conditional release authorized only after acceptance. No publish, push or tag.
+
+Local http://127.0.0.1:8072/ · WASD, mouse or arrows, E to interact, N for private notes, hold K to skip history. Chrome and Firefox finished distinct routes, Continue, replay and damaged-save fallback. Evidence in builds/011/011-review.zip. Final recording skips history. Full uninterrupted Chrome history was reviewed on E. F concurrent cold tests transferred 55.9 MB each, roughly 51/49 s to load. Room p95 browser frame intervals 9.3/16.4 ms, peaks 1822/920 ms. These are scripted browser measurements. Reused desk sets, limited staff routines and missing visible participant hands remain.
+
+**Next** — Run a new player through the untouched opening and operation without coaching. Afterwards ask why the recording matters, what they attempted, how others reacted and what consequences they observed. Record confusion and retest fixes. Profile cold startup and first-entry stalls separately on ordinary hardware. Repeat both browser routes and full opening on the exact release files before following DEPLOYMENT.md. Recheck project 944434674685, billing disabled and site the-human-variable. Never upload a default or stale preview directory.
 
 # 010 · local visual review
 

@@ -1,5 +1,7 @@
 # Runtime boundaries
 
+011 web campaign — scripts/architect/field.gd validates ordered events and reconstructs state. Field stage owns input and presentation, field film supplies history, field and transfer rooms supply spatial interactions. thv.field.1. isolates the journal from thv.bell.1. Keep replay writes separate.
+
 ## Permanent boundaries and migration
 
 World events drive presentation. The 009/010 campaign uses scripts/architect/bell.gd, scripts/core/main.gd, scripts/world/transfer_room.gd and scripts/ui/bell_stage.gd. The shipped scene sequence, action buttons, waypoint travel and appointment draft describe existing behaviour. They are migration constraints, not design requirements. The archive relay described below is a separate regression path.

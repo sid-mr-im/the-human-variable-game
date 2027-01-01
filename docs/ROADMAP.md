@@ -1,6 +1,10 @@
 # Roadmap
 
-## Current direction
+## 011 acceptance pending
+
+Five connected operations are playable locally. See [handoff](PRODUCTION_HANDOFF.md) for evidence, open performance and embodiment issues and the independent comprehension gate. Production remains 009.
+
+## Historical direction before 011
 
 Production v2.1.0 (3b97b47) and local visual checkpoint 6173da6 are distinct. See [handoff](PRODUCTION_HANDOFF.md) for work completed and outstanding. No release is scheduled.
 

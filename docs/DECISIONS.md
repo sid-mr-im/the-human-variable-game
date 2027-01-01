@@ -1,5 +1,7 @@
 # Decision log
 
+011 replaces mandatory planning and destination choices with nearby actions. The fixed history establishes responsibility before free control. Isolate legacy saves because the physical journal has different prerequisites. Speech remains disabled pending complete independent verification. This supersedes the 010 implementation gap.
+
 ## Permanent direction after 010 · governance only
 
 - The 007 Allocator remains canon. [STORY](STORY.md) replaces competing drafts and runtime text as authority. Discrepancies are implementation defects. Give independent actors discoverable leverage. The finale constrains events without guaranteeing Elias’s success.
