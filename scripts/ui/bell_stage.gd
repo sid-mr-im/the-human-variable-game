@@ -24,6 +24,7 @@ var locked := false
 var warning := ""
 var note := Label.new()
 var qa := false
+var manual := false
 var seconds_left := -1.0
 var performing := false
 var spoken_last := false
@@ -130,6 +131,7 @@ func load_slot() -> void:
 	JavaScriptBridge.eval("window.menuReady(%d,%s,%s,true)"%[slot,str(slot>=0),JSON.stringify(warning)],true)
 
 func launch(action: String) -> void:
+	manual = JavaScriptBridge.eval("holdLines.checked",true)
 	reduced = JavaScriptBridge.eval("motion.checked",true)
 	large = JavaScriptBridge.eval("document.querySelector('#large').checked",true)
 	text.add_theme_font_size_override("font_size",40 if large else 34)
@@ -155,7 +157,7 @@ func button(title: String, callback: Callable) -> void:
 	b.text = title
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = SIZE_EXPAND_FILL
-	b.add_theme_font_size_override("font_size",30 if large else 27)
+	b.add_theme_font_size_override("font_size",(25 if large else 23) if run.choices.size()>=4 else (30 if large else 27))
 	for state: String in ["normal","hover","focus","pressed"]:
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color("18313c") if state=="normal" else Color("285160")
@@ -245,7 +247,7 @@ func render() -> void:
 			sound.speak("“"+text.text+"”")
 			note.text="Space   ·   Skip exchange"
 			var remaining := maxf(1.7,text.text.split(" ").size()*0.32)
-			while performing and (remaining>0 or sound.spoken!=""):
+			while performing and (manual or remaining>0 or sound.spoken!=""):
 				await get_tree().process_frame
 				if generation!=own: return
 				if not get_tree().paused: remaining-=get_process_delta_time()
@@ -263,7 +265,7 @@ func render() -> void:
 		for id: String in run.checks(): button(run.checks()[id],act.bind(id))
 	elif run.scene=="arrange":
 		book.open(run)
-	elif run.cinematic():
+	elif run.cinematic() and not manual:
 		seconds_left = maxf(3.2,run.line.split(" ").size()*0.36+1.2)
 		note.text = "Space   ·   Advance"
 	else:
@@ -297,6 +299,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if performing and event is InputEventMouseButton and event.pressed:
+		performing=false
+		sound.stop_speech()
+		return
 	if seconds_left>=0 and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		act(run.choices.keys()[0])
 		accept_event()

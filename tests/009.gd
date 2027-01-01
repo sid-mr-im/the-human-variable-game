@@ -8,6 +8,7 @@ func check(ok: bool, why: String) -> void:
 		failures += 1
 
 func _initialize() -> void:
+	notebook_matrix()
 	var law := Bell.new()
 	law.chapter=3
 	law.scene="challenge"
@@ -37,6 +38,9 @@ func _initialize() -> void:
 		var s := Bell.new()
 		s.page()
 		var single := 0
+		var automatic := 0
+		var visits := 0
+		var multiple := 0
 		while s.scene!="end" and s.logbook.size()<100:
 			if s.scene=="after": check(s.has("to_credits"),"credits before reveal")
 			if not s.has("to_credits"):
@@ -44,12 +48,16 @@ func _initialize() -> void:
 			if s.scene=="last": check(s.line=="You were supposed to die.","message")
 			for k in 2:
 				if s.checks().is_empty(): break
+				visits+=1
 				var id0: String = s.checks().keys()[-1]
 				check(s.play(id0) and not s.play(id0),"receipt "+id0)
 				var reload := Bell.new()
 				check(reload.decode(s.encode()) and reload.checks()==s.checks(),"room restore")
 			check(not s.play("open_booth"),"no unauthorized booth")
-			if s.choices.size()==1: single+=1
+			if s.scene in Bell.ROWS: pass
+			elif s.cinematic(): automatic+=1
+			elif s.choices.size()==1: single+=1
+			else: multiple+=1
 			var id: String = s.choices.keys()[0]
 			for opt: String in s.choices:
 				if opt in path.split(" "):
@@ -59,7 +67,46 @@ func _initialize() -> void:
 			var copy := Bell.new()
 			check(copy.decode(s.encode()) and copy.scene==s.scene and copy.mark==s.mark,"roundtrip "+s.scene)
 		check(s.scene=="end","end")
+		if not path.contains("petition"):
+			var prior := s.logbook.duplicate()
+			var a := prior.find("to_confront")
+			var b := maxi(prior.find("own"),prior.find("hide"))
+			check(a>b and b>=0,"historic bridge")
+			prior = prior.slice(0,b+1)+prior.slice(a)
+			var legacy := Bell.new()
+			check(legacy.restore(prior) and legacy.scene=="end","legacy counteroperation bridge")
 		if path.contains("petition"):
 			check(s.has("run_item") and s.has("disqualify") and s.has("interrupt"),"institutional route")
-		print("009 inputs ",s.logbook.size()," single ",single)
+		print("009 inputs ",s.logbook.size()," manual single ",single," auto ",automatic," physical checks ",visits," multiple outside notebook ",multiple)
 	quit(1 if failures else 0)
+
+func notebook_matrix() -> void:
+	var total := 0
+	var invalid := 0
+	var patterns := {}
+	for pair: Array in [["shift","index"],["shift","desk"],["desk","index"]]:
+		var probe := Bell.new()
+		for k: String in pair: probe.mark[k]=true
+		var menu := probe.draft_options()
+		for who: String in menu.arrange:
+			for what: String in menu.material:
+				for witness: String in menu.reserve:
+					for follow: String in menu.condition:
+						for spare: String in menu.fallback:
+							for early in [false,true]:
+								for copy in [false,true]:
+									var s := Bell.new()
+									s.scene="arrange"
+									s.chapter=1
+									s.mark=probe.mark.duplicate()
+									s.page()
+									var p := {"arrange":who,"material":what,"reserve":witness,"condition":follow,"fallback":spare}
+									if not s.submit_plan(p,early,copy):
+										check(what=="paystub" and copy and s.logbook.is_empty(),"bad rejection")
+										invalid+=1
+										continue
+									total+=1
+									check(s.play("to_turn") and s.play("to_mara"),"execution")
+									patterns[str([s.blocked(),s.diverted(),s.choices.keys()])]=true
+	print("Draft matrix ",total," accepted, ",invalid," rejected, ",patterns.size()," immediate response profiles")
+	check(total==384 and invalid==64,"matrix")

@@ -786,6 +786,7 @@ func _bell_view(scene: String, instant: bool) -> void:
 			room = Room.new()
 			add_child(room)
 			room.setup(set_state,$Vesper.body.finish)
+			if room.nameplate: room.nameplate.hide()
 			room.face_target = end
 			bell_rooms[role] = room
 		else:

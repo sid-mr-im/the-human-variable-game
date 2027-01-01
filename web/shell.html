@@ -32,16 +32,19 @@ a{color:#d1dcdc}
 <h1>THE HUMAN<br>VARIABLE</h1>
 <progress id="meter" aria-label="Loading game"></progress>
 <p id="notice" role="status">Loading…</p>
+<button id="retry" hidden>Retry loading</button>
 <nav hidden id="menu">
 <button hidden id="start">New Game</button>
 <button hidden id="continueGame">Continue</button>
 <button hidden id="replay">Chapter Replay</button>
 <details><summary>Settings</summary>
 <label>Volume <input type="range" id="volume" min="0" max="1" step="0.05" value="0.7"></label>
+<label>Music <input type="range" id="scoreGain" min="0" max="1" step="0.05" value="0.8"></label>
+<label>Pause on every subtitle <input type="checkbox" id="holdLines"></label>
 <label>Dialogue <input id="dialogue" type="range" min="0" max="1" step="0.05" value="0.9"></label>
 <label>Reduced camera motion <input type="checkbox" id="motion"></label><label>Larger text <input type="checkbox" id="large"></label></details>
 <details><summary>Controls and requirements</summary>
-<p>Choose with the mouse or number keys. Tab and Enter also work.<br>Escape pauses. Each scene waits for your input.</p>
+<p>Choose with the mouse or number keys. Tab and Enter also work.<br>WASD walks, arrow keys turn and E inspects nearby objects. Click a destination to walk to it.<br>Space skips dialogue. Decisions wait. Escape pauses.</p>
 <p>Desktop Chrome or Firefox · WebGL 2 · WebAssembly · Keyboard and mouse</p>
 <p>Decisions save automatically. Chapter Replay keeps your campaign separate.</p></details>
 <details><summary>Credits</summary>
@@ -113,7 +116,9 @@ class HarbourScore extends EventTarget {
  pause(){
   if(this.paused)return
   this.paused=true
-  this.ctx?.suspend()
+  if(this.ctx && this.ctx.state!=='closed')this.ctx.suspend().catch(err=>{
+   if(err.name!=='InvalidStateError')console.warn('Could not suspend music',err.name)
+  })
   this.fallback.pause()
   this.dispatchEvent(new Event('pause'))
  }
@@ -122,13 +127,13 @@ const music=document.querySelector('#music'), theme=window.bellMode?new HarbourS
 theme.loop=true
 window.duckScore=on=>{
  if(!window.bellMode)return
- theme.volume=Number(volume.value)*(on ? .14 : .36)
+ theme.volume=Number(volume.value)*Number(scoreGain.value)*(on ? .18 : .45)
 }
 let musicOff=false
 theme.preload='none'
 music.onclick=async()=>{
  if(theme.paused){
-  theme.volume=Number(volume.value)*0.55
+  theme.volume=Number(volume.value)*Number(scoreGain.value)*0.55
   try{await theme.play(); musicOff=false; music.textContent='Pause music'}catch{music.textContent='Play music'}
  }else{theme.pause();musicOff=true;music.textContent='Play music'}
 }
@@ -158,11 +163,16 @@ window.saveCampaign=value=>{
  return true
 }
 volume.value=read('thv.volume')||'0.7'
+const scoreGain=document.querySelector('#scoreGain'),holdLines=document.querySelector('#holdLines')
+scoreGain.value=read('thv.score')||'0.8'
+scoreGain.oninput=()=>{write('thv.score',scoreGain.value);window.duckScore(false)}
+holdLines.checked=read('thv.hold')==='true'
+holdLines.onchange=()=>write('thv.hold',holdLines.checked)
 const dialogue=document.querySelector('#dialogue')
 dialogue.value=read('thv.dialogue')||'0.9'
 dialogue.oninput=()=>write('thv.dialogue',dialogue.value)
 motion.checked=read('thv.motion')==='true'
-volume.oninput=()=>{write('thv.volume',volume.value);theme.volume=Number(volume.value)*0.55}
+volume.oninput=()=>{write('thv.volume',volume.value);theme.volume=Number(volume.value)*Number(scoreGain.value)*0.55}
 cover.classList.toggle('still',motion.checked)
 motion.onchange=()=>{cover.classList.toggle('still',motion.checked);write('thv.motion',String(motion.checked))}
 const big=document.querySelector('#large')
@@ -215,6 +225,7 @@ window.addEventListener('keydown',e=>{if(e.code==='KeyW' && !e.repeat)grab()})
 function pause(){
  if(!window.terraceActive)return
  window.terraceActive=false
+ theme.pause()
  if(document.pointerLockElement)document.exitPointerLock()
  start.textContent='Resume'
  resume.hidden=replay.hidden=true
@@ -226,6 +237,8 @@ window.addEventListener('blur',()=>{theme.pause();music.textContent='Play music'
 window.addEventListener('pagehide',pause)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.terraceReady=()=>{
+ clearTimeout(watchdog)
+ retry.hidden=true
  meter.hidden=true
  notice.textContent=window.storageWarning||window.menuWarning||""
  document.querySelector("#menu").hidden=false
@@ -247,7 +260,7 @@ window.terraceReady=()=>{
   cover.hidden=true
   if(window.bellMode){
    window.inRelay=true
-   theme.volume=Number(volume.value)*0.36
+   window.duckScore(false)
    if(!musicOff)theme.play().catch(()=>{})
    canvas.dispatchEvent(new MouseEvent("mousedown",{button:0,bubbles:true}))
    canvas.dispatchEvent(new MouseEvent("mouseup",{button:0,bubbles:true}))
@@ -261,16 +274,36 @@ window.terraceReady=()=>{
 }
 full.hidden=!document.fullscreenEnabled
 full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.hidden=true}canvas.focus()}
+const retry=document.querySelector('#retry')
+retry.onclick=()=>location.reload()
+const watchdog=setTimeout(()=>{
+ if(!meter.hidden){
+  notice.textContent="Startup is taking longer than usual. Wait for browser graphics preparation, or retry if loading has stopped."
+  retry.hidden=false
+ }
+},90000)
+canvas.addEventListener('webglcontextlost',()=>{
+ pause()
+ fail('WebGL 2 context lost')
+})
 function fail(err){
+ clearTimeout(watchdog)
+ cover.hidden=false
+ document.querySelector('#menu').hidden=true
+ retry.hidden=false
  meter.hidden=true
  const missing=String(err)
- notice.textContent=missing.includes('WebGL') || missing.includes('WebAssembly')
- ? 'This browser cannot start the 3D game. Try Chrome or Firefox on a desktop with hardware acceleration enabled. Restart the browser and reload this page.'
- : 'Loading interrupted. Check your connection and reload. If the problem persists, try a new browser window.'
+ if(!window.WebAssembly)notice.textContent='WebAssembly is unavailable. Try an updated desktop version of Chrome or Firefox.'
+ else if(/webgl|render|context|gpu/i.test(missing))
+  notice.textContent='WebGL 2 could not start or lost its graphics context. Enable hardware acceleration and restart Chrome or Firefox. Some virtual and cloud browsers have no compatible GPU. Try a local desktop browser.'
+ else notice.textContent='The game did not finish loading. Check your connection and retry. If this continues, try a new browser profile.'
+ retry.focus()
 }
 try{
  const missing=Engine.getMissingFeatures({threads:false})
- if(missing.length || !window.WebAssembly || !document.createElement('canvas').getContext('webgl2'))fail('WebGL 2 / WebAssembly')
+ const probe=document.createElement('canvas').getContext('webgl2')
+ if(!probe || !window.WebAssembly)fail('WebGL 2')
+ else if(missing.length)fail(missing.join(' '))
  else new Engine($GODOT_CONFIG).startGame({canvas,onProgress:(n,t)=>{if(t && !meter.hidden){meter.max=t;meter.value=Math.min(n,t);notice.textContent=n<t?Math.floor(100*n/t)+'%':'Preparing…'}}}).catch(fail)
 }catch(e){fail(e)}
 </script></body></html>

@@ -306,16 +306,16 @@ func press() -> void:
 				offer("hearing","Lodge the sealed claim without listening","answer")
 			if has("share") and has("posted") and blocked():
 				line += " Adrian’s hold won’t let you in. It does let us challenge the redaction."
-				offer("appeal_hold","Use Adrian’s own hold to demand an answer","answer")
+				offer("appeal_hold","Challenge Adrian’s hold","answer")
 			if has("share") and not blocked() and (has("posted") or has("time")):
 				offer("listen","Use the appointment • hear Dad’s call privately","before_booth")
 			if has("pad") and has("seal") and not blocked() and has("time") and has("share"):
 				offer("trace","Match Dad’s time privately with the sealed log","before_booth")
-			if has("copy_nia"): offer("independent","Take Venn’s copy to records • put my name on an independent challenge","answer")
+			if has("copy_nia"): offer("independent","File Venn’s copy under my name","answer")
 			if has("logs") or has("challenge_record"):
-				offer("petition","Use the public record to request a second source","source_check")
-			if has("photo"): offer("cite","File the public gap • force a records answer","answer")
-			offer("ask","Ask Adrian to save the order • risk his refusal","adrian")
+				offer("petition","Seek a second source","source_check")
+			if has("photo"): offer("cite","File the nine-minute gap","answer")
+			offer("ask","Ask Adrian to preserve the order","adrian")
 			if ruth: offer("meet","Use Ruth’s appointment off the record","ruth")
 		"source_check":
 			show(6,"Nia","Records office   ·   Celia turns off the photocopier","Celia Ward",("You have the order number. That only proves a form was issued." if has("logs") else "The union promised custody. It didn’t promise you a copy.")+" I’ve got the correction slip. You can print my reason for the cut or put another witness on record.")
@@ -328,7 +328,7 @@ func press() -> void:
 			offer("withdraw","Withdraw the item • lose the evening edition","adrian")
 			offer("run_item","Print what I can stand behind • sign with my own name","adrian")
 		"before_booth":
-			show(5,"Nia","The press window","Nia","I've spent seven years reading what they said he did. I'm afraid I'll hear them say it in his voice.")
+			show(5,"Nia","Booth Four    ·    Private listening","Nia","I've spent seven years reading what they said he did. I'm afraid I'll hear them say it in his voice.")
 			go("booth","Put on Dad’s headphones")
 		"booth":
 			show(5,"Nia","Booth Four    18:54","Tomas   ·   tower recording","Calder, confirm. All six to the Exchange? I can see the school from here. Ruth, they’re waving at the bus.")

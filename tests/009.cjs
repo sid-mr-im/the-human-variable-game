@@ -3,7 +3,10 @@ const {chromium,firefox}=require('playwright-core'), fs=require('fs')
 const ff=process.argv.includes('--firefox'), name=ff?'ff':'chrome'
 const b=await (ff?firefox.launch({headless:false}):chromium.launch({channel:'chrome',headless:false}))
 try{
-const p=await b.newPage({viewport:{width:1360,height:768}})
+const capture=process.argv.includes('--video')
+const independent=process.argv.includes('--independent')
+const p=await b.newPage({viewport:{width:1360,height:768},...(capture?{recordVideo:{dir:'builds/footage',size:{width:1360,height:768}}}:{})})
+const movie=p.video()
 const wait=n=>p.waitForTimeout(n)
 p.on('pageerror',e=>console.log('ERROR',e.message))
 p.on('console',m=>{if(m.type()==='error'||/error|fail/i.test(m.text()))console.log(m.text().slice(0,180))})
@@ -41,19 +44,23 @@ await p.evaluate(()=>{deltas.length=0;stalls.length=0})
 await shot('start')
 start=Date.now()
 let single=0, multi=0
-const plan=ff?'trim pad desk shift summon private records time source seal ring share trace quiet admit break hide names union voice veto stay':'joke photo desk index summon public records notice law appeal board keep ask hold cert obey own trial editor order joint warn'
+const plan=independent?'joke photo challenge_record logs desk index summon public records notice source appeal board share petition expose run_item hold cert recuse minutes_check disqualify names union reply_right interrupt veto warn':ff?'trim pad desk shift summon private records time source seal ring share trace quiet admit break hide names union voice veto stay':'joke photo desk index summon public records notice law appeal board keep ask hold cert obey own trial editor order joint warn'
 for(let i=0;i<110;i++){
  let state=await p.evaluate(()=>window.bellQA)
  if(!state)throw Error('no qa')
  let [scene,ids,actor,step]=state
  if(scene==='mara' || scene==='walk')console.log("arrival",scene,Date.now()-start)
  if(!i||ids.length>1||['credits','end'].includes(scene))console.log(scene,step,ids[0])
- if(['walk','mara','press','test','switch','last','end'].includes(scene))await shot(scene)
+ if(['walk','mara','press','before_booth','test','challenge','switch','last','end','fall','credits'].includes(scene))await shot(scene)
+ if(scene==='before_booth')await shot('booth'+step)
  if(scene==='end')break
  if(ids.length===1)single++;else multi++
  if(scene==='arrange'){
   await shot('appointments')
-  for(const [x,y] of [[450,190],[440,290],[450,390],[ff?1300:450,490],[450,590],[1570,695]]){
+  const moves=[[450,190],[440,290],[independent?1350:450,390],[ff?1300:450,490],[450,590]]
+  if(independent)moves.push([720,695])
+  moves.push([1570,695])
+  for(const [x,y] of moves){
    await p.mouse.click(x*1360/1920,y*1360/1920)
    await wait(160)
   }
@@ -104,5 +111,6 @@ await p.click('#continueGame')
 await wait(1000)
 console.log('backup',await p.evaluate(()=>bellQA))
 if(!await p.evaluate(()=>bellQA[0]==='last'))throw Error('Expected backup at last scene')
+if(movie){await p.close(); await movie.saveAs('builds/footage/operation.webm')}
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
