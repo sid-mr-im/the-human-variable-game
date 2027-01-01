@@ -66,6 +66,10 @@ func restore(data: Variant, stop := -1) -> bool:
 	for id: Variant in data:
 		if chapter == stop:
 			return true
+		# Pre-009 history went directly from the phone call to the minutes.
+		if scene=="conflict" and id=="to_confront":
+			scene="copy"
+			page()
 		if not id is String or not play(id):
 			return false
 	return stop < 0 or chapter == stop
@@ -318,10 +322,14 @@ func press() -> void:
 			go("ruth","Call Ruth")
 		"answer":
 			show(6,"Nia","Records desk","Celia Ward","I removed home addresses. If you want to accuse me of more than that, bring a witness. I’ll open the redaction ledger if you sign for the names.")
+			if has("independent"):
+				line = "I used to take those calls. One man came to my house. You can check the omissions in my office. No photographs. If you sign, your editor gets a copy of your undertaking."
 			offer("ledger","Sign for the ledger • accept confidentiality","adrian")
 			offer("refuse","Refuse • keep the right to publish the gap","adrian")
 		"ruth":
 			show(5,"Nia","Ruth Calder    ·    private line","Ruth","He asked twice so somebody would listen back. I’ll confirm the order if you keep the other operators out of this. Give me your word.")
+			if has("permission") and has("file") and has("porter"):
+				line = "You put a porter on a public form already. I won’t give you my shift list. Keep the voices off air and I’ll verify the instruction myself."
 			offer("protect","Promise anonymity • no broadcast of voices","adrian")
 			offer("deny","Decline • lose her testimony","adrian")
 		"adrian":
@@ -349,8 +357,38 @@ func audit() -> void:
 			offer("obey","Run the signed allocation • abandon Eastbank","reply")
 		"reply":
 			show(13,"Elias","Corin Saye   ·   Emergency Director on speaker","Saye",("Which half of the repairs should we have gone without?" if has("break") else "Exactly what you signed. Don’t ask me to be ashamed alone.")+" I have your acceptance sheet. Pull your objection or I send it to every family.")
-			offer("own","Publish my signed test first • surrender anonymity","copy")
-			offer("hide","Call his bluff • keep the test out of print","copy")
+			offer("own","Publish my signed test first • surrender anonymity","conflict")
+			offer("hide","Call his bluff • keep the test out of print","conflict")
+		"conflict":
+			show(8,"Adrian","Union office   20:32   ·   Tomorrow’s interview","Saye   ·   private call","My first job was driving the night bus. I still know half those families. I need counsel who can keep the depot open. Can you get Venn off this case before the morning?")
+			offer("deal","Accept the interview • give Saye my findings","crosscheck")
+			offer("recuse","Withdraw • let the union see my own advice","crosscheck")
+		"crosscheck":
+			show(8,"Adrian","Winter minutes open beside tonight’s diary","Adrian   ·   thought","Venn asked Inez what a complaint would save. I told him exactly how I’d interfere. If I stop him now, who benefits? I can get one witness before the night shift.")
+			if has("public") or has("summon"):
+				offer("minutes_check","Compare my original minutes with the signed booking","challenge")
+			offer("crew_check","Ask Leon to verify the time on his card","challenge")
+			offer("directory","Ask Celia for the source of the first enquiry","challenge")
+		"challenge":
+			var answer := "He kept my warning about the witness rule. Then he filed under his own name. He was counting on an objection." if has("public") else "He booked me upstairs during the only transfer I could challenge. That was deliberate."
+			var person := "Adrian   ·   thought"
+			if has("crew_check"):
+				person = "Leon Park   ·   phone"
+				answer = "I’ve missed bedtime twice this week. Find yourself another witness." if harmed() else "He asked where you’d be, not what the rules were. I kept the card. You can have it."
+			elif has("directory"):
+				person = "Celia Ward"
+				answer = "A reporter signed for that ledger. I won’t give her name to your prospective employer." if has("ledger") and has("deal") else "My first boss made me keep both carbons. He said one was for when the director forgot. Venn asked about your shift in winter."
+			show(8,"Adrian","Union office   21:05",""+person,answer)
+			if verified_conflict():
+				offer("disqualify","Challenge Venn’s standing • bar his submissions","judgment")
+			offer("indemnity","Trade my case file for protection for the operators","judgment")
+			offer("conceal","Keep the enquiry private • let the filing stand","judgment")
+		"judgment":
+			var words := "The complaints officer has no record of your objection. Venn keeps his standing."
+			if has("disqualify"): words = "His contractor submissions are out. Independent evidence still counts. We’re opening a separate review of your advice."
+			if has("indemnity"): words = "Saye agreed. Nobody on that shift can be sued. He wants your original file." if has("deal") else "Saye won’t sign. Ruth’s union is taking your file to outside counsel."
+			show(8,"Adrian","Union desk   21:35","Duty clerk",words)
+			go("copy","Return Nia’s call")
 		"copy":
 			show(5,"Elias","The winter minutes    22:10","Nia","I was behind the tea urn. Adrian wrote down your question and Inez’s promise. Then you booked people like seats. Did you ever ask what Leon wanted?")
 			go("confront","Lay the winter minutes beside tonight’s bookings")
@@ -396,7 +434,7 @@ func finish() -> void:
 			if has("ledger"): offer("edit","Confirm the redaction without disclosing addresses","crew")
 			offer("gap","Demand an open inquiry into the missing interval","crew")
 		"crew":
-			var loss := "Leon lost the shift. His boy waited up for him." if has("recount") or has("file") and has("porter") and not has("witness") else "Leon got home. Now the city wants him to testify."
+			var loss := "Leon lost the shift. His boy waited up for him." if harmed() else "Leon got home. Now the city wants him to testify."
 			show(4,"Mara","Transmission gallery    23:47","Mara",loss+" Saye showed us a letter from Elias. He’s threatening to send operators’ addresses to the families.")
 			go("ward","Bring the crew to confront him")
 		"ward":
@@ -446,7 +484,7 @@ func finish() -> void:
 			show(-1,"","THE HUMAN VARIABLE     •     PART I","The Second Bell","Created by Siddhant Sarthak\nOriginal illustrations and score · OpenAI tools\nBuilt with Godot   /   Full licences in the main menu")
 			go("after","Finish credits")
 		"after":
-			show(11,"Elias","00:06    ·    Service landing    ·    Elias flexes a bleeding hand","Elias   ·   thought","They’d never sign a complaint against Saye together. Against me? I gave them a reason to lock me out. That was how I meant to get the file out.  "+("Adrian read the terms. He beat me." if has("veto") else "Three signatures. My evidence went straight to the examiner."))
+			show(11,"Elias","00:06    ·    Service landing    ·    Elias flexes a bleeding hand","Elias   ·   thought","They’d never sign a complaint against Saye together. Against me? I gave them a reason to lock me out. That was how I meant to get the file out.  "+("Adrian beat me. He cut my evidence out." if has("veto") or has("disqualify") else "Three signatures. My evidence went straight to the examiner."))
 			go("unknown","Check the second initials on the lift record")
 		"unknown":
 			show(11,"Elias","Service exit    ·    The red light goes out","Elias   ·   thought","The spanner’s still here. My copy says first ferry. Someone changed the original to eleven fifty. Ten minutes before I fell.")
@@ -458,11 +496,11 @@ func finish() -> void:
 			show(-1,"","","","THE HUMAN VARIABLE WILL RETURN.")
 
 func verdict() -> String:
-	if has("joint") and has("trial"):
+	if has("joint") and has("trial") and not has("disqualify"):
 		return "The examiner has the test. Renewal is frozen."
 	if has("editor") and has("trial") and (has("own") or has("cert")):
 		return "Eva’s copy and independent evidence stopped the renewal."
-	if has("joint"):
+	if has("joint") and not has("disqualify"):
 		return "An examiner has the chain of command. Renewal goes ahead under review."
 	return "No independent challenge in time. At six the same rules go back into effect."
 
@@ -511,3 +549,9 @@ func inspection_text() -> Array:
 			if has("inspect_booking"): return ["Duty register","Venn’s name appears on both sides of the dispute." if has("public") else "No public complaint from the contractor. Check your own case before signing."]
 			return ["Adrian Holt","Nia’s asking me to reopen the file that made my career. I have three minutes before they close the register."]
 	return ["",""]
+
+func harmed() -> bool:
+	return has("recount") or has("file") and has("porter") and not has("witness")
+
+func verified_conflict() -> bool:
+	return has("minutes_check") or (has("crew_check") and not harmed()) or (has("directory") and not (has("ledger") and has("deal")))

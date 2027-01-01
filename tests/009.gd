@@ -8,6 +8,17 @@ func check(ok: bool, why: String) -> void:
 		failures += 1
 
 func _initialize() -> void:
+	var law := Bell.new()
+	law.chapter=3
+	law.scene="challenge"
+	law.mark={"crew_check":true,"recount":true}
+	law.page()
+	check(not law.choices.has("disqualify"),"angry witness")
+	law.mark.erase("recount")
+	law.page()
+	check(law.play("disqualify"),"witness cooperation")
+	law.mark.merge({"joint":true,"trial":true})
+	check(not law.verdict().contains("frozen"),"objection upheld")
 	for early in [true,false]:
 		var sample := Bell.new()
 		sample.scene="arrange"
