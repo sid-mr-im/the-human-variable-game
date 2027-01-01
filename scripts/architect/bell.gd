@@ -145,13 +145,21 @@ func family() -> void:
 			offer("pad","Keep Dad’s private times to find his call","winter")
 		"winter":
 			show(12,"Elias","Seven months ago    ·    Archive meeting","Inez Bell   ·   press desk","The radio tower recorded a second copy of every dispatch call. When it closes, those tapes go off site. If someone disputes a box I keep that one here. The rest go. Who’s asking?")
-			go("minutes","Give my name for the minutes")
+			go("minutes","Sign the minutes • ask for a written rule under my name")
+			offer("challenge_record","Ask why the union allows a disputed box to travel","rule")
+		"rule":
+			show(12,"Elias","Seven months ago    ·    Adrian stops writing","Adrian Holt","We don’t. Give me the pen. I’ll put it in the minutes myself. The driver goes. The box stays. Now, sir, I’ll have your name.")
+			go("minutes","Leave Adrian’s signed promise in the public record")
 		"minutes":
 			show(12,"Elias","Adrian keeps writing after you sit down","Adrian","Elias Venn. You built the bus allocator. If you challenge your own contract, I’ll have to get an independent witness. I won’t let another driver take the blame.")
 			go("morning")
 		"morning":
 			show(10,"Elias","Today    06:00    ·    Jo’s keys beside your laptop","Elias   ·   thought","They’re renewing my system tomorrow. Here’s the test I signed. Protect the Exchange first. Eastbank gets zero buses. I saw that zero before Jo died.")
 			go("paper","Compare the renewal with my signed test")
+			offer("logs","Check who signed the emergency override","signature")
+		"signature":
+			show(10,"Elias","Tender appendix   ·   Dispatch authority","Elias   ·   thought","The author’s name is blacked out. But the council left a serial number in the margin. The duty book should have its twin.")
+			go("paper","Give Nia the serial number alone")
 		"paper":
 			show(5,"Elias","Vesper newsroom    17:35","Nia   ·   investigations","They claim every district passed. Dad died two years ago still trying to clear his name. Get me the tower recording and I’ll find out what really went down that line.")
 			go("gate","Show her the missing test page")
@@ -304,9 +312,21 @@ func press() -> void:
 			if has("pad") and has("seal") and not blocked() and has("time") and has("share"):
 				offer("trace","Match Dad’s time privately with the sealed log","before_booth")
 			if has("copy_nia"): offer("independent","Take Venn’s copy to records • put my name on an independent challenge","answer")
+			if has("logs") or has("challenge_record"):
+				offer("petition","Use the public record to request a second source","source_check")
 			if has("photo"): offer("cite","File the public gap • force a records answer","answer")
 			offer("ask","Ask Adrian to save the order • risk his refusal","adrian")
 			if ruth: offer("meet","Use Ruth’s appointment off the record","ruth")
+		"source_check":
+			show(6,"Nia","Records office   ·   Celia turns off the photocopier","Celia Ward",("You have the order number. That only proves a form was issued." if has("logs") else "The union promised custody. It didn’t promise you a copy.")+" I’ve got the correction slip. You can print my reason for the cut or put another witness on record.")
+			offer("context","Print the city’s explanation alongside Dad’s missing time","dispatch_note")
+			offer("expose","Ask the shift supervisor to contradict her on record","dispatch_note")
+		"dispatch_note":
+			var response := "Name me. Leave the night crew out of it. I read a signed order at 18:13."
+			if harmed(): response = "I saw the porter’s overtime report. You’ll have to go on without me."
+			show(9,"Nia","Dispatch office    18:55","Ruth Calder",("I can confirm the addresses were there. Celia took out the order as well. Your editor owes us a correction." if has("context") else response))
+			offer("withdraw","Withdraw the item • lose the evening edition","adrian")
+			offer("run_item","Print what I can stand behind • sign with my own name","adrian")
 		"before_booth":
 			show(5,"Nia","The press window","Nia","I've spent seven years reading what they said he did. I'm afraid I'll hear them say it in his voice.")
 			go("booth","Put on Dad’s headphones")
@@ -333,7 +353,7 @@ func press() -> void:
 			offer("protect","Promise anonymity • no broadcast of voices","adrian")
 			offer("deny","Decline • lose her testimony","adrian")
 		"adrian":
-			var access := order_slot or has("records") or has("cite") or has("independent") or has("hearing") or has("appeal_hold") or has("ask")
+			var access := has("petition") or order_slot or has("records") or has("cite") or has("independent") or has("hearing") or has("appeal_hold") or has("ask")
 			show(8,"Adrian","Union legal desk    18:57","Duty clerk",("We can take your signed request. The city will see who reopened the settlement." if access else "Both witnesses are busy. Your own copy can start an inquiry but I can’t certify it.")+" Your job interview is tomorrow, isn’t it?")
 			if access: offer("hold","Preserve the original • risk the city job","orderbook")
 			offer("admit","Give Nia my settlement advice • expose myself","test")
@@ -428,11 +448,22 @@ func finish() -> void:
 	match scene:
 		"roof":
 			show(7,"Nia","V    Checkmate    ·    Farewell studio    23:41","Eva",("Saye sent us the acceptance sheet." if has("hide") else "Venn beat Saye to it. He published his own test.")+" Elias signed the zero. And he used your father to bring us here. What can we prove before midnight?")
+			if has("run_item") and has("expose") and not harmed():
+				offer("calder","Read Ruth’s signed statement • name the supervisor","crew")
 			if has("cert"): offer("order","Name Saye from the certified order","crew")
 			if has("protect") or has("listen") or has("trace"): offer("voice","Report the instruction without the names","crew")
 			if has("admit"): offer("advice","Read Adrian’s admission • challenge Dad’s settlement","crew")
 			if has("ledger"): offer("edit","Confirm the redaction without disclosing addresses","crew")
 			offer("gap","Demand an open inquiry into the missing interval","crew")
+			offer("reply_right","Put Saye on the live line • give up the introduction","live")
+		"live":
+			show(13,"Nia","Live line   ·   Thirty seconds before handover","Corin Saye",("You’ve seen my signature. You know who authorised those buses." if has("cert") else "Your father shouldn’t have carried the blame alone.")+" Give me the first question. I’ll clear Tomas on air if you leave the contract out.")
+			offer("amnesty","Take the correction for Dad • let the renewal go unchallenged on air","bargain")
+			offer("interrupt","Read back the allocation • risk Saye cutting the feed","bargain")
+		"bargain":
+			var proof := has("cert") or (has("run_item") and not has("withdraw") and has("expose") and not harmed())
+			show(5,"Nia","Control booth   ·   The on-air lamp goes dark","Eva",("I got him saying your father followed orders. Now they’ll quote us on that contract." if has("amnesty") else ("He cut us off. I have enough independent confirmation to carry the correction ourselves." if proof else "He pulled the line before the answer. Tomorrow’s front page is still blank.")))
+			go("crew","Take the recording to the gallery")
 		"crew":
 			var loss := "Leon lost the shift. His boy waited up for him." if harmed() else "Leon got home. Now the city wants him to testify."
 			show(4,"Mara","Transmission gallery    23:47","Mara",loss+" Saye showed us a letter from Elias. He’s threatening to send operators’ addresses to the families.")
@@ -472,6 +503,9 @@ func finish() -> void:
 			go("result")
 		"result":
 			show(5,"Nia","00:01    ·    Independent newsroom","Eva",verdict()+" "+("Saye’s signature is on air." if has("order") else ("We confirmed the diversion. The crew stay anonymous." if has("voice") else "The inquiry request is public.")))
+			if has("amnesty"): line=verdict()+" Saye cleared your father. He’s already calling the silence on the contract an endorsement."
+			if has("interrupt"): line=verdict()+(" Our correction ran without Saye." if has("cert") or (has("expose") and has("run_item") and not harmed()) else " No correction. Saye walked.")
+			if has("calder"): line=verdict()+" Ruth’s been called in to answer for the instruction."
 			go("reckoning","Read the night desk’s final correction")
 		"reckoning":
 			var family := "Ruth’s son has to move. Saye kept the addresses." if has("risk") else "Eva opened the sealed letter. There was never a public mailing."
@@ -542,6 +576,16 @@ func inspection_text() -> Array:
 			if has("inspect_rights"): return ["Visiting register",("Witness required. A filed hold can be challenged at records." if has("posted") and has("share") and blocked() else "Listening by appointment. No copies. Ask at the desk for supervised access.")]
 			if has("ask_inez"): return ["Inez","I can help you listen. I can’t change the book. Check what they’ll make you sign first."]
 			return ["Nia   ·   thought","Dad hated that press window. Now I need the woman behind it to let me hear his last shift."]
+		"source_check":
+			show(6,"Nia","Records office   ·   Celia turns off the photocopier","Celia Ward",("You have the order number. That only proves a form was issued." if has("logs") else "The union promised custody. It didn’t promise you a copy.")+" I’ve got the correction slip. You can print my reason for the cut or put another witness on record.")
+			offer("context","Print the city’s explanation alongside Dad’s missing time","dispatch_note")
+			offer("expose","Ask the shift supervisor to contradict her on record","dispatch_note")
+		"dispatch_note":
+			var response := "Name me. Leave the night crew out of it. I read a signed order at 18:13."
+			if harmed(): response = "I saw the porter’s overtime report. You’ll have to go on without me."
+			show(9,"Nia","Dispatch office    18:55","Ruth Calder",("I can confirm the addresses were there. Celia took out the order as well. Your editor owes us a correction." if has("context") else response))
+			offer("withdraw","Withdraw the item • lose the evening edition","adrian")
+			offer("run_item","Print what I can stand behind • sign with my own name","adrian")
 		"before_booth":
 			return ["Inez","I’ve released the lock. Slide the door, then use the blue key on the deck. I’ll stay out here." if not has("open_booth") else "You’ve got the room to yourself. Take your time."]
 		"adrian":

@@ -33,7 +33,7 @@ func _initialize() -> void:
 		check(sample.submit_plan(plan,early,true) and sample.blocked()!=early,"ordering")
 		check(not sample.submit_plan(plan,early,true),"duplicate")
 		check(sample.has("copy_nia"),"receipt")
-	for path: String in ["trim pad desk shift summon private records time source seal ring share trace quiet admit break hide names union voice veto stay","joke photo desk index summon public records notice law appeal board keep ask hold cert obey own trial editor order joint warn"]:
+	for path: String in ["challenge_record logs desk index summon public records notice law appeal board share petition expose run_item hold cert deal minutes_check disqualify names union reply_right interrupt veto warn","trim pad desk shift summon private records time source seal ring share trace quiet admit break hide names union voice veto stay","joke photo desk index summon public records notice law appeal board keep ask hold cert obey own trial editor order joint warn"]:
 		var s := Bell.new()
 		s.page()
 		var single := 0
@@ -55,5 +55,7 @@ func _initialize() -> void:
 			var copy := Bell.new()
 			check(copy.decode(s.encode()) and copy.scene==s.scene and copy.mark==s.mark,"roundtrip "+s.scene)
 		check(s.scene=="end","end")
+		if path.contains("petition"):
+			check(s.has("run_item") and s.has("disqualify") and s.has("interrupt"),"institutional route")
 		print("009 inputs ",s.logbook.size()," single ",single)
 	quit(1 if failures else 0)
