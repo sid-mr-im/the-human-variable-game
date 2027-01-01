@@ -118,6 +118,13 @@ func _ready() -> void:
 				await RenderingServer.frame_post_draw
 				await RenderingServer.frame_post_draw
 			_bell_view("",true)
+			# Compile the terrace skyline before control passes to a player.
+			$Vesper.show()
+			opening.position = Vector3(0,1.53,3.8)
+			opening.rotation = Vector3(-0.16,0,0)
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			$Vesper.hide()
 		else:
 			_load_menu()
 		JavaScriptBridge.eval("window.terraceReady()",true)

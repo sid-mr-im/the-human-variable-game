@@ -113,6 +113,55 @@ else await route([[2.5,2,'book'],[-2.5,-3.3,'minutes'],[0,-3.38,'enter'],[-2.55,
 await go(-2.5,2,'receipt')
 if(ff)await go(2.5,2,'fallback')
 await route([[0,-3.35,'forward'],[.45,-.72,'inez'],[-.53,-2.44,'open_booth'],[-.26,-4.7,'listen'],[-.32,-.28],[2.4,4,'send']])
-console.log('final',await state())
+if(ff)await route([[2.5,-.6,'carbon'],[-2.5,2,'privacy'],[2.5,-3.3,'quiet'],[0,-3.4,'appeal'],[0,-1.35,'booking'],[-2.42,4,'strike'],[-2.5,2,'offer'],[0,-3.4,'deal']])
+else await route([[-2.5,2,'privacy'],[2.5,2,'petition'],[2.5,-.6,'carbon'],[-2.5,-.6,'post'],[0,-3.35,'appeal'],[-2.55,1.7,'advice'],[2.44,4,'confess'],[2.5,2,'contract'],[-2.5,2,'offer'],[-2.5,-.6,'authorization'],[2.5,-.6,'verify'],[-2.5,-3.3,'broadcast']])
+await route([[-2.45,2,'bookings'],[2.45,2,'trace'],[-2.45,-.6,'ruth'],[2.45,-.6,'celia']])
+if(ff)await route([[2.5,-3.3,'record'],[1.32,-2.48,'cut']])
+else await route([[-2.45,-3.3,'joint'],[0,4.72,'warn']])
+let prev=-1
+for(let i=0;i<250;i++){
+ const a=await state()
+ if(a[0]!=='end')throw Error('missing ending')
+ if(a[1]!==prev){prev=a[1];await shot('end'+prev)}
+ if(a[1]===a[2]-1)break
+ if(!process.argv.includes('--full'))await press('Space')
+ await wait(610)
+}
+console.log('end',await state(),'ms',Date.now()-start)
+console.log('timing',await p.evaluate(()=>{const r=rooms.sort((a,b)=>a-b);return [targets,r.length,r[r.length>>1],r[Math.floor(r.length*.95)],r.at(-1),mixes.length,theme.currentTime,scoreEvents.slice(-6)]}))
+if(capture){
+ const files=await p.evaluate(()=>Promise.all(tracks.map(({rec,parts,time})=>new Promise(resolve=>{
+ rec.onstop=()=>{const f=new FileReader();f.onload=()=>resolve([time,f.result.split(',')[1]]);f.readAsDataURL(new Blob(parts))}
+ rec.stop()
+ }))))
+ fs.writeFileSync(dir+'tracks.json',JSON.stringify({end:Date.now()-epoch,tracks:files.map(([t],i)=>'mix'+i+'-'+(t-epoch)+'.webm')}))
+ console.log("mixes",files.map(([t,d])=>[t-epoch,d.length]))
+ files.forEach(([t,data],i)=>require('fs').writeFileSync(dir+'mix'+i+'-'+(t-epoch)+'.webm',Buffer.from(data,'base64')))
+}
+
+const original=await p.evaluate(()=>loadCampaign(0))
+async function reload(){
+ start=Date.now()
+ await p.reload()
+ await p.waitForSelector('#continueGame',{timeout:100000})
+ console.log('warm',Date.now()-start)
+}
+await reload()
+await p.click('#continueGame');await wait(1400)
+if((await state())[0]!=='end')throw Error('resume failed')
+await press('Escape');await wait(450)
+await p.click('#start');await wait(500)
+console.log('resume',await state())
+await reload()
+await p.click('#replay');await wait(900);await press('Digit3');await wait(3100)
+console.log('replay',await state());await shot('replay')
+if((await state())[0]!=='law'||await p.evaluate(()=>loadCampaign(0))!==original)throw Error('replay isolation')
+await p.evaluate(()=>localStorage.setItem('thv.field.1.0','broken'))
+await reload()
+console.log('recovery',await p.locator('#notice').textContent())
+await p.click('#continueGame');await wait(1400)
+console.log('backup',await state())
+if((await state())[0]!=='roof')throw Error('wrong backup')
+if(movie){await p.close();await movie.saveAs(dir+'playthrough.webm')}
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

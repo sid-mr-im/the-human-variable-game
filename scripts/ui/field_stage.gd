@@ -29,7 +29,6 @@ var yaw := 0.0
 var pitch := -0.16
 var nearby := ""
 var warning := ""
-var elapsed := 0.0
 var last_hit := -1000
 var chapters := false
 var page := 0
@@ -154,10 +153,13 @@ func _say(message: String) -> void:
 	strip.show()
 	hold = Film.seconds(subtitle.text)
 
+func _heading() -> void:
+	var meta: Array = Field.AREAS[run.area]
+	location.text = "%s    /    %s      %s    ·    %s"%[meta[0],meta[1],run.clock,Field.CHAPTERS[meta[3]]]+warning+("   ·   Replay" if replay else "")
+
 func _enter(instant: bool) -> void:
 	nearby = ""
-	var meta: Array = Field.AREAS[run.area]
-	location.text = "%s    /    %s      %s    ·    %s"%[meta[0],meta[1],meta[2],Field.CHAPTERS[meta[3]]]+warning+("   ·   Replay" if replay else "")
+	_heading()
 	prompt.text = ""
 	yaw = 0.0
 	inspecting = false
@@ -298,7 +300,7 @@ func _interact() -> void:
 	var id := nearby
 	var site: Dictionary = run.sites[id]
 	if game.player.position.distance_to(site.at)>1.92: return
-	if not run.allowed(id):
+	if not run.allowed(id) and not run.has(id):
 		_say(site.why)
 		return
 	var old := run.area
@@ -307,8 +309,9 @@ func _interact() -> void:
 		sound.cue("door")
 		_enter(false)
 	else:
+		_heading()
 		_say(run.line)
-		if id in ["phone","nia"]: sound.cue("phone")
+		if id in ["phone","nia","offer","protect","ruth","engineer","witness"]: sound.cue("phone")
 		if id=="inspect_tag": game.room.reveal_spool(true,reduced)
 		if run.actor()!="Elias" and id not in ["open_booth"]:
 			var look: Vector3 = site.at+Vector3.UP*(1.52 if id in ["inez","ask_leon"] else 0.99)
@@ -372,6 +375,7 @@ func _physics_process(dt: float) -> void:
 		cam.position = dest
 		body.visible = dest.distance_to(eye)>0.48
 	if game.room: game.room.face_target = eye
+	if interior: interior.attend(eye,dt)
 	nearby = ""
 	var distance := 1.77
 	for id: String in run.sites:
