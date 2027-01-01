@@ -1,6 +1,6 @@
 extends RefCounted
 ## Panel, time/place, source, subtitle, optional cue. Never wait for a voice asset.
-const SHEETS := [preload("res://assets/bell_history.png"),preload("res://assets/bell_present.png"),preload("res://assets/bell_winter.png"),preload("res://assets/bell_roof.png"),preload("res://assets/flood.png")]
+const SHEETS := [preload("res://assets/bell_history.png"),preload("res://assets/bell_present.png"),preload("res://assets/bell_winter.png"),preload("res://assets/bell_roof.png"),preload("res://assets/flood.png"),preload("res://assets/tower.png")]
 const HISTORY := [
 [0,"VESPER    /    Eastbank waterfront     •     Seven years ago, 17:20","Nia Reyes    ·    audition tape","This is Vesper. Three million people on the coast and my father’s the only one still hanging out washing.","deck"],
 [0,"At home    •    Take two","Tomas Reyes","Weather forecast. The harbour will be coming indoors. Bring a towel."],
@@ -30,7 +30,7 @@ const HISTORY := [
 [2,"Public inquiry","Tomas","That’s when I told them to turn back. My daughter’s sitting right there. Play it for her."],
 [8,"After the finding    •    Union table","Adrian","They’ll leave your crew’s pensions alone if you sign. You’d have to give up the appeal."],
 [19,"Private line    •    After the inquiry","Corin Saye","They’ve blamed the dispatcher, Elias. Your name won’t come up. I’ll see to that.","phone"],
-[19,"Acceptance test    •    Six seats on paper, six buses on the bridge","Elias    ·    thought","I knew the guarantee could leave Eastbank with nothing. I approved removing the manual override. He’s protecting my signature."],
+[19,"Acceptance test    •    Exchange priority","Elias    ·    thought","I knew the guarantee could leave Eastbank with nothing. I approved removing the manual override. He’s protecting my signature."],
 [19,"Simulation closed    •    A fresh page","Elias    ·    writing","Ruth needs her crew safe. Celia needs a clean record. Adrian needs a settlement. Saye needs the guarantee."],
 [19,"Below the four names","Elias    ·    writing","Elias Venn. Needs someone else to have made the decision."],
 [12,"Seven months ago    •    Tower archive meeting","Inez Bell    ·    press desk","Elias, you installed our dispatch link. Tell them what happens to the evidence when that last van leaves."],

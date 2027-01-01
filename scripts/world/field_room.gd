@@ -55,10 +55,10 @@ func build(state: RefCounted, finishes: RefCounted) -> void:
 			light.light_energy = 1.15
 			F.pillar(self,light.position+Vector3.UP*0.42,0.29,0.17,0.25,lit)
 			F.pillar(self,light.position+Vector3.UP*0.61,0.014,0.014,0.2,brass)
-	_photo(Vector3(0,1.86,-6.71),15 if area=="roof" else 7,5.85)
+	_photo(Vector3(0,1.86,-6.71),23 if area=="studio" else (20 if area=="home" else 21 if area=="roof" else 22),5.85)
 	for x in [-3,-1,1,3]:
 		F.box(self,Vector3(x,1.82,-6.62),Vector3(0.07,3.58,0.16),wood)
-	for j in 6:
+	for j in 2:
 		F.box(self,Vector3(0,3.46-j*0.057,-6.47),Vector3(6,0.027,0.23),wood)
 	for id: String in state.sites:
 		var p: Vector3 = state.sites[id].at

@@ -97,3 +97,58 @@ func _build() -> void:
 			_site("depart",0,5.6,"Leave for the tower","Elias|I can reach the lobby by ferry.","phone nia","Elias|I need a reporter who can request a hearing. Inez knows the restrictions. Nia’s number is on her article.","hall")
 		"hall":
 			arrival = "Nia Reyes   ·   tower reception|I came because you knew Dad. Get me a time at the press desk. I’ll find out what I can without you."
+			_site("family",-3.6,2,"Listen by the coffee urn","Leon   ·   talking to his sister|I’ll make the train. Tell my boy I’m bringing his boots. If I stay to sign a recount they cut another shift.")
+			_site("shift",-3.6,-0.6,"Read the public rota correction","Union notice|A missing second signature costs the loader a shift. A union witness can sign instead. Leon Park’s correction is still pending.")
+			_site("minutes",-3.6,-3.3,"Check winter meeting minutes","Adrian Holt   ·   signed minutes|My office holds disputed boxes before departure. A filed objection is public. Signing makes me a witness and bars me from certifying.")
+			_site("book",3.6,2,"Reserve a supervised press seat","Inez|Nia Reyes, 18:51. One witness only. If you call in the union, there’s nobody left to sit in with her.")
+			_site("witness",3.6,-0.6,"Call the union witness","Union steward   ·   phone|I’ll cover Leon’s signature. I can’t sit in on playback too. Leave the weight slip on the cart.","family|shift","Elias|The union asks whose shift is at risk. The rota and the break room are across the lobby.")
+			_site("copy",3.6,-3.3,"Request a duplicate receipt","Records clerk|If the box leaves, I’ll still have the dispatch times. Give Nia the receipt. It won’t prove what was said.")
+			_site("enter",0,-4.5,"Sign into the inspection aisle","Reception|Public copies only. The van closes at 18:46.","book|copy|witness|minutes","Nia|Ask reception for a seat or a receipt. If you know how to keep the box here, try that instead.","floor")
+		"floor":
+			arrival = "Leon   ·   across the cart|Press copy’s on the right. Our load sheet’s on the left. Sign any discrepancy before I roll it through. I can’t stay."
+			_site("load",-3.6,1.7,"Read the load sheet","Load sheet   ·   6B|Empty case. Dispatch time 18:21. Approved to leave without playback.")
+			_site("presscopy",3.6,1.7,"Photograph the press copy","Press inventory   ·   6B|Full spool. Dispatch begins 18:12. The public copy carries the tower stamp.")
+			_site("overhear",0.86,-2.13,"Ask Leon about the scale","Leon|The weight says full. They’re paying me for an empty case. If I refuse without another witness it’s my job.")
+			_site("leave",-0.76,-1.68,"Tuck the weight slip under the label","Elias   ·   thought|Mara checks every seal. She’ll know where to look. She might still wave it through.","load|overhear presscopy|overhear","Elias|I need the scale reading from Leon or both desk copies before I touch the label.")
+			_site("file",-3.45,4.0,"Sign the discrepancy at filing","Duty clerk|Both times entered. Holt has to stop the box now or concede the mismatch. Your signature stays on the public copy.","load presscopy minutes","Elias|I need both copies and the winter filing rule. I can still ask Leon about the weight.")
+			_site("reserve",3.45,4.0,"Seal a copy for the union","Elias   ·   thought|If they strike my objection, the union can still challenge the time. The original stays with the tower.","presscopy","Elias|I need a photograph of their copy first.")
+			_site("window",0,5.85,"Watch the cart cross the window","Elias|The cart’s moving.","leave|file|reserve","Elias|No reason for anyone to stop it yet. The slip belongs on the cart. The filing trays are behind me.","cart")
+		"cart":
+			arrival = "Mara Vale   ·   receiving the cart|"+("Holt signed a legal hold. Now he’s a witness. I still have to account for the weight." if has("file") else ("Who tucked this slip under my seal? That’s Leon’s number. The van’s pulling out." if has("leave") else "A union copy just came through. If I sign off on a false weight it’s Leon they’ll sack."))
+			_site("inspect_tag",-0.76,-1.68,"Turn the label and check the reel","Mara|Empty case, it says. Then why’s there a full reel in my hands? Leon signed the weight slip.")
+			_site("ask_leon",0.86,-2.13,"Speak to Leon","Leon|"+("The union sent somebody. Let me go and they’ll cover the count." if has("witness") else "My son’s waiting. You can keep the reel, but please don’t put my name on the exception."))
+			_site("consult",-3.6,1.7,"Check the chain of custody","Records desk|A sealed reel can stay under your own signature. A filed exception needs a second signature. The rest of the shipment can leave.")
+			_site("secure",3.6,1.7,"Lock 6B in secure storage","Mara|My seal. My responsibility. Nobody plays this outside supervision.","inspect_tag","Mara|I can’t lock a box I haven’t checked.","return")
+			_site("sign",-3.45,4.0,"Sign a weight exception","Mara|I’ll account for the difference. Get me the second signature.","inspect_tag ask_leon|consult","Mara|Check the label. Then I need Leon or the records desk to confirm the second signature.","return")
+			_site("release",3.45,4.0,"Stamp the load for departure","Mara|The driver’s taking everything legally cleared.","ask_leon|consult","Mara|I need to know who’s responsible for this load. Ask Leon or check the desk.","return")
+		"return":
+			arrival = "Elias   ·   watching the van|The doors are shut. Same cart either way. Only the posted receipt will tell me what stayed."
+			_site("receipt",-3.6,2,"Collect the public receipt","Transfer receipt|"+disposition())
+			_site("fallback",3.6,2,"Redirect the witness to the records desk","Union office|The load is closed. I can still have someone attest the times instead of sitting in at the booth.","receipt","Elias|First see what actually stayed.")
+			_site("forward",0,-4.5,"Pass the receipt to Nia through the hatch","Elias|She has the public receipt. The rest is up to her.","receipt","Elias|I won’t send Nia a guess. The posted receipt is on the left.","press")
+		"press":
+			arrival = "Nia   ·   receipt from Elias|"+disposition()+" Dad asked for one bus. I want to hear him ask before anybody prints his name."
+			_site("rights",3.6,1.7,"Read the visitor register","Press rules|A retained original needs a supervised appointment or a union attestation. Otherwise request the dispatcher’s written objection.")
+			_site("inez",0.96,-1.93,"Present the receipt to Inez","Inez Bell|"+("Headphones only. No copies. The left handle opens the booth." if access() else "I can’t let you play it. Ruth’s number is by the phone. Ask for the written log or offer to protect her crew."))
+			_site("protect",-3.6,1.7,"Offer source confidentiality by phone","Ruth   ·   phone|No home addresses. Promise me that and I’ll sign. Tomas objected. I passed on the order. The Exchange got all six.","rights|inez","Nia|First I need the terms from Inez or the visitor register.")
+			_site("log",-3.45,4,"Request the written dispatch objection","Duty clerk|"+("The duplicate confirms Reyes objected. Ruth Calder acknowledged it. The audio stays sealed." if backup() else "Calder blocked the copy. The time is still on the filing stub. Her initials alone won’t establish what she said."),"rights|inez","Nia|Who can release a log? Check the register or ask Inez.")
+			if access():
+				_site("open_booth",-0.48,-3.5,"Slide the listening booth door","Nia|Same deck we used at home. Dad always tapped twice before he spoke.","inez","Nia|Inez needs to see the receipt.")
+				_site("listen",0,-5.9,"Thread the tape and press play","Tower copy   ·   Tomas, then Ruth|I object. Leave one for the school. — I heard you, Tom. Saye’s order. I sent all six.","open_booth","Nia|The booth is locked.")
+			_site("send",3.45,4,"Carry the dispatch file to records","Nia|What did the inquiry remove?","log|protect|listen","Nia|Without a hearing I can still call Ruth or ask for the written objection.","records")
+		"records":
+			arrival = "Nia|Dad’s objection falls inside the missing nine minutes. Celia signed the transcript. I need to find out what else was on that page."
+
+func retained() -> bool:
+	return has("file") or has("secure") or has("sign")
+
+func access() -> bool:
+	return retained() and (has("fallback") or (has("book") and not has("witness")))
+
+func backup() -> bool:
+	return has("copy") or has("reserve") or has("fallback")
+
+func disposition() -> String:
+	var reason := "Holt’s legal hold stopped 6B." if has("file") else ("6B retained locally." if retained() else "6B departed. Only paperwork remains.")
+	if has("sign"): reason += " Union countersigned." if has("witness") else " Leon held past shift."
+	return reason
