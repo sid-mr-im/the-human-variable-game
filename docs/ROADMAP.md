@@ -1,5 +1,7 @@
 # Roadmap
 
+**Prompt 007** approves Version B, the Allocator, and supersedes the 006 implementation hold. Follow the [production handoff](PRODUCTION.md) for continuity and separate release scope.
+
 Hackathon deadline 31 Dec 2026 23:59 IST / 1 Jan 2027 02:29 SGT. Recalculate remaining time before adding scope. Reserve testing, authorised release, hosted verification, demo and rollback time.
 
 | Stage | Exit check |

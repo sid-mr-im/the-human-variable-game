@@ -1,4 +1,6 @@
 # THE HUMAN VARIABLE
+
+**Prompt 007** approves Version B, the Allocator, and supersedes the 006 implementation hold. Follow the [production handoff](PRODUCTION.md) for continuity and separate release scope.
 ## Master Development Brief — Browser submission
 
 You are collaborating with me to create an original desktop browser video

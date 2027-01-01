@@ -1,5 +1,7 @@
 # Decision log
 
+**Prompt 007** approves Version B, the Allocator, and supersedes the 006 implementation hold. Follow the [production handoff](PRODUCTION.md) for continuity and separate release scope.
+
 ## 2026-12-31 · 001
 
 - Keep the authoritative checkout in WSL and use the installed Windows console through a Bash launcher. Direct UNC import succeeded. File change detection still needs explicit rescans on some setups.

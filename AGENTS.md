@@ -17,8 +17,10 @@ Original, browser-first psychological thriller. Elias Venn arranges circumstance
 - Use physical storytelling, cinematography and dialogue. Guidance can help navigation. Avoid substituting markers, tutorials, exposition or a codex for motivation. The ultimate acceptance test is an unaided first-time human playthrough. Ask the player to explain the story, current motivation and reasoning in their own words. Record confusion and revise. Automated coverage alone cannot establish comprehension.
 - Keep the illustrated, skippable and replayable opening, guided terrace and actor-specific objectives, physical POV travel, reduced motion and one control handoff. Preserve original music, independent choices and the earned finale. Validate versioned browser checkpoints across reload and browser restart, interrupted scenes, damage and unavailable storage. Keep campaign, revision and replay distinct.
 
+- Distinguish playable facts from proposals. Keep unapproved narrative out of canon. Earn psychological insight through investigation. Give adversaries a fair chance to defeat a plan. Anchor time shifts in recognizable details and test revelations against chronology. Judge originality, replayability and clarity through unaided play.
+
 ## Competition freeze
-- The submitted Hosting release v1.0-rc and fallback v0.2b-fallback are frozen. No live deployment, replacement or rollback during review. The cinematic assignment authorises only a separate Firebase preview channel with a dedicated configuration pointing at builds/preview. The director-cut branch builds only to builds/preview and serves at http://127.0.0.1:8072/. This overrides the normal output path and earlier deployment authority.
+- The submitted Hosting release v1.0-rc and fallback v0.2b-fallback are frozen. No live deployment, replacement or rollback during review. The earlier preview authorization has been exercised. Prompt 007 authorizes only the verified completed Director’s Cut on the separate permanent site thv-second-bell. Use firebase.bell.json with explicit site. Preserve both competition versions. The director-cut branch builds only to builds/preview and serves at http://127.0.0.1:8072/. This overrides the normal output path and earlier deployment authority.
 
 ## Permanent browser release contract
 
