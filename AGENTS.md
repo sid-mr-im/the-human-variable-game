@@ -19,7 +19,10 @@ Original, browser-first psychological thriller. Elias Venn arranges circumstance
 
 - Distinguish playable facts from proposals. Keep unapproved narrative out of canon. Earn psychological insight through investigation. Give adversaries a fair chance to defeat a plan. Anchor time shifts in recognizable details and test revelations against chronology. Judge originality, replayability and clarity through unaided play.
 
-## Competition freeze
+## Hosting history
+- The user superseded the competition freeze for a one-time PROMPT 009 production release of 3b97b47 to the-human-variable. See docs/DEPLOYMENT.md for the live state and rollback archive. No standing authorization for future releases. The following freeze records the earlier restrictions.
+
+## Historical competition freeze
 - The submitted Hosting release v1.0-rc and fallback v0.2b-fallback are frozen. No live deployment, replacement or rollback during review. The earlier preview authorization has been exercised. Prompt 007 authorizes only the verified completed Director’s Cut on the separate permanent site thv-second-bell. Use firebase.bell.json with explicit site. Preserve both competition versions. The director-cut branch builds only to builds/preview and serves at http://127.0.0.1:8072/. This overrides the normal output path and earlier deployment authority.
 
 ## Permanent browser release contract

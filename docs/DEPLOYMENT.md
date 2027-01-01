@@ -1,5 +1,28 @@
 # Browser release runbook
 
+## Production · PROMPT 009 · v2.1.0
+
+The user explicitly superseded the competition freeze for this release only. The live URL is https://the-human-variable.web.app/ on Firebase project the-human-variable (944434674685). Only its default Hosting site changed. The separate thv-second-bell site and fallback were outside the target. Billing was disabled. No changes to gameplay or services.
+
+Times below are the Hosting live channel’s releaseTime in UTC, independent of local clocks and Git timestamps.
+
+| Live since (UTC) | Release | Hosting version | Web bundle | Source |
+| --- | --- | --- | --- | --- |
+| 2027-01-01T11:48:05.398Z | 1798804085398000 | 038f75eb4abd72f8 | v-1d395e3c92dbdd517bc4 | 3b97b47fe8e4d6cbce98e056c339635be1740109 |
+| 2026-12-31T13:41:33.086Z | 1798724493086000 | 82aaada2dd39517e | v-558453594863b56f5ac4 | v1.0-rc |
+
+The fresh tools/build-web export matched the retained tested 009 tree byte for byte. All nine HTTPS responses matched [the deployed SHA-256 manifest](production-009.sha256). The deployment used builds/prod009/local.json with a single site, the-human-variable, and only hosting:the-human-variable. The repository default firebase.json still points to the old competition snapshot. Do not use it to redeploy 009.
+
+### Production verification
+
+Baseline regression suite passed 19,503 checks. tests/009.gd covered 448 draft combinations and checkpoint reconstruction. tests/bell.gd completed 1,200 seeded histories across four verdicts. Hosted Chromium tests/009.cjs --independent loaded the opening, submitted the notebook and completed the post-credit ending at step 88 in 118.767 seconds of automated input. Cold menu 38.513 seconds, warm 2.527 seconds. Continue restored step 88. Chapter II replay started at step 22 without changing the campaign. Pause, resume and recovery of step 87 after corrupting a disposable primary slot passed. No human playtime claim.
+
+### Rollback
+
+With separate approval, open Firebase Hosting → the-human-variable → Release history. Roll back to release 1798724493086000 (version 82aaada2dd39517e) and verify the entry and [all seven prior files](production-rc.sha256). If Hosting history expires, this workspace retains the verified snapshot in builds/prod009/rollback, with its own explicit site configuration builds/prod009/rollback.json. Recheck hashes before using it. Record the new rollback event separately. The original submission and rollback timestamps are different events.
+
+## Historical instructions · superseded for 009
+
 **Competition freeze** — The submitted site is frozen at v1.0-rc (d038fbb). Do not deploy, roll back, replace or change the public site while judging is open. This overrides prior release authorisations. On director-cut, ./tools/build-web packages into builds/preview/ and ./tools/serve-web serves only http://127.0.0.1:8072/ by default. Keep THV_URL on this separate preview origin. Firebase configuration points only to the retained RC snapshot in builds/director/rc/, outside the preview. Use a dedicated preview config with builds/preview and the existing headers. Only a separate preview channel is authorised. Never use firebase deploy or promote a channel. The release instructions below are historical until review ends and release is authorised.
 
 Target desktop Chromium and Firefox with WebGL 2, WebAssembly and keyboard and mouse. Windows is the development host. Use the default single-threaded Web preset and Compatibility renderer. Serve static files over HTTP locally and HTTPS after authorisation. No mandatory backend, paid resources or billing.
