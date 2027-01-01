@@ -1,0 +1,175 @@
+extends Control
+const Bell := preload("res://scripts/architect/bell.gd")
+const SHEETS := [preload("res://assets/bell_history.png"), preload("res://assets/bell_present.png")]
+var run := Bell.new()
+var saved: Array = []
+var art := TextureRect.new()
+var banner := Label.new()
+var speaker := Label.new()
+var text := Label.new()
+var status := Label.new()
+var options := HBoxContainer.new()
+var sound: Node
+var replay := false
+var reduced := false
+var large := false
+var motion: Tween
+var last := -2
+var locked := false
+var warning := ""
+var previous := ""
+var qa := false
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	add_child(bg)
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	bg.color = Color("091218")
+	add_child(art)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var shade := ColorRect.new()
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	shade.color = Color("ca091218")
+	shade.offset_bottom = 78
+	for label: Label in [banner,status,speaker,text]:
+		add_child(label)
+		label.add_theme_font_size_override("font_size",24)
+		label.add_theme_color_override("font_color",Color("ecbd84"))
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_theme_color_override("font_color",Color("faf4e9"))
+	add_child(options)
+	options.add_theme_constant_override("separation",20)
+	resized.connect(layout)
+	qa = JavaScriptBridge.eval("location.search==='?qa'",true)
+	layout()
+
+func layout() -> void:
+	var base := size.y-370
+	art.size = Vector2(size.x,base)
+	banner.position = Vector2(64,10)
+	banner.size = Vector2(size.x-128,58)
+	status.position = Vector2(64,10)
+	status.size = banner.size
+	speaker.position = Vector2(72,base+17)
+	text.position = Vector2(72,base+58)
+	text.size = Vector2(size.x-144,149)
+	options.position = Vector2(72,size.y-145)
+	options.size = Vector2(size.x-144,108)
+
+func load_slot() -> void:
+	var slot := -1
+	for i in 2:
+		var raw: String = JavaScriptBridge.eval("window.loadCampaign(%d)"%i,true)
+		if raw.is_empty(): continue
+		var candidate := Bell.new()
+		if candidate.decode(raw):
+			saved = candidate.logbook.duplicate()
+			slot = i
+			if i: warning = "Recovered the previous checkpoint."
+			break
+		warning = "Damaged save. No valid checkpoint."
+	JavaScriptBridge.eval("window.menuReady(%d,%s,%s,true)"%[slot,str(slot>=0),JSON.stringify(warning)],true)
+
+func launch(action: String) -> void:
+	reduced = JavaScriptBridge.eval("motion.checked",true)
+	large = JavaScriptBridge.eval("document.querySelector('#large').checked",true)
+	text.add_theme_font_size_override("font_size",40 if large else 34)
+	if action=="resume": return
+	show()
+	replay = action=="replay"
+	if replay:
+		var session := Bell.new()
+		session.restore(saved)
+		banner.text = "CHAPTER REPLAY     /     Separate from your campaign"
+		for i in session.chapter+1:
+			button(Bell.TITLES[i],begin.bind(i))
+		return
+	begin(-1 if action=="continue" else 0)
+
+func begin(index: int) -> void:
+	run = Bell.new()
+	run.restore(saved,index)
+	render()
+
+func button(title: String, callback: Callable) -> void:
+	var b := Button.new()
+	b.text = title
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.size_flags_horizontal = SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size",30 if large else 27)
+	for state: String in ["normal","hover","focus","pressed"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("18313c") if state=="normal" else Color("285160")
+		box.border_width_left = 4
+		box.border_color = Color("eab57b") if state!="normal" else Color("447381")
+		box.content_margin_left = 20
+		box.content_margin_right = 20
+		b.add_theme_stylebox_override(state,box)
+	options.add_child(b)
+	b.pressed.connect(callback)
+	if options.get_child_count()==1: b.grab_focus()
+
+func act(id: String) -> void:
+	if locked or not run.play(id): return
+	render()
+
+func render() -> void:
+	for b in options.get_children():
+		options.remove_child(b)
+		b.queue_free()
+	locked = true
+	get_tree().create_timer(0.23).timeout.connect(func() -> void: locked=false)
+	if not replay:
+		var ok: bool = JavaScriptBridge.eval("window.saveCampaign(%s)"%JSON.stringify(run.encode()),true)
+		warning = "" if ok else "Unsaved • tab only"
+	banner.text = run.place
+	status.text = ("REPLAY    " if replay else "")+warning+"    "+run.actor.to_upper()
+	speaker.text = run.speaker.to_upper()
+	text.text = run.line
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if run.picture<0 else HORIZONTAL_ALIGNMENT_LEFT
+	if run.picture<0:
+		speaker.position.y = size.y*0.33
+		text.position.y = size.y*0.42
+	else:
+		layout()
+	if last != run.picture:
+		last = run.picture
+		art.visible = last>=0
+		if last>=0:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = SHEETS[last/4]
+			var half := atlas.atlas.get_size()/2
+			atlas.region = Rect2(Vector2(last%2,(last%4)/2)*half+Vector2.ONE*5,half-Vector2.ONE*10)
+			art.texture = atlas
+			art.pivot_offset = art.size/2
+			art.scale = Vector2.ONE
+			if motion: motion.kill()
+			if not reduced:
+				art.modulate.a = 0.4
+				motion = create_tween().set_parallel()
+				motion.tween_property(art,"modulate:a",1.0,0.5)
+				motion.tween_property(art,"scale",Vector2.ONE*1.06,14)
+	sound.change(1 if run.picture in [4,5,6] else 0)
+	if run.scene in ["toast","taps","credits"]: sound.cue("deck")
+	if run.scene in ["call","last"]: sound.cue("phone")
+	if run.scene in ["black","school"]: sound.cue("door")
+	for id: String in run.choices:
+		button(run.choices[id][0],act.bind(id))
+	if run.scene=="end":
+		button("Main menu",func() -> void: JavaScriptBridge.eval("location.reload()",true))
+	if qa:
+		JavaScriptBridge.eval("window.bellQA="+JSON.stringify([run.scene,run.choices.keys(),run.actor,run.logbook.size()]),true)
+	previous = run.actor
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not visible or locked or not event.is_pressed() or event.is_echo(): return
+	if event is InputEventKey:
+		var index: int = event.keycode-KEY_1
+		if index>=0 and index<options.get_child_count():
+			options.get_child(index).pressed.emit()
+

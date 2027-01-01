@@ -47,6 +47,7 @@ var elapsed := 0.0
 var captured := false
 var operation := Session.new()
 var relay := Relay.new()
+var bell: Control
 
 
 func _ready() -> void:
@@ -94,7 +95,18 @@ func _ready() -> void:
 		$Interface.process_mode = Node.PROCESS_MODE_PAUSABLE
 		_capture(false)
 		inspect_web = JavaScriptBridge.eval("location.search==='?qa'",true)
-		_load_menu()
+		if JavaScriptBridge.eval("window.bellMode",true):
+			bell = preload("res://scripts/ui/bell_stage.gd").new()
+			bell.sound = sound
+			$Interface.add_child(bell)
+			bell.hide()
+			bell.load_slot()
+			comic.hide()
+			hud.hide()
+			$Vesper.hide()
+			sound.music.stream = null
+		else:
+			_load_menu()
 		JavaScriptBridge.eval("window.terraceReady()",true)
 	else:
 		_capture(true)
@@ -113,6 +125,9 @@ func _process(delta: float) -> void:
 			_enter_game(action)
 		if not sound.active:
 			sound.resume()
+		if bell:
+			sound.update(delta,0.0,false)
+			return
 		if inspect_web: _report_web()
 		if mode != Mode.RELAY and mode != Mode.FINALE:
 			captured = JavaScriptBridge.eval("document.pointerLockElement===document.querySelector('canvas')",true)
@@ -198,6 +213,7 @@ func can_interact() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if bell: return
 	if OS.has_feature("web") and get_tree().paused:
 		return
 	if mode == Mode.RELAY:
@@ -645,6 +661,9 @@ func _enter_game(action: String) -> void:
 	sound.dialogue_volume(JavaScriptBridge.eval("Number(document.querySelector('#dialogue').value)",true))
 	relay.volume = JavaScriptBridge.eval("Number(document.querySelector('#volume').value)",true)
 	sound.volume(relay.volume)
+	if bell:
+		bell.launch(action)
+		return
 	if action == "resume":
 		return
 	replaying = action == "replay"

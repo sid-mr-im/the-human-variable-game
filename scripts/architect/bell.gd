@@ -1,0 +1,350 @@
+extends RefCounted
+## Legal inputs are the save format. No saved assertion of evidence is trusted.
+const TITLES := ["The Second Bell","The Necessary Lie","The Cost of Knowing","The Human Variable","Checkmate"]
+const ENTRY := ["kitchen","cart","press","test","roof"]
+var scene := "kitchen"
+var logbook: Array = []
+var mark := {}
+var choices := {}
+var picture := 0
+var actor := ""
+var place := ""
+var speaker := ""
+var line := ""
+var chapter := 0
+var lead := ""
+var picks := 0
+
+func has(id: String) -> bool:
+	return mark.has(id)
+
+func show(frame: int, who: String, where: String, voice: String, words: String) -> void:
+	picture = frame
+	actor = who
+	place = where
+	speaker = voice
+	line = words
+
+func offer(id: String, label: String, dest: String) -> void:
+	choices[id] = [label,dest]
+
+func go(dest: String, label := "Continue") -> void:
+	offer("to_"+dest,label,dest)
+
+func play(id: String) -> bool:
+	if not choices.has(id):
+		return false
+	var next: String = choices[id][1]
+	logbook.append(id)
+	if scene == "walk":
+		picks += 1
+	if scene == "arrange":
+		lead = id
+	mark[id] = true
+	scene = next
+	page()
+	return true
+
+func restore(data: Variant, stop := -1) -> bool:
+	if not data is Array or data.size()>100 or not logbook.is_empty():
+		return false
+	page()
+	for id: Variant in data:
+		if chapter == stop:
+			return true
+		if not id is String or not play(id):
+			return false
+	return stop < 0 or chapter == stop
+
+func encode() -> String:
+	var body := JSON.stringify(logbook)
+	return "B1."+body.sha256_text()+"."+body
+
+func decode(raw: String) -> bool:
+	var body := raw.substr(68)
+	return raw.length()<8192 and raw.begins_with("B1."+body.sha256_text()+".") and restore(JSON.parse_string(body))
+
+func page() -> void:
+	choices.clear()
+	if scene in ENTRY:
+		chapter = ENTRY.find(scene)
+	match chapter:
+		0: family()
+		1: transfer()
+		2: press()
+		3: audit()
+		4: finish()
+
+func family() -> void:
+	match scene:
+		"kitchen":
+			show(0,"Nia","Eastbank   /   Seven years ago     17:20","Nia Reyes","Dad. The little holes. That’s where the sound goes in. I need ten seconds for my radio audition. Try to sound employed.")
+			go("toast","Hold the cassette lid shut")
+		"toast":
+			show(0,"Nia","The Reyes kitchen","Tomas   ·   Dad","Good evening, Vesper. The last ferry leaves at six. The captain would like to apologise for the weather.")
+			offer("joke","Keep his joke in the audition","bell")
+			offer("trim","Wind past it. He’ll just make me laugh.","bell")
+		"bell":
+			show(0,"Nia","Two bells from the harbour","Tomas",("There goes my career." if has("trim") else "There goes yours.")+" Hear that second bell? Someone’s still on the pier. Means the captain’s coming back for them.")
+			go("call","Slip his toast into his shirt pocket")
+		"call":
+			show(0,"Nia","Municipal dispatch   ·   incoming call","Ruth Calder   ·   shift supervisor","Tom, I need you in dispatch. The storm’s turned. They’ve opened Jo’s school for everyone who can’t get uphill on foot.")
+			go("school")
+		"school":
+			show(1,"Jo","Eastbank school    18:11","Jo Venn   ·   caretaker","Leave the pushchair with me. I’ve got six already. Get him up the stairs. The buses can still take the road behind us.")
+			go("dark","Reach down for the next child")
+		"dark":
+			show(1,"Jo","18:12    ·    The lights go out","Mother on the steps","That bus saw us. Why’s he taking the bridge? Jo, the underpass is full. We can’t get out that way!")
+			go("dispatch")
+		"dispatch":
+			show(1,"Tomas","Dispatch    18:13    ·    The tower recorder turns","Tomas","Ruth, I’ve got people trapped at the school. The water’s coming through the doors. Read me that order again.")
+			go("keys","Hold the line open")
+		"keys":
+			show(3,"Elias","Relief hall    ·    The next morning","Volunteer","Jo Venn. They found her downstairs with Mr Hall. They both drowned. I’m so sorry. Are you family?")
+			go("cat","Take the keys from her coat")
+		"cat":
+			show(3,"Elias","Eastbank relief hall","Elias Venn","Her brother. Can you open the bag for me? I’ve got to go and feed her cat.")
+			go("hearing")
+		"hearing":
+			show(2,"Nia","Public inquiry    ·    Six months later","Celia Ward   ·   city records","A fault redirected the buses. Mr Reyes was the last operator. We supplied everything we could recover.")
+			go("gap","Turn Dad’s microphone towards him")
+		"gap":
+			show(2,"Nia","City transcript    18:12 → 18:21","Tomas","I asked twice. Play it back. Nine minutes of my shift just disappeared.")
+			go("union")
+		"union":
+			show(2,"Nia","The drivers’ union table","Adrian Holt   ·   Dad’s lawyer","Sign and they leave your crew’s pensions alone. You give up the appeal. Nia, his notebook has home numbers in it. Keep it between you two.")
+			offer("photo","Photograph the public gap for the paper","winter")
+			offer("pad","Keep Dad’s private times to find his call","winter")
+		"winter":
+			show(6,"Elias","Seven months ago    ·    Archive meeting","Inez Bell   ·   press desk","When the tower closes, the safety recordings go off site. If someone disputes a box I keep that one here. The rest go. Who’s asking?")
+			go("minutes","Give my name for the minutes")
+		"minutes":
+			show(6,"Elias","Adrian keeps writing after you sit down","Adrian","Elias Venn. You built the bus allocator. If you challenge your own contract, I’ll have to get an independent witness. I won’t let another driver take the blame.")
+			go("morning")
+		"morning":
+			show(3,"Elias","Today    06:00    ·    Jo’s keys beside your laptop","Elias   ·   thought","They’re renewing my system tomorrow. Here’s the test I signed. Protect the Exchange first. Eastbank gets zero buses. I saw that zero before Jo died.")
+			go("paper","Compare the renewal with my signed test")
+		"paper":
+			show(5,"Elias","Vesper newsroom    17:35","Nia   ·   investigations","The city says every district passed. Dad died two years ago still trying to clear his name. Get me the tower recording and I’ll find out what really went down that line.")
+			go("gate","Show her the missing test page")
+		"gate":
+			show(5,"Elias","Objections close at midnight","Eva Lin   ·   editor","An independent witness and that test could freeze renewal. The tape could prove they used it. The van leaves at six forty-six. After that we wait weeks.")
+			go("cart","Cross to the tower before the transfer")
+
+
+func blocked() -> bool:
+	return has("public") and not has("witness") and not diverted()
+
+func diverted() -> bool:
+	return has("summon") and has("desk") and not has("public")
+
+func transfer() -> void:
+	match scene:
+		"cart":
+			show(4,"Elias","II    The Necessary Lie    ·    Loading apron    18:12","Leon Park   ·   porter","Pound for our driver’s retirement? You can take change. Just leave more than you take. Mara, you’re signing the card. I can’t spell his name.")
+			go("walk","Help Mara steady the cart")
+		"walk":
+			show(4,"Elias","18:%02d    ·    The crew break ends at 18:35" % (15+picks*10),"Mara Vale   ·   archive engineer","I sign for every box that leaves here. If you want one left behind, give me something I can defend when the auditors come.")
+			if not has("shift"): offer("shift","Follow Leon to the pay window","pay")
+			if not has("index"): offer("index","Compare the two public manifests","lists")
+			if not has("desk"): offer("desk","Watch who Adrian takes aside","lawyer")
+		"pay":
+			show(4,"Elias","Pay window","Leon","Last late cart cost me a shift. Mara covered the rent herself. My sister’s got my boy till seven. If I miss that train I’m sleeping on her stairs.")
+			go("walk" if picks<2 else "arrange","Return to the apron")
+		"lists":
+			show(4,"Elias","Transfer carbon    ·    6B","Elias   ·   thought","City index starts at 18:21. The tower’s starts at 18:12. Same box. If that goes on the van the only surviving copy goes with it.")
+			go("walk" if picks<2 else "arrange","Photograph both timestamps")
+		"lawyer":
+			show(6,"Elias","Union desk","Adrian","The city wants me on their legal team. One more allegation about that settlement and I lose the job. Any questions about my advice come directly to me.")
+			go("walk" if picks<2 else "arrange","Note when he leaves the desk")
+		"arrange":
+			show(4,"Elias","Meridian Terrace    18:35    ·    One meeting before the van","Elias   ·   thought","I need Mara to separate one box. I can bring one person to her bench before they seal the load. Who can give her a reason to act?")
+			if has("shift"): offer("porter","Bring Leon with his lost-pay slip","material")
+			if has("desk"): offer("summon","Call Adrian upstairs to defend his settlement","material")
+			if has("index"): offer("clerk","Bring Inez to compare the two lists","material")
+		"material":
+			show(4,"Elias","The meeting is booked    ·    Choose what goes on record","Elias   ·   thought","My name on a public dispute forces a check. Adrian can block a hearing. A private handover gives Mara room to refuse.")
+			if has("index"): offer("public","File the conflicting times under my name","reserve")
+			if has("shift"): offer("paystub","Leave the wage claim privately with Mara","reserve")
+			offer("private","Give Mara my signed test in confidence","reserve")
+		"reserve":
+			show(4,"Elias","18:40    ·    One independent witness available","Inez","I’ve got one clerk till seven. At the cart they can answer a challenge. At records they can witness a preservation request for the original order.")
+			offer("witness","Send the clerk to the cart","condition")
+			offer("records","Keep the clerk for the order","condition")
+		"condition":
+			show(4,"Elias","Nia is waiting for an appointment","Elias   ·   thought","I can hold the press slot until a notice appears. If no one posts, she’ll need somewhere else to go. I won’t know what Mara decides inside.")
+			offer("notice","Book the booth only on a public exception","fallback")
+			offer("time","Bring Nia to the desk at 18:51 either way","fallback")
+		"fallback":
+			show(4,"Elias","If no public exception appears by 18:49","Elias   ·   thought","Who should get my spare appointment? Once I send the invitations I can’t take them back.")
+			offer("law","Reserve Adrian’s time to preserve the duty book","counter")
+			offer("source","Reserve Ruth’s time to check the instruction","counter")
+		"counter":
+			var response := "The clerk saw my signature. I’m staying for the hearing." if has("witness") else "Nobody independent here. I’m freezing press access. Leave that box in the building until we settle this."
+			if not has("public"):
+				response = "I’ll answer Venn upstairs. Keep his name off the settlement file." if diverted() else "There’s no public challenge. Get that van away on time."
+			elif has("summon"):
+				response = "Venn wants me upstairs? Send my assistant. "+response
+			show(6,"Adrian","Union desk    18:43","Adrian",response)
+			go("mara","Follow the cart to the transfer floor")
+		"mara":
+			var concern := "That’s Venn’s signature on a zero-seat test. If I log it his name goes public." if has("private") else ("There’s my pay slip. Please don’t put me on that form." if has("paystub") else "Two different starting times. They’ll blame us for that.")
+			show(4,"Mara","Transfer floor    18:46","Leon",concern+" Whoever signs as witness has to stay.")
+			if not blocked():
+				offer("file","Sign an exception • "+("Leon misses the train" if has("porter") and not has("witness") else "I answer to the auditors"),"outside")
+				offer("release","Release the load • protect the shift, lose the reel","outside")
+			else:
+				offer("appeal","Post Adrian’s hold • put his objection on record","outside")
+			offer("seal","Seal it privately • I take responsibility","outside")
+		"outside":
+			show(7,"Elias","Outside    18:48","Elias   ·   thought","The van’s gone. I couldn’t see inside. I have a minute to change the follow-up. The meeting and the clerk are already spoken for.")
+			offer("board","Walk to the notice board","read")
+			offer("ring","Call Mara instead • risk missing a public notice","read")
+
+
+		"read":
+			var outcome := "Nothing posted. That tells me nothing about the box."
+			if has("ring"):
+				outcome = "Mara sent me to voicemail."
+				if has("seal") and (has("porter") or diverted()):
+					outcome = "Mara gave me a private claim. She wants the crew kept out of print."
+					mark.claim = true
+			elif has("file") or has("appeal"):
+				mark.posted = true
+				outcome = "The board says 6B stayed. "+("Adrian blocked press access. He’s just preserved the reel for us." if blocked() else "Nia can use this number.")
+			show(7,"Elias","18:49    ·    "+("Press appointment confirmed" if has("posted") or has("time") else "Press booking lapsed"),"Elias   ·   thought",outcome)
+			if has("posted") or has("claim"):
+				offer("share","Pass the reference to Nia • expose my involvement","press")
+			if not has("posted"):
+				offer("keep","Keep the fallback with "+("Ruth" if has("source") else "Adrian"),"press")
+				offer("swap","Move the unused slot to "+("Adrian" if has("source") else "Ruth"),"press")
+			offer("cancel","Cancel the follow-up • protect my contacts","press")
+
+func press() -> void:
+	var backup := not has("posted") and not has("cancel")
+	var ruth := backup and (has("source") != has("swap"))
+	var order_slot := backup and not ruth
+	match scene:
+		"press":
+			show(5,"Nia","III    The Cost of Knowing    ·    Press gallery    18:51","Inez   ·   your first editor","Your dad fixed my recorder with a bread tie. I owe him. I can let you listen with a claim or a public number. Copying needs separate permission.")
+			if has("share") and not blocked() and (has("posted") or has("time")):
+				offer("listen","Use the appointment • hear Dad’s call privately","booth")
+			if has("pad") and has("seal") and not blocked() and has("time"):
+				offer("trace","Match Dad’s time privately with the sealed log","booth")
+			if has("photo"): offer("cite","File the public gap • force a records answer","answer")
+			offer("ask","Ask Adrian to save the order • risk his refusal","adrian")
+			if ruth: offer("meet","Use Ruth’s appointment off the record","ruth")
+		"booth":
+			show(5,"Nia","Booth Four    18:54","Tomas   ·   tower recording","Calder, confirm. All six to the Exchange? I can see the school from here. Ruth, they’re waving at the bus.")
+			go("taps","Listen past the two taps")
+		"taps":
+			show(5,"Nia","The same pause as "+("the joke you kept" if has("joke") else "the joke you cut"),"Ruth   ·   recording","Confirmed. Run the allocation as signed. Tom, stay on the line with me.")
+			offer("permission","Ask Ruth for a cleared excerpt • she’ll know I heard","ruth")
+			offer("quiet","Keep the voices private and seek the order","adrian")
+		"answer":
+			show(5,"Nia","Records desk","Celia Ward","I removed home addresses. If you want to accuse me of more than that, bring a witness. I’ll open the redaction ledger if you sign for the names.")
+			offer("ledger","Sign for the ledger • accept confidentiality","adrian")
+			offer("refuse","Refuse • keep the right to publish the gap","adrian")
+		"ruth":
+			show(5,"Nia","Ruth Calder    ·    private line","Ruth","He asked twice so somebody would listen back. I’ll confirm the order if you keep the other operators out of this. Give me your word.")
+			offer("protect","Promise anonymity • no broadcast of voices","adrian")
+			offer("deny","Decline • lose her testimony","adrian")
+		"adrian":
+			var access := order_slot or has("records") or has("cite") or has("ask")
+			show(6,"Adrian","Union legal desk    18:57","Duty clerk",("We can take your signed request. The city will see who reopened the settlement." if access else "Both witnesses are busy. Your own copy can start an inquiry but I can’t certify it.")+" Your job interview is tomorrow, isn’t it?")
+			if access: offer("hold","Preserve the original • risk the city job","verify")
+			offer("admit","Give Nia my settlement advice • expose myself","test")
+			offer(" bury".strip_edges(),"Close the file • deny Venn his proof","test")
+		"verify":
+			show(6,"Adrian","Duty register    18:59","Duty clerk","The hold stops disposal. If you want the signature checked I need your authority to open the back page. Your advice to Tomas is on it.")
+			offer("cert","Open both pages • send Nia a certified order","test")
+			offer("closed","Keep the original sealed for the inquiry","test")
+
+func audit() -> void:
+	match scene:
+		"test":
+			show(5,"Elias","IV    The Human Variable    ·    Newsroom    20:10","Nia","You had a test where Eastbank got nothing. Tell me the machine broke. Please.")
+			go("zero","Lay out the six bus tickets")
+		"zero":
+			show(5,"Elias","Priority trial    ·    Exchange guarantee requires six","Elias","I told myself the council would never switch it on. Saye knew what losing that insurance meant. Jo said to try living at the bottom of my list.")
+			offer("break","Move one bus to the school • break the guarantee","reply")
+			offer("obey","Run the signed allocation • abandon Eastbank","reply")
+		"reply":
+			show(6,"Elias","Corin Saye   ·   Emergency Director on speaker","Saye",("Which half of the repairs should we have gone without?" if has("break") else "Exactly what you signed. Don’t ask me to be ashamed alone.")+" I have your acceptance sheet. Pull your objection or I send it to every family.")
+			offer("own","Publish my signed test first • surrender anonymity","copy")
+			offer("hide","Call his bluff • keep the test out of print","copy")
+		"copy":
+			show(5,"Elias","The winter minutes    22:10","Nia","I was behind the tea urn. Adrian wrote down your question and Inez’s promise. Then you booked people like seats. Did you ever ask what Leon wanted?")
+			go("design","Open the tower’s emergency custody terms")
+		"design":
+			show(7,"Elias","Farewell studio    22:45    ·    Custody agreement","Elias   ·   thought","If the operator, records office and counsel jointly revoke my access, an independent examiner gets the attached file. They’ll want me locked out. They may read the terms first.")
+			offer("trial","Attach my failed test • seek suspension","prep")
+			offer("names","Attach the chain of command • seek a public hearing","prep")
+		"prep":
+			show(7,"Elias","Service landing    23:10","Lift attendant","Old broadcast platform’s coming out tonight. Lower catch deck’s still under it. Want it left there for the cables? I need your initials. Anyone on shift can read this.")
+			go("catch","Sign for the lower deck and inspect the side exit")
+		"catch":
+			show(7,"Elias","A second set of initials already fills the margin","Elias   ·   thought","Someone’s been down here before me. The lift is live. I can still choose who gets a second copy if they refuse to act.")
+			offer("editor","Trust Eva with the copy • risk publication","roof")
+			offer("union","Trust the union • protect names, risk delay","roof")
+
+
+func finish() -> void:
+	match scene:
+		"roof":
+			show(7,"Nia","V    Checkmate    ·    Farewell studio    23:41","Eva","Saye sent us the acceptance sheet. Elias signed the zero. And he used your father to bring us all here. The station goes dark at midnight. What can we prove?")
+			if has("cert"): offer("order","Name Saye from the certified order","crew")
+			if has("protect") or has("listen") or has("trace"): offer("voice","Report the instruction without the names","crew")
+			if has("ledger"): offer("edit","Confirm the redaction without disclosing addresses","crew")
+			offer("gap","Demand an open inquiry into the missing interval","crew")
+		"crew":
+			var loss := "Leon lost the shift. His boy waited up for him." if has("file") and has("porter") and not has("witness") else "Leon got home. Now the city wants him to testify."
+			show(4,"Mara","Transmission gallery    23:47","Mara",loss+" Elias just gave Saye a list of every operator who challenged him. He says he’ll release the home numbers next.")
+			go("pact","Bring the crew to confront him")
+		"pact":
+			show(7,"Nia","Maintenance platform    23:50","Ruth","He told me the same thing about your father’s callers. I checked. The numbers are real. He’s using their families to make us sign him out.")
+			go("threat")
+		"threat":
+			show(7,"Nia","The last group leaves the roof","Saye","He’s standing on the old stage. Drop it. They’ll call it a demolition accident. If he walks away he’ll do this to the next family.")
+			go("choice","Look to Adrian")
+		"choice":
+			show(6,"Adrian","Emergency console    23:53","Celia","I’ll clear the camera. Ruth’s on the switch. I want him dead too. Revoke his access before he sends that list.")
+			offer("joint","Countersign the lockout • send his attachment to review","switch")
+			offer("veto","Strike his attachment • block his plan and sign an empty lockout","switch")
+		"switch":
+			show(7,"Nia","23:56    ·    Mara shuts the gate","Adrian",("He wanted us to send that file. I stripped it out." if has("veto") else "All three signatures. He’s locked out.")+" Once that floor goes there’s nothing under him. Nia, look away.")
+			offer("warn","Shout a warning • betray the others","edge")
+			offer("stay","Take his phone away • leave him on the platform","edge")
+		"edge":
+			show(7,"Elias","The harbour below    23:58","Nia",("Elias! Move!" if has("warn") else "I hope you’re afraid.")+" Did you even know my dad?")
+			go("drop","Answer her")
+		"drop":
+			show(7,"Elias","Ruth’s hand closes on the switch","Elias","No. I knew my sister. And it didn’t make a difference.")
+			go("black","Hold her gaze")
+		"black":
+			show(-1,"Nia","A metal crash. Then only the wind.","Nia","Elias?   …   Oh God. Where’s the light? Somebody get a light down there.")
+			go("result")
+		"result":
+			show(5,"Nia","00:01    ·    Independent newsroom","Eva",verdict()+" "+("Saye’s signature is on air." if has("order") else ("We confirmed the diversion. The crew stay anonymous." if has("voice") else "The inquiry request is public.")))
+			go("credits","Leave Dad’s cassette running")
+		"credits":
+			show(-1,"","THE HUMAN VARIABLE     •     PART I","The Second Bell","Created by Siddhant Sarthak\nOriginal illustrations and score · OpenAI tools\nBuilt with Godot   /   Full licences in the main menu")
+			go("after","Finish credits")
+		"after":
+			show(7,"Elias","00:06    ·    Under the old broadcast stage","Elias   ·   thought","My wrist won’t close. The lower deck held. I needed them angry enough to sign together. "+("Adrian read the terms. He beat me." if has("veto") else "I didn’t know which of them would throw the switch."))
+			go("last","Check the second initials on the lift record")
+		"last":
+			show(-1,"","An incoming message   ·   The sender’s initials match","Unknown","You were supposed to die.")
+			go("end","Put the phone away")
+		"end":
+			show(-1,"","","","THE HUMAN VARIABLE WILL RETURN.")
+
+func verdict() -> String:
+	if has("joint") and has("trial"):
+		return "Their lockout delivered the test to the examiner. Renewal is frozen."
+	if has("editor") and has("trial") and (has("own") or has("cert")):
+		return "Eva’s copy and independent evidence stopped the renewal."
+	if has("joint"):
+		return "An examiner has the chain of command. Renewal goes ahead under review."
+	return "No independent challenge in time. At six the same rules go back into effect."
+

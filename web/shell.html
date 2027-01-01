@@ -39,9 +39,9 @@ a{color:#d1dcdc}
 <details><summary>Settings</summary>
 <label>Volume <input type="range" id="volume" min="0" max="1" step="0.05" value="0.7"></label>
 <label>Dialogue <input id="dialogue" type="range" min="0" max="1" step="0.05" value="0.9"></label>
-<label>Reduced camera motion <input type="checkbox" id="motion"></label></details>
+<label>Reduced camera motion <input type="checkbox" id="motion"></label><label>Larger text <input type="checkbox" id="large"></label></details>
 <details><summary>Controls and requirements</summary>
-<p>WASD to move · Mouse to look · Shift to run · E to interact<br>Space skips a scene · Esc releases the cursor · Click to resume</p>
+<p>Choose with the mouse or number keys. Tab and Enter also work.<br>Escape pauses. Each scene waits for your input.</p>
 <p>Desktop Chrome or Firefox · WebGL 2 · WebAssembly · Keyboard and mouse</p>
 <p>Decisions save automatically. Chapter Replay keeps your campaign separate.</p></details>
 <details><summary>Credits</summary>
@@ -54,7 +54,8 @@ a{color:#d1dcdc}
 const canvas=document.querySelector('canvas'), start=document.querySelector('#start'), cover=document.querySelector('main'),
  meter=document.querySelector('progress'), notice=document.querySelector('#notice'), full=document.querySelector('#full')
 window.terraceActive=false
-window.inRelay=false
+window.bellMode=location.search!=='?archive'
+window.inRelay=window.bellMode
 const music=document.querySelector('#music'), theme=new Audio('theme.mp3')
 theme.loop=true
 theme.preload='none'
@@ -66,7 +67,7 @@ music.onclick=async()=>{
 }
 const resume=document.querySelector('#continueGame'), replay=document.querySelector('#replay')
 const volume=document.querySelector('#volume'), motion=document.querySelector('#motion')
-const key='thv.director.campaign'
+const key=window.bellMode?'thv.bell.1.':'thv.director.campaign'
 window.storageWarning=''
 function read(name){
  try{return localStorage.getItem(name)||''}
@@ -91,6 +92,10 @@ motion.checked=read('thv.motion')==='true'
 volume.oninput=()=>{write('thv.volume',volume.value);theme.volume=Number(volume.value)*0.55}
 cover.classList.toggle('still',motion.checked)
 motion.onchange=()=>{cover.classList.toggle('still',motion.checked);write('thv.motion',String(motion.checked))}
+const big=document.querySelector('#large')
+big.checked=read('thv.large')==='true'
+big.onchange=()=>write('thv.large',big.checked)
+window.addEventListener('keydown',e=>{if(window.bellMode && e.code==='Escape'){theme.pause();pause()}})
 window.menuAction=''
 window.menuReady=(slot,completed,warning,cursorNeeded)=>{
  window.resumeNeedsCursor=cursorNeeded
@@ -163,7 +168,12 @@ window.terraceReady=()=>{
   window.menuAction=action
   window.terraceActive=true
   cover.hidden=true
-  theme.pause()
+  if(window.bellMode){
+   theme.volume=Number(volume.value)*0.36
+   theme.play().catch(()=>{})
+   canvas.dispatchEvent(new MouseEvent("mousedown",{button:0,bubbles:true}))
+   canvas.dispatchEvent(new MouseEvent("mouseup",{button:0,bubbles:true}))
+  }else theme.pause()
   canvas.focus()
   if(!window.inRelay){
    grab()
