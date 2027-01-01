@@ -107,6 +107,7 @@ func _ready() -> void:
 			player.figure.hide()
 			$Vesper.environment.ambient_light_energy = 0.32
 			$Vesper.environment.ambient_light_color = Color("9baebd")
+			bell.apply_quality()
 			bell.load_slot()
 			comic.hide()
 			hud.hide()

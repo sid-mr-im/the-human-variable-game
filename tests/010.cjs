@@ -14,8 +14,19 @@ p.on('pageerror',e=>console.log('ERROR',e.message))
 p.on('console',m=>{if(m.type()==='error'||/error|fail/i.test(m.text()))console.log(m.text().slice(0,180))})
 p.on('response',r=>{if(r.status()>=400)console.log(r.status(),r.url())})
 const shot=async n=>p.screenshot({path:dir+name+n+'.png'})
-await p.addInitScript(()=>{
+await p.addInitScript(record=>{
+window.recordMix=record
 window.deltas=[]
+window.rooms=[]
+window.targets={}
+const viewport=WebGL2RenderingContext.prototype.viewport
+WebGL2RenderingContext.prototype.viewport=function(x,y,width,height){
+ if(window.bellQA && ['walk','mara','press','adrian','before_booth'].includes(bellQA[0])){
+  const key=width+'x'+height
+  targets[key]=(targets[key]||0)+1
+ }
+ return viewport.call(this,x,y,width,height)
+}
 window.stalls=[]
 window.scoreEvents=[]
 for(const name of ['play','pause','seeking','waiting','ended'])document.addEventListener(name,e=>{if(e.target instanceof HTMLMediaElement)scoreEvents.push([name,e.target.currentTime])},true)
@@ -25,7 +36,7 @@ window.tracks=[]
 AudioNode.prototype.connect=function(node,...args){
  if(node instanceof AudioDestinationNode){
   const ctx=this.context
-  if(window.MediaRecorder && !ctx.tap){
+  if(window.recordMix && window.MediaRecorder && !ctx.tap){
     ctx.tap=ctx.createMediaStreamDestination()
     const rec=new MediaRecorder(ctx.tap.stream),parts=[]
     tracks.push({rec,parts,time:Date.now()})
@@ -41,9 +52,9 @@ AudioNode.prototype.connect=function(node,...args){
  return orig.call(this,node,...args)
 }
 let prev=0
-function tick(t){if(prev)window.deltas.push(t-prev);if(prev && t-prev>100 && window.bellQA)stalls.push([window.bellQA[0],Math.round(t-prev)]);prev=t;requestAnimationFrame(tick)}
+function tick(t){if(prev)window.deltas.push(t-prev);if(prev && window.bellQA && ['walk','mara','press','adrian','before_booth'].includes(bellQA[0]))rooms.push(t-prev);if(prev && t-prev>100 && window.bellQA)stalls.push([window.bellQA[0],Math.round(t-prev)]);prev=t;requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
-})
+},capture)
 if(ff)await p.addInitScript(()=>localStorage.setItem("thv.economy","true"))
 let start=Date.now()
 await p.goto((process.env.BELL_URL || 'http://127.0.0.1:8072/')+'?qa')
@@ -103,6 +114,10 @@ for(let i=0;i<110;i++){
  }
 }
 console.log("paths",single,multi)
+console.log('rooms',await p.evaluate(()=>{
+ rooms.sort((x,y)=>x-y)
+ return [targets,rooms.length,rooms[Math.floor(rooms.length*.95)],rooms.at(-1)]
+}))
 console.log("stalls",await p.evaluate(()=>stalls))
 console.log("sound",await p.evaluate(()=>[mixes.length,scoreEvents,deltas.filter(t=>t>50).length,Math.max(...deltas.slice(-50000))]))
 console.log('run',Date.now()-start,await p.evaluate(()=>{let a=deltas.sort((x,y)=>x-y);return [a[a.length>>1],a[Math.floor(a.length*.95)],theme.currentTime,theme.paused,window.bellQA]}))

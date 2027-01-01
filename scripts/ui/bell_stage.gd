@@ -141,9 +141,14 @@ func load_slot() -> void:
 		warning = "Damaged save. No valid checkpoint."
 	JavaScriptBridge.eval("window.menuReady(%d,%s,%s,true)"%[slot,str(slot>=0),JSON.stringify(warning)],true)
 
+func apply_quality() -> void:
+	var scale_3d := 0.75 if JavaScriptBridge.eval("document.querySelector('#economy').checked",true) else 1.0
+	if not is_equal_approx(get_viewport().scaling_3d_scale,scale_3d):
+		get_viewport().scaling_3d_scale = scale_3d
+
 func launch(action: String) -> void:
 	manual = JavaScriptBridge.eval("holdLines.checked",true)
-	get_viewport().scaling_3d_scale = 0.75 if JavaScriptBridge.eval("document.querySelector('#economy').checked",true) else 1.0
+	apply_quality()
 	reduced = JavaScriptBridge.eval("motion.checked",true)
 	large = JavaScriptBridge.eval("document.querySelector('#large').checked",true)
 	text.add_theme_font_size_override("font_size",40 if large else 34)
