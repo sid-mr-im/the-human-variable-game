@@ -51,6 +51,7 @@ await p.waitForSelector('#start',{timeout:100000})
 console.log('cold',Date.now()-start,await p.evaluate(()=>performance.getEntriesByType('resource').reduce((a,b)=>a+b.transferSize,0)))
 await shot('menu')
 await p.evaluate(()=>{for(const n of ['play','pause','waiting','seeking','ended'])theme.addEventListener(n,()=>scoreEvents.push([n,theme.currentTime]))})
+console.log('startOffset',Date.now()-epoch)
 await p.click('#start')
 await wait(1300)
 await p.evaluate(()=>{deltas.length=0;stalls.length=0})
@@ -110,6 +111,7 @@ if(capture){
  rec.onstop=()=>{const f=new FileReader();f.onload=()=>resolve([time,f.result.split(',')[1]]);f.readAsDataURL(new Blob(parts))}
  rec.stop()
  }))))
+ fs.writeFileSync(dir+'tracks.json',JSON.stringify({end:Date.now()-epoch,tracks:files.map(([t],i)=>'mix'+i+'-'+(t-epoch)+'.webm')}))
  console.log("mixes",files.map(([t,d])=>[t-epoch,d.length]))
  files.forEach(([t,data],i)=>require('fs').writeFileSync(dir+'mix'+i+'-'+(t-epoch)+'.webm',Buffer.from(data,'base64')))
 }
@@ -140,6 +142,6 @@ await p.click('#continueGame')
 await wait(1000)
 console.log('backup',await p.evaluate(()=>bellQA))
 if(!await p.evaluate(()=>bellQA[0]==='last'))throw Error('Expected backup at last scene')
-if(movie){await p.close(); await movie.saveAs(dir+'operation.webm')}
+if(movie){await p.close(); await movie.saveAs(dir+'playthrough.webm')}
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

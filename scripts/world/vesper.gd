@@ -141,4 +141,15 @@ func _viaduct() -> void:
 func _process(delta: float) -> void:
 	train.position.x = wrapf(train.position.x+delta*7.5, -182, 144)
 
-
+# Terrace only. Keep the separate finale's sky and light cues independent.
+func evening(t: float) -> void:
+	var dusk := smoothstep(0.0,1.0,t)
+	sunlight.light_energy = lerpf(2.05,0.64,dusk)
+	sunlight.light_color = Color("ffbe89").lerp(Color("fb875d"),dusk)
+	environment.fog_density = lerpf(0.00112,0.0021,dusk)
+	environment.fog_light_color = Color("cdafa2").lerp(Color("766678"),dusk)
+	environment.ambient_light_energy = lerpf(0.61,0.4,dusk)
+	var sky := environment.sky.sky_material as ShaderMaterial
+	var blend := snappedf(0.63*dusk,0.025)
+	if sky.get_shader_parameter("night")!=blend:
+		sky.set_shader_parameter("night",blend)

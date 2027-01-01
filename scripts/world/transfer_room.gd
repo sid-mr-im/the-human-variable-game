@@ -74,7 +74,7 @@ func setup(operation: Session, finishes: RefCounted) -> void:
 	else:
 		_gallery()
 	_station("decision",decision_point,"Speak to Leon" if mara else "Speak to Inez")
-	colleague = _person(LEON if mara else INEZ,decision_point + Vector3(0.38,0,-0.68),1.81 if mara else 1.67)
+	colleague = _person(LEON if mara else INEZ,decision_point + Vector3(0.38,0,-0.68),1.78 if mara else 1.62)
 	colleague.rotation.y = -0.24
 	nameplate = _sign(self,Vector3(0.85,2.05,-2.13),"LEON" if mara else "INEZ",Color.WHITE)
 
@@ -166,7 +166,7 @@ func _shell() -> void:
 	key.spot_range = 6.8
 	key.shadow_enabled = true
 	key.light_color = Color("fff0d3")
-	key.light_energy = 0.72
+	key.light_energy = 0.72 if mara else 1.24
 	key.position.x = -1.86
 	key.look_at(Vector3(0.8,1.38,-2.1))
 	var rim := OmniLight3D.new()
@@ -212,6 +212,10 @@ func _workstation(pos: Vector3) -> void:
 	for i in 3:
 		var sheet := F.box(self,pos+Vector3(0.49,0.86+i*0.004,0.23),Vector3(0.22,0.004,0.31),paper)
 		sheet.rotation.y = 0.15*i
+		if counsel and i==2:
+			for k in 10:
+				F.box(sheet,Vector3(0,0.003,0.105-k*0.019),Vector3(0.155,0.001,0.004),black)
+			F.box(sheet,Vector3(-0.07,0.006,-0.02),Vector3(0.008,0.007,0.175),trim)
 	if pos.x < 0 and not counsel:
 		F.bevel(self,pos+Vector3(0.24,0.88,0.31),Vector3(0.12,0.03,0.21),black)
 		F.box(self,pos+Vector3(0.24,0.9,0.31),Vector3(0.1,0.01,0.18),blue if not session.mail().is_empty() else steel)
@@ -238,7 +242,6 @@ func _archive() -> void:
 					labels.append(Transform3D(Basis.from_scale(Vector3(0.09,0.02,0.005)),p+Vector3(0,y-0.055,0.07)))
 			_sign(self,origin+Vector3(0,2.51,0.9),"%d%s   /   SOUND" % [5+row,"A" if side<0 else "B"],Color.WHITE)
 	F.batch(self,sleeves,paper)
-	_flush()
 	F.batch(self,stripes,F.finish("9b3825"))
 	F.batch(self,labels,black)
 	for side in [-1,1]:
@@ -250,6 +253,7 @@ func _archive() -> void:
 					var h := 0.27+0.043*((i+j+int(-z))%4)
 					var p := rack+Vector3(-side*0.034,h/2+0.02,(j-1)*0.51)
 					_carton(p,h,side,i+j)
+	_flush()
 	trolley = Node3D.new()
 	add_child(trolley)
 	trolley.position = Vector3(-0.76,0,-2.1)
@@ -283,8 +287,17 @@ func _archive() -> void:
 
 
 func _gallery() -> void:
+	_newsdesk()
 	for side in [-1,1]:
-		_solid(Vector3(side*3.1,1.65,-3.65),Vector3(3.8,3.3,0.25),wood)
+		var pane := F.finish("93b3bc",0.22)
+		pane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pane.roughness = 0.16
+		pane.albedo_color.a = 0.21
+		_solid(Vector3(side*3.1,1.65,-3.65),Vector3(3.8,3.3,0.25),pane)
+		for h in [0.56,2.97]:
+			F.box(self,Vector3(side*3.1,h,-3.66),Vector3(3.8,1.12 if h<1 else 0.66,0.27),black)
+		for j in 4:
+			F.box(self,Vector3(side*(1.4+j*1.08),1.89,-3.52),Vector3(0.04,1.56,0.055),steel)
 	_solid(Vector3(0,2.88,-3.65),Vector3(2.4,0.84,0.25),black)
 	door = AnimatableBody3D.new()
 	door.position = Vector3(0,0,-3.65)
@@ -295,10 +308,10 @@ func _gallery() -> void:
 	F.box(door,Vector3(0,0.12,0.08),Vector3(2.29,0.05,0.02),amber)
 	for side in [-1,1]:
 		F.box(self,Vector3(side*1.26,1.62,-3.48),Vector3(0.13,3.24,0.1),steel)
-		F.box(self,Vector3(side*3.28,1.78,-3.48),Vector3(2.62,1.56,0.08),black)
-		_sign(self,Vector3(side*3.28,2.25,-3.42),"VESPER   /   NEWSROOM" if side<0 else "ACCESS   /   PRESS",Color.WHITE)
+		F.box(self,Vector3(side*3.28,1.78,-5.92),Vector3(2.62,1.56,0.08),black)
+		_sign(self,Vector3(side*3.28,2.25,-5.86),"VESPER   /   NEWSROOM" if side<0 else "ACCESS   /   PRESS",Color.WHITE)
 		for i in 3:
-			F.box(self,Vector3(side*3.28,1.96-0.27*i,-3.41),Vector3(1.96-0.25*i,0.05,0.04),blue if i==0 else steel)
+			F.box(self,Vector3(side*3.28,1.96-0.27*i,-5.85),Vector3(1.96-0.25*i,0.05,0.04),blue if i==0 else steel)
 	F.solid(door,Vector3.UP*1.21,Vector3(2.38,2.42,0.13))
 	_sign(door,Vector3(0,1.56,0.08),"LISTENING   /   04",Color.WHITE)
 	_station("door",Vector3(0,0,-3.65),"Slide booth door")
@@ -335,6 +348,7 @@ func _deck(pos: Vector3) -> void:
 		deck.add_child(reel)
 		reel.position = Vector3(side*0.41,1.42,-0.012)
 		F.pillar(reel,Vector3.ZERO,0.265,0.265,0.056,black).rotation.x = PI/2
+		F.pillar(reel,Vector3(0,0,0.064),0.052,0.052,0.048,trim).rotation.x = PI/2
 		for i in 3:
 			var spoke := F.box(reel,Vector3(0,0,0.04),Vector3(0.49,0.046,0.02),steel)
 			spoke.rotation.z = i*PI/3
@@ -347,9 +361,23 @@ func _deck(pos: Vector3) -> void:
 		ribbon.rotation.z = side*0.57
 	F.box(deck,Vector3(0,1.16,0.067),Vector3(0.4,0.016,0.01),black)
 	F.box(deck,Vector3(0,1.16,0.075),Vector3(0.018,0.038,0.005),white)
+	for i in 2:
+		var cable := Curve3D.new()
+		var x := 0.54+i*0.096
+		cable.add_point(Vector3(x,1.11,0.01),Vector3.ZERO,Vector3(0.03,0,0.42))
+		cable.add_point(Vector3(0.89,0.96,0.16+i*0.07),Vector3(-0.16,0,0.19),Vector3(0.22,0,-0.19))
+		cable.add_point(Vector3(0.82,0.96,-0.43))
+		var samples := cable.tessellate(3,6)
+		for j in samples.size()-1:
+			var a := samples[j]
+			var b := samples[j+1]
+			var segment := F.box(deck,(a+b)*0.5,Vector3(0.014,0.014,a.distance_to(b)+0.004),black)
+			segment.basis = Basis.looking_at(b-a)
+		F.pillar(deck,Vector3(x,1.11,0.032),0.021,0.021,0.055,trim).rotation.x = PI/2
 	lamp = OmniLight3D.new()
 	deck.add_child(lamp)
-	lamp.position = Vector3(0,1.54,0.42)
+	lamp.position = Vector3(-0.7,1.88,0.62)
+	lamp.light_specular = 0.12
 	lamp.omni_range = 2.6
 	lamp.light_color = Color("ffcb74")
 	lamp.light_energy = 0.32
@@ -462,3 +490,32 @@ func _flush() -> void:
 	for mat: Material in runs:
 		F.batch(self,runs[mat],mat)
 	runs.clear()
+
+
+
+func _newsdesk() -> void:
+	var counter := Vector3(1.47,0,-1.65)
+	_solid(counter+Vector3.UP*0.44,Vector3(1.52,0.88,0.48),black)
+	F.bevel(self,counter+Vector3.UP*0.9,Vector3(1.56,0.05,0.51),wood)
+	F.box(self,counter+Vector3(0,0.81,0.249),Vector3(1.5,0.012,0.02),amber)
+	for j in 4:
+		var card := F.box(self,counter+Vector3(-0.48+0.012*j,0.93+j*0.004,0.045),Vector3(0.24,0.004,0.18),paper)
+		card.rotation.y = 0.04*j
+		F.box(card,Vector3(0.056,0.004,0),Vector3(0.065,0.002,0.08),steel)
+	var screen := F.bevel(self,counter+Vector3(0.28,1.09,0.04),Vector3(0.53,0.34,0.04),black)
+	screen.rotation.y = -0.41
+	F.box(screen,Vector3(0,0.0,-0.022),Vector3(0.47,0.29,0.008),blue)
+	for i in 7:
+		F.box(screen,Vector3(0,0.085-i*0.01,0.021),Vector3(0.33,0.003,0.002),steel)
+	for side in [-1,1]:
+		var bench := Vector3(side*3.35,0.84,-5.5)
+		F.box(self,bench,Vector3(2.68,0.075,0.86),wood)
+		for j in [-1,1]:
+			F.box(self,bench+Vector3(j*1.16,-0.42,0),Vector3(0.09,0.84,0.74),black)
+			var tv := bench+Vector3(j*0.65,0.32,0)
+			F.box(self,tv,Vector3(0.87,0.52,0.07),black)
+			for bar in 9:
+				var level := 0.08+0.26*absf(sin(4.0*bar+j))
+				F.box(self,tv+Vector3(-0.32+bar*0.08,level*0.5-0.18,0.04),Vector3(0.05,level,0.01),blue if bar<7 else amber)
+		F.box(self,bench+Vector3(0,1.86,0),Vector3(0.79,0.14,0.1),black)
+		_sign(self,bench+Vector3(0,1.86,0.06),"ON AIR" if side<0 else "STANDBY",Color("ff9159"))

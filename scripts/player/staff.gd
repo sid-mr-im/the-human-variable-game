@@ -57,37 +57,44 @@ func setup(asset: PackedScene, height: float) -> void:
 			previous = pivot
 	skeleton.reset_bone_poses()
 	if not meshes.has(source):
-		meshes[source] = _skin(source)
+		meshes[source] = _skin(source,role)
 	part.mesh = meshes[source]
 	var cloth := source.surface_get_material(0).duplicate() as StandardMaterial3D
-	cloth.albedo_color = Color({"inez":"89a082","leon":"ded4be","mara":"a8b6ca","nia":"edab88","adrian":"c3bdb9"}.get(role,"ffffff"))
+	cloth.vertex_color_use_as_albedo = true
+	cloth.vertex_color_is_srgb = true
 	part.material_override = cloth
 	part.skin = skin
 	part.skeleton = part.get_path_to(skeleton)
+	# The other scans already carry a folder, a register or a microphone.
+	if role not in ["leon","adrian"]: return
 	# Anchor work to the moving forearm, in the source's centred coordinates.
 	var grip := BoneAttachment3D.new()
 	skeleton.add_child(grip)
-	grip.bone_idx = 6 if role in ["leon","adrian"] else 4
-	var anchor := Vector3(-0.033,0.075,0.226) if role=="leon" else Vector3(0,-0.294,0.096)
-	if role=="mara": anchor = Vector3(0,-0.226,0.17)
-	if role=="inez": anchor = Vector3(0,-0.074,0.15)
-	var file := F.bevel(grip,anchor,Vector3(0.18,0.012,0.24) if role!="nia" else Vector3(0.08,0.012,0.15),F.finish("73412a" if role=="adrian" else "243030"))
+	grip.bone_idx = 6
+	var anchor := Vector3(-0.033,0.092,0.205) if role=="leon" else Vector3(0,-0.294,0.096)
+	var file := F.bevel(grip,anchor,Vector3(0.18,0.012,0.24),F.finish("73412a" if role=="adrian" else "243030"))
 	file.rotation.x = 0.28 if role=="leon" else 1.07
-	if role!="nia":
-		F.box(file,Vector3.UP*0.009,Vector3(0.165,0.005,0.222),F.finish("d7c9ae"))
-		for line in 5:
-			F.box(file,Vector3(-0.01,0.012,0.07-line*0.024),Vector3(0.107,0.001,0.005),F.finish("564841"))
+	F.box(file,Vector3.UP*0.009,Vector3(0.165,0.005,0.222),F.finish("d7c9ae"))
+	for line in 5:
+		F.box(file,Vector3(-0.01,0.012,0.07-line*0.024),Vector3(0.107,0.001,0.005),F.finish("564841"))
 
 
-static func _skin(source: ArrayMesh) -> ArrayMesh:
+static func _skin(source: ArrayMesh, id: String) -> ArrayMesh:
 	var arrays := source.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var bones := PackedInt32Array()
 	var weights := PackedFloat32Array()
 	bones.resize(vertices.size()*4)
 	weights.resize(vertices.size()*4)
+	var colors := PackedColorArray()
+	colors.resize(vertices.size())
+	var fabric := Color({"inez":"73906c","leon":"dad1bc","mara":"94a2bd","nia":"ee925d","adrian":"aba6a0"}.get(id,"ffffff"))
+	var face := Color({"nia":"ae7256","adrian":"ac8068","mara":"d3a488","inez":"ecc6ac"}.get(id,"fff4e9"))
 	for i in vertices.size():
 		var pos := vertices[i]
+		var bare := maxf(smoothstep(0.5,0.62,pos.y),smoothstep(0.145,0.212,absf(pos.x))*(1.0-smoothstep(0.17,0.3,pos.y)))
+		colors[i] = fabric.lerp(face,bare)
+		if id=="adrian": colors[i] = colors[i].lerp(Color("655d5a"),smoothstep(0.813,0.863,pos.y))
 		var upper := smoothstep(-0.12,0.38,pos.y)
 		var head := smoothstep(0.58,0.73,pos.y)*(1.0-smoothstep(0.125,0.205,absf(pos.x)))
 		bones[4*i+1] = 1
@@ -105,6 +112,7 @@ static func _skin(source: ArrayMesh) -> ArrayMesh:
 			weights[4*i+1] *= 1.0-arm
 			weights[4*i+2] = arm*(1.0-elbow)
 			weights[4*i+3] = arm*elbow
+	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_BONES] = bones
 	arrays[Mesh.ARRAY_WEIGHTS] = weights
 	var posed := ArrayMesh.new()
@@ -125,10 +133,10 @@ func _process(delta: float) -> void:
 		var pose: Vector3 = tracks[i][int(f)].lerp(tracks[i][int(f)+1],f-floorf(f))
 		pose *= speaking*0.55
 		if (i>=2)==(role in ["leon","adrian"]):
-			var bend := 0.17 if role in ["leon","inez","mara"] else 0.45
+			var bend := float({"mara":0.32,"leon":0.14,"inez":0.25,"nia":0.04}.get(role,0.42))
 			pose.x -= bend*(0.56+0.44*focus)+0.042*sin(elapsed*2.4+i)
 		skeleton.set_bone_pose_rotation(i+3,Quaternion.from_euler(pose))
-	var wanted := Vector2(0.22*focus+0.018*sin(elapsed*0.6),0.047*sin(elapsed*0.79))
+	var wanted := Vector2(0.31*focus+0.018*sin(elapsed*0.6),0.047*sin(elapsed*0.79))
 	if attentive:
 		var direction := to_local(aim)-Vector3.UP*1.56
 		wanted.y = clampf(atan2(direction.x,direction.z),-0.28,0.28)

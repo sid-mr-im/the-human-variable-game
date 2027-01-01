@@ -29,7 +29,7 @@ void sky() {
 	float shade = smoothstep(0.015,0.017,distance(EYEDIR,moon_dir+vec3(0.011,0.0,0.0)));
 	midnight += vec3(0.11,0.16,0.24)*exp(-radius*19.0);
 	midnight += vec3(0.12,0.16,0.2)*cloud*exp(-radius*3.0);
-	midnight += vec3(1.4,1.55,1.7)*moon*shade;
+	midnight += vec3(1.4,1.55,1.7)*moon*shade*smoothstep(0.7,0.94,night);
 	vec2 grid = vec2(atan(EYEDIR.x,-EYEDIR.z),altitude)*65.0;
 	vec2 cell = floor(grid);
 	vec2 seed = fract(sin(vec2(dot(cell,vec2(47.3,17.7)),dot(cell,vec2(21.8,91.4))))*43758.54);
@@ -37,4 +37,5 @@ void sky() {
 	float star = (1.0-smoothstep(0.035,0.095,point))*step(0.91,seed.x);
 	midnight += vec3(0.54,0.65,0.85)*star*smoothstep(0.04,0.2,altitude)*(1.0-moon)*(1.0-cloud*0.85);
 	COLOR = mix(daylight,midnight,night);
+	COLOR *= 1.0-0.75*smoothstep(0.22,0.7,night)*exp(-dist*10.0);
 }

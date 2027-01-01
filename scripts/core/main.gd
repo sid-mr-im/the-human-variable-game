@@ -148,6 +148,8 @@ func _process(delta: float) -> void:
 			player.enabled = captured and mode == Mode.WALK
 	sound.update(delta,player.get_real_velocity().length() if player.enabled else 0.0,mode==Mode.RELAY or mode==Mode.CUT or mode==Mode.FINALE)
 	elapsed += delta
+	if not room and mode in [Mode.OPENING,Mode.WALK] and $Vesper.visible:
+		$Vesper.evening(clampf((elapsed-Prologue.PRESENT)/160.0,0,1))
 	if mode == Mode.FINALE:
 		_frame_finale()
 		return
@@ -774,9 +776,9 @@ func _bell_view(scene: String, instant: bool) -> void:
 	$Vesper.hide()
 	player.figure.hide()
 	opening.make_current()
-	var shoulder := -1.0 if scene in ["press","before_booth","walk"] else 1.0
+	var shoulder := -1.0 if scene in ["adrian","walk"] else 1.0
 	eye_level = float({"press":1.52,"before_booth":1.52,"mara":1.61,"adrian":1.69,"walk":1.67}.get(scene,1.58))
-	var start := Vector3(shoulder*1.48,eye_level+0.27,5.32)
+	var start := Vector3(shoulder*1.85,eye_level+0.18,4.79)
 	var end := Vector3(0,eye_level+0.02,3.8)
 	var target := end+Vector3(0,-0.784,-6)
 	if scene in ["before_booth","mara","press","adrian","walk","lists","pay"]:
@@ -919,7 +921,7 @@ func _finish_reach(id: String) -> void:
 	var targets := {"ask_leon":Vector3(0.86,1.32,-2.13),"ask_inez":Vector3(0.86,1.29,-2.13),
 		"inspect_tag":Vector3(-0.76,0.75,-1.68),"inspect_rights":Vector3(3.76,1.35,1.7),
 		"open_booth":Vector3(0,1.26,-3.65),"start_deck":Vector3(0,1.17,-5.95),
-		"inspect_case":Vector3(-3.8,0.9,1.7),"inspect_booking":Vector3(0,1.4,-2.4)}
+		"inspect_case":Vector3(-3.45,0.9,1.86),"inspect_booking":Vector3(0,1.4,-2.4)}
 	if not targets.has(id):
 		bell.resolve(id)
 		return
