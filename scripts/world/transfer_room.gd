@@ -543,3 +543,44 @@ func _newsdesk() -> void:
 				F.box(self,tv+Vector3(-0.32+bar*0.08,level*0.5-0.18,0.04),Vector3(0.05,level,0.01),blue if bar<7 else amber)
 		F.box(self,bench+Vector3(0,1.86,0),Vector3(0.79,0.14,0.1),black)
 		_sign(self,bench+Vector3(0,1.86,0.06),"ON AIR" if side<0 else "STANDBY",Color("ff9159"))
+
+# Diegetic desks shared between the public inspection and receiving sides.
+var field_desks := {}
+var viewing_glass: Sprite3D
+var cart_motion: Tween
+
+func dress_for(state: RefCounted, instant: bool) -> void:
+	if not counsel:
+		if field_desks.is_empty():
+			for side: int in [-1,1]:
+				var p := Vector3(side*3.45,0,4.0)
+				_solid(p+Vector3.UP*0.44,Vector3(0.8,0.88,1.44),black)
+				F.bevel(self,p+Vector3.UP*0.9,Vector3(0.88,0.06,1.5),wood)
+				var board := F.box(self,p+Vector3(side*0.33,1.22,0),Vector3(0.04,0.57,1.34),black)
+				var tag := _sign(board,Vector3(-side*0.025,0,0),"",Color("ffeecc"))
+				tag.rotation.y = -side*PI/2
+				tag.pixel_size = 0.00138
+				field_desks[side] = tag
+				for i in 5:
+					F.box(self,p+Vector3(-side*0.06,0.94+i*0.005,0.16+i*0.01),Vector3(0.31,0.005,0.23),paper)
+				F.pillar(self,p+Vector3(0,1.04,-0.32),0.066,0.033,0.21,trim)
+		field_desks[-1].text = {"floor":"PUBLIC FILING","cart":"WEIGHT EXCEPTIONS","press":"WRITTEN REQUESTS"}.get(state.area,"")
+		field_desks[1].text = {"floor":"UNION COPIES","cart":"DISPATCH STAMP","press":"RECORDS HATCH"}.get(state.area,"")
+	if not mara: return
+	if not viewing_glass:
+		viewing_glass = Sprite3D.new()
+		add_child(viewing_glass)
+		viewing_glass.texture = preload("res://scripts/ui/field_film.gd").panel(4)
+		viewing_glass.pixel_size = 3.4/viewing_glass.texture.get_width()
+		viewing_glass.position = Vector3(0,1.69,6.69)
+		viewing_glass.rotation.y = PI
+		_sign(self,Vector3(0,2.83,6.62),"RECEIVING WINDOW",Color.WHITE).rotation.y = PI
+	viewing_glass.visible = state.area=="floor"
+	if cart_motion: cart_motion.kill()
+	trolley.position.z = -2.1
+	if state.area=="cart" and not instant:
+		trolley.position.z = -3.82
+		cart_motion = trolley.create_tween()
+		cart_motion.set_parallel()
+		cart_motion.tween_property(trolley,"position:z",-2.1,1.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		cart_motion.tween_method(roll_cart,0.0,0.66,1.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

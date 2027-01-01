@@ -32,9 +32,8 @@ var warning := ""
 var elapsed := 0.0
 var last_hit := -1000
 var chapters := false
-var busy := false
-var after := ""
-var lines: Array = []
+var page := 0
+var inspecting := false
 
 func _label(label: Label, top: float, bottom: float, font: int, color: String) -> void:
 	add_child(label)
@@ -157,7 +156,11 @@ func _say(message: String) -> void:
 
 func _enter(instant: bool) -> void:
 	nearby = ""
+	var meta: Array = Field.AREAS[run.area]
+	location.text = "%s    /    %s      %s    ·    %s"%[meta[0],meta[1],meta[2],Field.CHAPTERS[meta[3]]]+warning+("   ·   Replay" if replay else "")
+	prompt.text = ""
 	yaw = 0.0
+	inspecting = false
 	pitch = -0.16
 	if interior:
 		interior.hide()
@@ -171,9 +174,11 @@ func _enter(instant: bool) -> void:
 	notes.hide()
 	_cursor(false)
 	var set_id: String = {"cart":"mara","press":"press","law":"adrian","floor":"walk"}.get(run.area,"")
-	game._bell_view(set_id,reduced or instant)
+	game._bell_view(set_id,reduced or instant or run.actor()=="Elias")
+	if game.room: game.room.dress_for(run,reduced or instant)
 	game.player.global_position = Vector3(0,0.02,3.8)
 	game.player.velocity = Vector3.ZERO
+	game.player.figure.rotation.y = 0
 	if set_id=="":
 		if not rooms.has(run.area):
 			var room := Interior.new()
@@ -226,9 +231,15 @@ func _input(event: InputEvent) -> void:
 		notes.visible = not notes.visible
 		curtain.visible = notes.visible
 		_cursor(notes.visible)
-		if notes.visible: _notebook()
+		if notes.visible:
+			page = 0
+			_notebook()
 		return
-	if notes.visible: return
+	if notes.visible:
+		if key in [KEY_LEFT,KEY_RIGHT]:
+			page = maxi(0,page+(1 if key==KEY_LEFT else -1))
+			_notebook()
+		return
 	if key==KEY_E and Time.get_ticks_msec()-last_hit>270:
 		last_hit = Time.get_ticks_msec()
 		_interact()
@@ -238,8 +249,10 @@ func _moving_camera() -> bool:
 
 func _notebook() -> void:
 	var known: Array = run.receipts.get(run.actor(),[])
-	notes.text = run.actor()+"    /    Field notes     •     N to close\n\n"
-	for item: Array in known.slice(-4):
+	page = mini(page,maxi(0,(known.size()-1)/3))
+	notes.text = run.actor()+"    /    Field notes     •     ← Older     Newer →     N to close\n\n"
+	var end := known.size()-page*3
+	for item: Array in known.slice(maxi(0,end-3),end):
 		notes.text += item[0]+"\n"+item[1].get_slice("|",1)+"\n\n"
 	if known.is_empty(): notes.text += run.arrival.get_slice("|",1)
 
@@ -260,6 +273,15 @@ func _interact() -> void:
 		_say(run.line)
 		if id in ["phone","nia"]: sound.cue("phone")
 		if id=="inspect_tag": game.room.reveal_spool(true,reduced)
+		if run.actor()!="Elias" and id not in ["open_booth"]:
+			var look: Vector3 = site.at+Vector3.UP*(1.52 if id in ["inez","ask_leon"] else 0.99)
+			var cam: Camera3D = game.opening
+			var aim := cam.global_transform.looking_at(look)
+			yaw = aim.basis.get_euler().y
+			pitch = clampf(aim.basis.get_euler().x,-0.83,0.37)
+			inspecting = true
+			game.bell_move = game.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+			game.bell_move.tween_property(cam,"global_transform",aim,0.01 if reduced else 0.33).set_trans(Tween.TRANS_SINE)
 		if id=="open_booth": game.room.open_door()
 		if id=="listen":
 			game.room.playback = true
@@ -269,7 +291,7 @@ func _process(delta: float) -> void:
 	if not visible: return
 	if qa: _report()
 	if notes.visible: return
-	if not manual: hold -= delta
+	if not manual and not _moving_camera(): hold -= delta
 	if not film.is_empty():
 		skip = skip+delta if Input.is_key_pressed(KEY_K) else 0.0
 		if skip>0.65 and run.area!="end":
@@ -288,6 +310,9 @@ func _physics_process(dt: float) -> void:
 	var move := Input.get_vector("left","right","forward","back")
 	yaw -= Input.get_axis("ui_left","ui_right")*dt*1.9
 	pitch = clampf(pitch+Input.get_axis("ui_down","ui_up")*dt,-0.93,0.45)
+	if inspecting and move.length()>0:
+		pitch = lerpf(pitch,-0.16,1.0-exp(-dt*9))
+		if absf(pitch+0.16)<0.02: inspecting = false
 	var direction := Vector3(move.x,0,move.y).rotated(Vector3.UP,yaw)
 	var pace := 4.4 if Input.is_key_pressed(KEY_SHIFT) else 2.45
 	player.velocity = player.velocity.move_toward(direction*pace,dt*12)
@@ -311,18 +336,18 @@ func _physics_process(dt: float) -> void:
 		body.visible = dest.distance_to(eye)>0.48
 	if game.room: game.room.face_target = eye
 	nearby = ""
-	var distance := 1.90
+	var distance := 1.77
 	for id: String in run.sites:
 		var d: float = player.position.distance_to(run.sites[id].at)
+		if id=="open_booth" and run.has(id): continue
+		if id=="depart" and player.position.z<4.25: continue
 		if d<distance:
 			nearby = id
 			distance = d
-	var meta: Array = Field.AREAS[run.area]
-	location.text = "%s    /    %s      %s    ·    %s"%[meta[0],meta[1],meta[2],Field.CHAPTERS[meta[3]]]+warning+("   ·   Replay" if replay else "")
 	prompt.text = "WASD    Move     •     Arrows    Look     •     N    Notes" if nearby=="" else "E     "+run.sites[nearby].title
 	if hold>0 and manual: prompt.text += "     •     Space    Clear subtitle"
 
 func _report() -> void:
 	var p: Vector3 = game.player.position
-	var state := [run.area,index,film.size(),p.x,p.z,nearby,run.logbook.size(),_moving_camera(),run.actor(),notes.visible]
+	var state := [run.area,index,film.size(),p.x,p.z,nearby,run.logbook.size(),_moving_camera(),run.actor(),notes.visible,yaw,pitch]
 	JavaScriptBridge.eval("window.fieldQA="+JSON.stringify(state),true)
