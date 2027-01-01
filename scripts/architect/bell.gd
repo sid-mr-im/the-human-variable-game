@@ -323,21 +323,21 @@ func audit() -> void:
 			offer("truth","Show Nia her page • give her the list of appointments","design")
 			offer("threaten","Keep it • let her believe I still control access","design")
 		"design":
-			show(7,"Elias","Farewell studio    22:45    ·    Custody agreement","Elias   ·   thought","If the operator, records office and counsel jointly revoke my access, an independent examiner gets the attached file. They’ll want me locked out. They may read the terms first.")
+			show(7,"Elias","Farewell studio    22:45    ·    Custody agreement","Elias   ·   thought","One attachment. The test could stop tomorrow’s rollout. The orders could put Saye in front of the families. Jo would have wanted both.")
 			offer("trial","Attach my failed test • seek suspension","prep")
 			offer("names","Attach the chain of command • seek a public hearing","prep")
 		"prep":
-			show(11,"Elias","Service landing    23:10","Lift attendant","Old broadcast platform’s coming out tonight. Lower catch deck’s still under it. Want it left there for the cables? I need your initials. Anyone on shift can read this.")
-			go("exit","Sign for the lower deck and inspect the side exit")
+			show(11,"Elias","Service landing    23:10","Lift attendant","You’re the last one with kit up here, Mr Venn. Night shift wants the rigging cleared. What time can I give them?")
+			go("exit","Write “after the first ferry” and initial the margin")
 		"exit":
-			show(11,"Elias","Service log    ·    Removal postponed until dawn","Lift attendant","That deck’s a metre under the stage. You won’t see it through the black cloth. The demolition switch drops the stage in one go. Don’t stand there when the light goes red.")
-			go("letter","Check that the lower gate opens to the harbour")
+			show(11,"Elias","Service landing    ·    A spanner slips through the grating","Lift attendant","There goes my best… Oh. Hear that? Didn’t get far. I’ll fetch it in the morning.")
+			go("letter","Fold the carbon copy into my cuff")
 		"letter":
-			show(10,"Elias","23:18    ·    An unsent letter addressed to Saye","Elias   ·   thought","They’ll never sign together to save Eastbank. They might do it to stop me. These are real addresses. Jo used to send Christmas cards to half of them.")
+			show(10,"Elias","23:18    ·    An unsent letter addressed to Saye","Elias   ·   thought","Jo used to send Christmas cards to half these houses. If Saye thinks I’ll print the addresses, he’ll have to call me back.")
 			offer("decoy","Threaten disclosure • seal the real list with Eva","catch")
 			offer("risk","Show Saye the full list • make the threat credible","catch")
 		"catch":
-			show(11,"Elias","23:32    ·    A second set of initials in the margin","Elias   ·   thought","Someone was here before me. I’ll leave my signed copy with the attendant. Now, if they won’t all sign the lockout, who gets my evidence?")
+			show(11,"Elias","23:32    ·    A second set of initials in the margin","Elias   ·   thought","That ink’s still wet. I don’t want the only copy of my evidence in this building.")
 			offer("editor","Trust Eva with the copy • risk publication","roof")
 			offer("union","Trust the union • protect names, risk delay","roof")
 
@@ -360,27 +360,27 @@ func finish() -> void:
 			show(6,"Nia","Records booth    23:48","Celia Ward",personal+" I can hold the security feed on an empty roof. Get him away from that phone.")
 			go("pact","Follow Ruth out to the platform")
 		"pact":
-			show(14,"Nia","Maintenance platform    23:50","Ruth",("He sent Saye my son’s address." if has("risk") else "He named my street. Saye says he has the rest.")+" Seven years I’ve watched him get away with that signature. A lockout won’t stop him walking out of here with a copy.")
+			show(14,"Nia","Maintenance platform    23:50","Ruth Calder",("He sent Saye my son’s address." if has("risk") else "He named my street. Saye says he has the rest.")+" Seven years I’ve watched him get away with that signature. A lockout won’t stop him walking out of here with a copy.")
 			go("threat")
 		"threat":
-			show(13,"Nia","The last group leaves the roof","Saye","He’s standing on the old stage. Drop it. They’ll call it a demolition accident. If he walks away he’ll do this to the next family.")
+			show(13,"Nia","The last group leaves the roof","Corin Saye","He’s standing on the old stage. Drop it. They’ll call it a demolition accident. If he walks away he’ll do this to the next family.")
 			go("intent","Look to Adrian")
 		"intent":
 			show(8,"Adrian","The console needs three keys","Adrian",("I represented those people. He went after their children." if has("risk") else "If we stop him here nobody has to live behind a locked door.")+" I know what we’re about to do. I’m staying.")
 			go("choice","Turn the union key")
 		"choice":
-			show(8,"Adrian","Emergency console    23:53","Celia","I froze the camera. Ruth’s on the switch. Venn put our families on a list. Revoke his access. Don’t let him come off that stage.")
+			show(8,"Adrian","Emergency console    23:53","Celia Ward","I froze the camera. Ruth’s on the switch. Venn put our families on a list. Revoke his access. Don’t let him come off that stage.")
 			offer("joint","Countersign the lockout • send his attachment to review","switch")
-			offer("veto","Strike his attachment • block his plan and sign an empty lockout","switch")
+			offer("veto","Remove the file • revoke access without outside review","switch")
 		"switch":
-			show(14,"Nia","23:56    ·    Mara shuts the gate","Adrian",("He wanted us to send that file. I stripped it out." if has("veto") else "All three signatures. He’s locked out.")+" Once that floor goes there’s nothing under him. Nia, look away.")
+			show(14,"Nia","23:56    ·    Mara shuts the gate","Adrian",("I struck his file from the record." if has("veto") else "All three signatures. He’s locked out.")+" Nia, I told your father he could trust me. I can’t ask you to. Just step back.")
 			offer("warn","Shout a warning • betray the others","edge")
 			offer("stay","Take his phone away • leave him on the platform","edge")
 		"edge":
-			show(7,"Elias","The harbour below    23:58","Nia",("Elias! Move!" if has("warn") else "I hope you’re afraid.")+" Did you even know my dad?")
+			show(7,"Elias","The harbour below    23:58","Nia",("Elias! Move!" if has("warn") else "Look at me. I’ve got your phone.")+" You put me on a schedule. How much time did I get to miss my father?")
 			go("drop","Answer her")
 		"drop":
-			show(7,"Elias","Ruth’s hand closes on the switch","Elias",("No. I thought if I showed you your page you’d walk away." if has("truth") else "No. I knew my sister. And it didn’t make a difference."))
+			show(7,"Elias","Ruth’s hand closes on the switch","Elias",("I gave you ten minutes. When they handed me Jo’s coat I sat there till dark." if has("truth") else "Ten minutes. I sat through the whole inquiry with Jo’s keys in my hand. I could’ve cleared him then."))
 			go("fall","Hold her gaze")
 		"fall":
 			show(15,"Nia","23:59    ·    The floor gives way","Nia","Give me your hand. Elias! Give me your hand!")
@@ -402,10 +402,10 @@ func finish() -> void:
 			show(-1,"","THE HUMAN VARIABLE     •     PART I","The Second Bell","Created by Siddhant Sarthak\nOriginal illustrations and score · OpenAI tools\nBuilt with Godot   /   Full licences in the main menu")
 			go("after","Finish credits")
 		"after":
-			show(11,"Elias","00:06    ·    Under the old broadcast stage","Elias   ·   thought","The lower deck held. I needed them angry enough to turn all three keys. "+("Adrian read the terms. He beat me." if has("veto") else "I didn’t know which of them would throw the switch."))
+			show(11,"Elias","00:06    ·    Service landing    ·    Elias flexes a bleeding hand","Elias   ·   thought","They’d never sign a complaint against Saye together. Against me? I gave them a reason to lock me out. That was how I meant to get the file out.  "+("Adrian read the terms. He beat me." if has("veto") else "Three signatures. My evidence went straight to the examiner."))
 			go("unknown","Check the second initials on the lift record")
 		"unknown":
-			show(11,"Elias","Service exit    ·    The red light goes out","Elias   ·   thought","That second signature wasn’t for the lift. Someone told them to take the deck away an hour early. My copy of the order kept it here.")
+			show(11,"Elias","Service exit    ·    The red light goes out","Elias   ·   thought","The spanner’s still here. My copy says first ferry. Someone changed the original to eleven fifty. Ten minutes before I fell.")
 			go("last","Read the message")
 		"last":
 			show(-1,"","An incoming message   ·   The sender’s initials match","Unknown","You were supposed to die.")
@@ -415,7 +415,7 @@ func finish() -> void:
 
 func verdict() -> String:
 	if has("joint") and has("trial"):
-		return "Their lockout delivered the test to the examiner. Renewal is frozen."
+		return "The examiner has the test. Renewal is frozen."
 	if has("editor") and has("trial") and (has("own") or has("cert")):
 		return "Eva’s copy and independent evidence stopped the renewal."
 	if has("joint"):
