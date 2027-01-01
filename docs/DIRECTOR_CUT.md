@@ -1,6 +1,8 @@
 # Director’s Cut · handoff
 
-The submitted RC and fallback remain frozen. Work on director-cut. The
+**Historical reference.** Preserve compatible craft and engineering details. For current requirements use [the brief](MASTER_BRIEF.md), [story bible](STORY.md), [audio policy](AUDIO.md) and [handoff](PRODUCTION_HANDOFF.md). Prior controls, plot variants, milestone tasks and publication directions are superseded.
+
+The RC and fallback were frozen during this milestone. Work on director-cut. The
 authorised preview uses a dedicated Hosting config and an expiring channel.
 Use ./tools/build-web and ./tools/serve-web on 127.0.0.1:8072. The production
 firebase.json still points at builds/director/rc. Keep keys, profiles, source

@@ -1,5 +1,36 @@
 # Vesper
 
+## Authoritative story bible and chronology
+
+This section governs dialogue, environment, simulation and cinematics. Track what occurred separately from what each witness can prove. A historical draft, inference or individual playthrough cannot amend canon. Record explicit changes in DECISIONS.md before propagating them.
+
+- **Before the disaster.** Vesper is a fictional contemporary multicultural coastal metropolis. Its ferry’s second bell promises another crossing. Show Elias’s ordinary warmth with his sister Jo and his faith in orderly solutions. Eight years ago the committee set Exchange priorities. Elias designed and approved the allocation system and authorized removing manual intervention. The zero-seat test made the risk foreseeable. Institutional pressure does not absolve him.
+- **Seven years ago.** Severe flooding required evacuation from Eastbank before the uphill route closed. Six buses were diverted to the Exchange. Saye invoked the system, Ruth relayed the direction and Tomas challenged it. People were stranded in rising water. Jo died during the rescue. Nine minutes of official records disappeared (18:12–18:21). Tomas was scapegoated. The broadcasting tower retained independent dispatch evidence. The record gap does not establish the duration of flooding, identify every culprit or authenticate a signature.
+- **Afterwards.** Dramatize how grief and complicity turn Elias’s care into obsession with control. He is exceptionally observant, disciplined, morally complex and increasingly dangerous. Establish this transformation before free control. The preceding seven months include the archive meeting and Adrian’s intervention in the minutes. Only witnessed, established preparations can support later revelations.
+- **Final day.** The renewal threatens to restore the same priorities. Tower closure puts independent evidence at risk. Elias’s investigation implicates him. Anchor each temporal cut with a recognizable place, person, object or sound and a change in understanding. The historical film can show Nia and Tomas without giving the player historical decisions. Keep observations distinct from subsequent player-authored commitments.
+
+### Independent opposition
+
+Each principal needs a distinct playable operation, independently discoverable evidence and separate exposure, cooperation, resistance and consequences. These are required design targets. The following counterplays are examples, not guaranteed events. Give each actor a routine and reasons to act without Elias. Require a plausible source and time to learn, respond or refuse.
+
+| Principal | Interest and vulnerability | Evidence and possible counterplay |
+| --- | --- | --- |
+| Ruth Calder, operations | Protect her crew while answering for the order she relayed | Compare dispatch testimony with the tower copy. She can condition cooperation on operator protection. |
+| Celia Ward, records | Guard private addresses and her own role in redaction | Compare transcript versions. She can release a limited record or block identification. |
+| Adrian Holt, legal strategy | His advice and prospective city work conflict with his duty | Trace minutes and bookings. As a playable antihero he can expose himself or genuinely defeat Elias’s certification strategy. |
+| Corin Saye, political and economic power | Preserve the Exchange guarantee and his authority | Follow the guarantee and allocation result. He can preempt disclosure or divide allies. |
+| Elias Venn, protagonist and threat | Jo’s loss and his own signature compromise his pursuit of accountability | Participants can reconstruct his interventions from independent receipts and deny him control. |
+
+### Finale invariants · spoilers
+
+Accumulate specific grievances and discoveries until manipulated people and adversaries have independent reasons and means to unite and attempt to kill Elias. Their rebellion contributes to his larger design. Preserve real defeats, surprises and divergent strategic, personal and emotional costs. Never predetermine compliance or erase consequences at convergence.
+
+Earn an emotionally convincing apparent death. No survival confirmation before or during credits. Only afterwards reveal survival, the rebellion’s larger purpose and evidence of a greater opposing intelligence. Earlier details must make preparation retrospectively legible. Never explain the complete strategy or survival mechanism prematurely. End with the exact message “You were supposed to die.” followed by “THE HUMAN VARIABLE WILL RETURN.”
+
+## Earlier prototype notes · historical
+
+Retain compatible local detail. Earlier theories, timeline assumptions and interface instructions below have no authority over the chronology above.
+
 **The second bell** — Vesper grew around the ferry crossing. When a captain leaves someone behind, the second bell promises a return. A parent tells the story while waiting for a bus on blackout night. The driver sees the child. No second bell comes. The promise belongs to the waterfront, independent of the emergency order.
 
 **Director’s Cut emergency** — A storm surge flooded the low streets of Eastbank. Evacuation buses were due to carry residents uphill before the road went under. The diversion stranded people who drowned. The blackout lasted nine minutes. The flooding and the consequences of the diversion lasted longer. The child and parent remain unidentified.

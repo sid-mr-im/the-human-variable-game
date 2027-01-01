@@ -1,6 +1,15 @@
 # Decision log
 
-**Prompt 007** approves Version B, the Allocator, and supersedes the 006 implementation hold. Follow the [production handoff](PRODUCTION.md) for continuity and separate release scope.
+## Permanent direction after 010 · governance only
+
+- The 007 Allocator remains canon. [STORY](STORY.md) replaces competing drafts and runtime text as authority. Discrepancies are implementation defects. Give independent actors discoverable leverage. The finale constrains events without guaranteeing Elias’s success.
+- The competition deadline, 006 hold and 007–010 milestone tasks are historical. 009 historical choices, appointment planner, automatic destination travel and 010 camera improvements are implementation history. Replace compulsory UI and historical decisions with an uninterrupted film, free third-person Elias and embodied world actions so players supply the reasoning. Keep optional intelligence aids and accessible controls.
+- Partial VO and text-triggered ducking fail continuity. Adopt the [campaign-wide audio gate](AUDIO.md). Default speech off pending complete independently heard performances. Retain recordings and nonverbal sound. No runtime change in this decision.
+- 009 explicitly superseded the competition freeze for the recorded v2.1.0 release. Neither the old freeze nor any preview, second-site or production permission is current authority. Preserve previous versions for recovery. [Deployment history](DEPLOYMENT.md) records actual timestamps and rollback. No standing authorization.
+
+## Historical decisions · retain compatible engineering constraints
+
+**Prompt 007** approves Version B, the Allocator, and supersedes the 006 implementation hold. See the [007 record](PRODUCTION.md) for its original scope.
 
 ## 2026-12-31 · 001
 

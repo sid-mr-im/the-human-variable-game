@@ -1,5 +1,9 @@
 # Vesper · visual and narrative direction
 
+## Permanent shot standard
+
+Use [canon](STORY.md) and the [cast reference](010-CONTINUITY.md) for every shot. Maintain age, family resemblance, facial structure, skin, hair, wardrobe, distinctive features, proportions and posture across timelines and live doubles. Vesper’s residents must be individually recognizable without stereotypes or arbitrary changes. Require grounded architecture, material response, lighting, articulated movement, physical contact and purposeful environmental detail. Each shot needs a dramatic function, coherent geography and a motivated cut. Reject primitive figures, mismatched illustrations and unrelated reused plates as final work. Earlier scene examples below follow the current story and control rules.
+
 Vesper is a working port city at the end of a shift. Exchange windows keep
 their light. Eastbank loses the bus. Repeat the same amber pinprick in a
 tail light, a tape deck, an incoming message and a tower beacon. One light

@@ -1,5 +1,7 @@
 # The Last Transfer · 005A shooting script
 
+**Historical reference.** Preserve compatible craft and engineering details. For current requirements use [the brief](MASTER_BRIEF.md), [story bible](STORY.md), [audio policy](AUDIO.md) and [handoff](PRODUCTION_HANDOFF.md). Prior controls, plot variants, milestone tasks and publication directions are superseded.
+
 The camera follows the people whose names go on the record. The audience hears
 the blackout before anyone in the present can hear it. This is dramatized
 memory, independent of what the actors know. No one gets the audience's

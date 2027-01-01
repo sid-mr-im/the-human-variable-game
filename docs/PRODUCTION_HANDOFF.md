@@ -1,3 +1,11 @@
+# Current handoff · governance after 010
+
+- **Baseline** — director-cut. Latest verified visual checkpoint 6173da6 includes runtime a880868 and local export v-282caf45dc66c34ad1e6. The governance update changes documents only. See evidence and limitations below. No new playtest, voice approval or deployment.
+- **Production** — [v2.1.0 at 3b97b47](DEPLOYMENT.md), https://the-human-variable.web.app/. Preserve release history. No current publication permission.
+- **Gap** — The opening still takes historical input. Planning and destination controls still replace world actions. Participant embodiment, model correspondence and independent operations remain incomplete. Existing speech coverage has no independent full-campaign acceptance. The new speech-off default is required but has not been implemented here.
+- **Next executable task when implementation is requested** — Trace voice playback, caption advance and score ducking across the browser shell, stage and sound manager. Apply [audio integrity](AUDIO.md) on every path, preserve assets and test focus, skip, saves and replay. Then follow the [011 world-first slice](ROADMAP.md). Verify actual causes and comprehension with the notebook closed. The rationale is in [DECISIONS](DECISIONS.md).
+- **Session order** — Start at [AGENTS](../AGENTS.md). [MASTER_BRIEF](MASTER_BRIEF.md) links the governing documents. The records below describe prior builds only.
+
 # 010 · local visual review
 
 Production v2.1.0 remains 3b97b47. No publication. Open index.html in the extracted review folder to compare shots. The archive contains changed source and evidence, not a standalone game. The strategic notebook, script and save data are unchanged.
@@ -20,7 +28,7 @@ The regression suite passed 19,503 checks, the 009 draft and three campaign rout
 
 ---
 
-# 009 · Local Director’s Cut only
+## Historical 009 pre-release record
 
 Recovery branch checkpoint-009-start at a1d3fcc. Preserve public sites. Latest step is HEAD on director-cut, run git log -1. See PRODUCTION.md for the released baseline.
 

@@ -1,5 +1,11 @@
 # Verification
 
+## Permanent acceptance gate
+
+Record the commit, export, browser, profile, path and limitations. Separate static analysis, import, automated regression, rendered browser play, listening, independent review and unaided first-time acceptance. Never infer these from one another. On gameplay changes compare at least two plausible physical strategies with the notebook closed. Observe preparation, an informed refusal, recovery, participant knowledge, delayed consequences and divergence after convergence. Verify historical playback without input, skip, replay isolation, perspective continuity, accessibility and restored controls. Ask an uncoached newcomer to explain the situation, urgency, reasoning and effects.
+
+Apply [audio policy](AUDIO.md) across new game, saves, alternate branches, replay and finale. With speech disabled verify no dialogue leakage, missing information, spurious ducking or disabled nonverbal cues. Check long and short lines, pauses, intentional skip and focus recovery at normal speed. Future voice enablement requires independent audible end-to-end verification with complete coverage, consistent casting, exact recordings, synchronization and no truncation. Earlier results below document their builds only.
+
 Use the HTTP export as the release gate. See DEPLOYMENT.md. The following native commands support development.
 
 Use WSL Bash from the repository. Run one Godot process at a time for reproducible measurements. The normal game starts in a 1600 × 900 window with a 1920 × 1080 design viewport. The window size can be overridden for testing.

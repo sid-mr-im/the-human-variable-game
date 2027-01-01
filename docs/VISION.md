@@ -1,5 +1,7 @@
 # The Human Variable
 
+**Historical reference.** Preserve compatible craft and engineering details. For current requirements use [the brief](MASTER_BRIEF.md), [story bible](STORY.md), [audio policy](AUDIO.md) and [handoff](PRODUCTION_HANDOFF.md). Prior controls, plot variants, milestone tasks and publication directions are superseded.
+
 “If someone manipulates you into making a decision you genuinely believe in, was it ever really your decision?”
 
 **Established** — Build a plan as Elias, then inhabit its human consequences. Let a good inference feel satisfying and its personal cost feel uncomfortable. Show intelligence through the choices people have left. Leave room for refusal and surprise.

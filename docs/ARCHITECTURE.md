@@ -1,5 +1,16 @@
 # Runtime boundaries
 
+## Permanent boundaries and migration
+
+World events drive presentation. The 009/010 campaign uses scripts/architect/bell.gd, scripts/core/main.gd, scripts/world/transfer_room.gd and scripts/ui/bell_stage.gd. The shipped scene sequence, action buttons, waypoint travel and appointment draft describe existing behaviour. They are migration constraints, not design requirements. The archive relay described below is a separate regression path.
+
+- One deterministic persistent simulation validates actions against actor knowledge, location, time, prerequisites and existing commitments. Record cause, actor, physical evidence, witnesses, relationships and resulting state. Propagate only what each observer could perceive or discover. Give NPC routines and intentions independent responses, including resistance.
+- Keep interactive object affordances, evidence custody and inventory, strategic commitments and future revisions distinct. Commit once. Preserve completed history, delayed consequences and chapter differences. Expose reasons for blocked actions without disclosing secrets. Offer recoverable failures and multiple materially distinct routes.
+- Coordinate perspective, cinematic camera and input independently of dialogue, HUD and audio management. A scene, notebook or dialogue tree can present world events. It cannot own the only path to planning or progress. Preserve public register versus private playback permissions.
+- Persistence validates stable IDs and restores the same world with actor-specific knowledge. Preserve versioned checkpoints, prior-good recovery, in-memory fallback and isolated replay. Test old saves before changing formats. These are responsibility boundaries, not a request for eleven new subsystems. Extend tested code incrementally.
+
+## Historical implementation and compatible browser constraints
+
 **Verified environment** — Ubuntu 24.04 WSL2, Windows Godot Standard 4.8.stable.official.6b1d9928d. The Bash launcher finds the console executable and converts the checkout using wslpath. The UNC path through wsl.localhost worked for import, headless tests and native development. Set GODOT_BIN to an absolute Bash path to disambiguate engines. Use ./tools/godot import after external edits if changes are missed. Keep LF and exact-case res:// paths. No mirror.
 
 **Runtime ownership**

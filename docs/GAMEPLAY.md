@@ -1,5 +1,7 @@
 # The last transfer
 
+**Historical reference.** Preserve compatible craft and engineering details. For current requirements use [the brief](MASTER_BRIEF.md), [story bible](STORY.md), [audio policy](AUDIO.md) and [handoff](PRODUCTION_HANDOFF.md). Prior controls, plot variants, milestone tasks and publication directions are superseded.
+
 **Implemented in 001** — At Meridian Terrace, reach the illuminated relay. As Elias, send one or two individual actions and reserve one follow-up for Nia. Sending commits the first window. As engineer Mara Vale, inspect the messages you received and choose how the archive transfer proceeds. Back as Elias, review permanent events and keep or replace the remaining message. A failed condition delivers nothing. At the press desk, Nia can request playback if eligible or protect her contacts by leaving.
 
 | Initial action | Mara’s decision | What Nia must have | Consequence |

@@ -1,7 +1,16 @@
 # THE HUMAN VARIABLE
 
-**Prompt 007** approves Version B, the Allocator, and supersedes the 006 implementation hold. Follow the [production handoff](PRODUCTION.md) for continuity and separate release scope.
-## Master Development Brief — Browser submission
+## Permanent contract · after 010
+
+[AGENTS.md](../AGENTS.md) governs every session. The [story bible](STORY.md) owns canon, chronology, opposition and finale. [Architecture](ARCHITECTURE.md), [art direction](ART_DIRECTION.md), [cast](010-CONTINUITY.md), [audio](AUDIO.md), [verification](TESTING.md) and [release controls](DEPLOYMENT.md) are binding within their domains. Read [handoff](PRODUCTION_HANDOFF.md), [decisions](DECISIONS.md) and [roadmap](ROADMAP.md) for actual state. Preserve compatible technical and security requirements and all §12 invariants below. Historical deadlines, tasks, plot alternatives, control schemes and publication permissions cannot override this contract.
+
+**Observe → Understand → Manipulate → Inhabit → Experience consequences → Adapt → Reveal.** In this original cinematic third-person psychological sandbox thriller the world is the interface. The historical film plays uninterrupted with optional skip and replay. Show Jo, Elias’s earlier self, the disaster and his transformation before agency. Elias is first freely controllable in third person. Other perspectives are embodied and predominantly first person. Require motivated causal handoffs, established geography, continuous sound, immediate action and private knowledge.
+
+No operation may require a notebook, destination list or strategy questionnaire. Investigation must let players infer a motive, exploit an opportunity, compose a plan and respond to an opponent who can win. Never credit Elias with unearned genius. No universal optimal solution, invented preparation or cosmetic branch. Compare materially different consequences, including personal costs and genuine defeats. Require unaided comprehension before accepting mystery.
+
+**Audio gate.** Spoken dialogue is off by default campaign-wide until complete coverage is independently verified by ear. Production permits only consistent full voicing or no speech anywhere. No partial opt-in. Preserve voice assets for integration. Keep the original orchestral score, ambience, footsteps, interactions, telephone and notification cues, cassette and mechanical effects and cinematic sound active subject to user settings. Carry every narrative fact in accessible speaker-attributed subtitles. Time each line for natural reading, length and emotional pauses. Never auto-interrupt an unfinished line. Allow intentional skip. Avoid score restarts, unintended silence, abrupt cuts and ducking without audible dialogue.
+
+## Historical browser submission brief
 
 You are collaborating with me to create an original desktop browser video
 game called THE HUMAN VARIABLE for a hackathon.
@@ -26,8 +35,7 @@ or perform destructive operations without authorisation.
 
 Proceed autonomously with ordinary development decisions.
 
-Director’s Cut supersedes earlier release authority. Keep the submitted site and
-fallback frozen. Use a separate Firebase preview channel only. Establish motivation
+Establish motivation
 before agency at every decision. A first-time player should understand the situation,
 urgency, personal stakes, available choices and uncertainty from the scene itself.
 Test comprehension with a new human player without coaching. Keep an illustrated
@@ -45,10 +53,8 @@ Keep the legal file independent of the recording. Adrian's decision determines
 whether the register can authenticate the routing order. Elias prepares a way
 down and chooses the audit recipient. Nia controls publication. Preserve the
 consequences and permit a separate replay.
-Verify the actual HTTP export on Chromium and Firefox. Push checkpoints without
-overwriting remote work. Hosting only is authorised for the fallback and verified
-candidate on project 944434674685. Billing, unrelated services and submission
-remain outside scope. See 002B.md for baseline evidence and DEPLOYMENT.md.
+Verify the HTTP export in both browser families. Earlier release permissions expired. See DEPLOYMENT.md.
+
 
 ============================================================
 1. DEVELOPMENT ENVIRONMENT
@@ -485,7 +491,7 @@ within his plan.
 
 Important narrative requirements:
 
-- Establish the possibility of survival beforehand.
+- Plant clues that only confirm survival after the credits.
 - Avoid unexplained resurrection.
 - Avoid supernatural omniscience.
 - Avoid retroactively inventing preparations.
@@ -1280,7 +1286,7 @@ Begin by inspecting the repository and environment, then
 proceed through the assignment autonomously.
 
 ============================================================
-17. IMPORTANT AMENDMENTS — AUTHORITATIVE REQUIREMENTS
+17. Historical amendments · subject to the current contract
 ============================================================
 
 GAME DURATION AND LONG-TERM AMBITION

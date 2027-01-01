@@ -1,6 +1,8 @@
 # 007 · The Second Bell · production handoff
 
-Creative approval selects B. This supersedes the design hold and the speculative A dialogue in 006. The original competition and fallback remain frozen. Keep the existing build accessible for regression. Use the shipped scene text and rules in scripts/architect/bell.gd for the production continuity.
+**Historical reference.** Preserve compatible craft and engineering details. For current requirements use [the brief](MASTER_BRIEF.md), [story bible](STORY.md), [audio policy](AUDIO.md) and [handoff](PRODUCTION_HANDOFF.md). Prior controls, plot variants, milestone tasks and publication directions are superseded.
+
+Creative approval selects B. This supersedes the design hold and the speculative A dialogue in 006. The competition freeze applied at 007 and was superseded for 009. Keep the existing build accessible for regression. Use the shipped scene text and rules in scripts/architect/bell.gd for the production continuity.
 
 **Preflight** — A questionnaire no longer causes the deaths. Eight years ago the committee prioritised the Exchange. Elias certified the allocator after a zero-seat Eastbank test. Saye used it seven years ago and Ruth relayed the result. Jo drowned during the rescue. Yesterday’s missing test in the renewal is actionable. The winter meeting creates evidence against Elias. The terminal coalition must have separate motives, a witnessed means and a mistaken belief, with no survival signal before the credits finish. History must be reproducible by replaying legal actions only. A fast player must not see secret evidence through condition labels. Require adversarial replay before release.
 

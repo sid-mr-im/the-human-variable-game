@@ -1,8 +1,14 @@
 # Roadmap
 
-**Prompt 007** approves Version B, the Allocator, and supersedes the 006 implementation hold. Follow the [production handoff](PRODUCTION.md) for continuity and separate release scope.
+## Current direction
 
-Hackathon deadline 31 Dec 2026 23:59 IST / 1 Jan 2027 02:29 SGT. Recalculate remaining time before adding scope. Reserve testing, authorised release, hosted verification, demo and rollback time.
+Production v2.1.0 (3b97b47) and local visual checkpoint 6173da6 are distinct. See [handoff](PRODUCTION_HANDOFF.md) for work completed and outstanding. No release is scheduled.
+
+**Recommended PROMPT 011** — First enforce the global [speech and caption policy](AUDIO.md) without losing nonverbal sound. Then prove one world-first route from an uninterrupted skippable history into third-person Elias at the transfer floor. Let players walk to evidence, infer Leon’s shift pressure and arrange a witnessed intervention without a planning screen. Compare a second approach, refusal and recovery. Hand off to Mara through a visible consequence and test what she can know. Preserve old saves and isolate replay. No new canon implied.
+
+**Following gates** — Apply the same loop to the remaining operations and distinct adversaries. Check cross-chapter consequences, the coalition and post-credit reveal against [canon](STORY.md). Use [acceptance checks](TESTING.md), including an uncoached player, before expanding scope. No historical deadline or count of possible plans substitutes for acceptance.
+
+## Competition milestones · historical only
 
 | Stage | Exit check |
 | --- | --- |
@@ -12,10 +18,3 @@ Hackathon deadline 31 Dec 2026 23:59 IST / 1 Jan 2027 02:29 SGT. Recalculate rem
 | Final sprint | Preserve v0.2b-fallback. Verify the full confrontation and distinct publication outcomes before the authorised Hosting release. |
 | Presentation | Time the 8–12 minute slice. Polish character motion, sound, camera, transitions and the next story beat. Reserve the final hour for hosted verification, critical fixes and submission preparation. Cut extra geography and cast first. |
 | Submission | Review licences and public contents. Check asset transfer, memory and frame times. Test cold and cached routes, then obtain explicit authorisation for static Spark hosting. Verify live Chromium and Firefox behaviour before submission. Keep a known-good build and demo. |
-
-The long-term scope and finale remain in MASTER_BRIEF.md.
-
-## Director’s Cut
-
-See DIRECTOR_CUT.md for current implementation and evidence. The next creative
-gate is a first-time human playthrough, followed by revisions to unclear beats.
