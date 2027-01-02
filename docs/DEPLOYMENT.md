@@ -1,6 +1,14 @@
 # Browser release runbook
 
-## Production · v2.2.0 · third-person campaign
+## Production · v2.2.1 · first-frame camera correction
+
+[Public site](https://the-human-variable.web.app/) · Firebase project the-human-variable (944434674685), default Hosting site only, billing disabled. Live **2027-01-02T06:07:57.535Z** according to Firebase release **1798870077535000**, version **a7b1606b715a539f**, source **54b1c6202ca362070e538ee76f6aa2fd624698bb**, bundle **v-821dd19b588e02fc17be**. All nine production response bodies matched the tested export and [manifest](production-221.sha256). Preserved in builds/patch22 alongside local.json. No additional services. This completes the authorized camera release.
+
+Hosted verification — Public entry returned 200 without QA flags. Chrome completed 39 actions through the final message, Continue, pause, isolated chapter replay, damaged-save fallback and resumed movement. Cold menu 66.253 seconds with 53,132,262 resource bytes in a concurrent run. Firefox restored Nia at 2.76 metres on the first reported frame and accepted movement. Both full patch routes ran locally. No independent first-time comprehension result.
+
+The camera now starts outside the character before the first physics tick. The uninterrupted local film, Chrome and Firefox campaign routes, inputs after recovery and isolated replay passed. The nominal rollback target remains v2.1.0, release 1798804085398000, using the procedure below. The immediate predecessor v2.2.0 retains the transient recovery framing defect. Do not use the default firebase.json. Record any separately authorized rollback as a new event.
+
+## Historical production · v2.2.0 · third-person campaign
 
 Firebase Hosting reports **2027-01-02T05:53:12.054Z** for release **1798869192054000**, version **d66df01c4231167d**, bundle **v-b5a96924944a64b52c20**, source **f05cf38126b3dc8c93c7e9a21555648c3bb6d48c**. The explicit third-person production instruction authorized this replacement. Only [the-human-variable](https://the-human-variable.web.app/) on project 944434674685 changed. Billing was disabled. No services were enabled. The default firebase.json targets an obsolete tree.
 

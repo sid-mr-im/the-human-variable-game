@@ -1,6 +1,6 @@
 # Verification
 
-Third-person regression — tests/011.cjs checks external camera distance and actor visibility for all four roles during both campaign routes. Firefox selects reduced motion. Inspect shoulder transfers, walls, booth access, turning, document framing, saved-room entry and return of movement after inspection. Set REVIEW_DIR to isolate evidence.
+Third-person regression — tests/011.cjs --wall checks external camera distance and actor visibility for all four roles during both campaign routes. Firefox selects reduced motion. Inspect shoulder transfers, walls, booth access, turning, document framing, saved-room entry and return of movement after inspection. Use node tests/camera-recovery.cjs --firefox to catch an eye-level frame before the first physics step. Set REVIEW_DIR to isolate evidence.
 
 011 — Run ./tools/godot headless --script res://tests/011.gd and serve the current web export on 8072. With playwright-core available run node tests/011.cjs --full --video and node tests/011.cjs --firefox. Archive evidence before rerunning. Check Continue, replay isolation, fallback checkpoint and the final message. Scripted input cannot establish player comprehension.
 

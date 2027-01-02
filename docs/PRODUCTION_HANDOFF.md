@@ -1,10 +1,10 @@
-# v2.2.0 · third-person campaign
+# v2.2.1 · third-person campaign
 
-Live source f05cf38 includes 010 and 011. See [release history and rollback](DEPLOYMENT.md). The previous conditional handoff below is historical. The latest instruction explicitly authorized production after browser verification. Independent human acceptance is still unverified.
+Live source 54b1c62 includes 010 and 011. See [release history and rollback](DEPLOYMENT.md). The previous conditional handoff below is historical. The latest instruction explicitly authorized production after browser verification. Independent human acceptance is still unverified.
 
 Elias, Mara, Nia and Adrian use the same swept third-person camera and visible locomotion. Close inspection stays external. The public legacy prototype switch is retired. Spoken playback remains globally disabled with caption timing independent of media. No journal format or branching changes.
 
-Evidence in ignored builds/shoulder2, builds/film2 and builds/hosted22. Run tests/011.cjs --wall for compression and recovery and --firefox for the alternate route. During concurrent local runs cold startup took 41–43 seconds with 55.9 MB transferred, and occasional frame gaps exceeded a second. Tight walls can produce steep side angles. Staff animation is procedural and room sets repeat. Next test new-player comprehension without coaching and profile startup on ordinary hardware.
+Evidence in ignored builds/patch22, builds/filmpatch, builds/publicpatch22 and builds/recoverhost. Run node tests/camera-recovery.cjs --firefox to verify the first reported frame of a recovered roof checkpoint. Run tests/011.cjs --wall for compression and recovery and --firefox for the alternate route. During concurrent patch validation cold startup took about 69 seconds with 55.9 MB transferred, and occasional frame gaps exceeded a second. Tight walls can produce steep side angles. Staff animation is procedural and room sets repeat. Next test new-player comprehension without coaching and profile startup on ordinary hardware.
 
 # Historical 011 candidate
 

@@ -2,7 +2,7 @@
 
 ## Current release
 
-v2.2.0 includes the physical campaign and third-person correction. Next, measure cold startup and first-view stalls on ordinary hardware and collect independent first-time comprehension evidence. See [handoff](PRODUCTION_HANDOFF.md).
+v2.2.1 includes the physical campaign and third-person correction. Next, measure cold startup and first-view stalls on ordinary hardware and collect independent first-time comprehension evidence. See [handoff](PRODUCTION_HANDOFF.md).
 
 ## Historical direction before 011
 
