@@ -21,7 +21,7 @@ Original cinematic third-person psychological sandbox thriller for desktop brows
 - Distinguish proposal, implementation, automated evidence, independent review and human acceptance. Require actual rendered gameplay, agency, coherence, continuity, browser and regression evidence appropriate to the change. Counts, stills and automated completion cannot prove quality. Test comprehension with an unaided first-time human who can explain the story, motivation and strategy. Record confusion, revise and disclose gaps. Never invent evidence or approval.
 
 ## Release authority
-Production is https://the-human-variable.web.app/ at v2.1.0 (3b97b47). Visual checkpoint 6173da6 is local. The competition freeze and previous permissions are historical. Preserve rollback artifacts. Public gameplay requires no login or payment. No billing changes or unrelated services. Every preview, deployment or rollback requires fresh explicit scope. Verify source, tested export identity, target and rollback readiness before release, then verify hosted behaviour and record actual release IDs and timestamps.
+Production is https://the-human-variable.web.app/ at v2.2.0 (f05cf38), including 010, 011 and the permanent camera correction. Preserve v2.1.0 for rollback. The competition freeze and previous permissions are historical. Preserve rollback artifacts. Public gameplay requires no login or payment. No billing changes or unrelated services. Every preview, deployment or rollback requires fresh explicit scope. Verify source, tested export identity, target and rollback readiness before release, then verify hosted behaviour and record actual release IDs and timestamps.
 
 ## Permanent browser release contract
 

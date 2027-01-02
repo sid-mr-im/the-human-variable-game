@@ -1,6 +1,14 @@
 # Browser release runbook
 
-## Production · PROMPT 009 · v2.1.0
+## Production · v2.2.0 · third-person campaign
+
+Firebase Hosting reports **2027-01-02T05:53:12.054Z** for release **1798869192054000**, version **d66df01c4231167d**, bundle **v-b5a96924944a64b52c20**, source **f05cf38126b3dc8c93c7e9a21555648c3bb6d48c**. The explicit third-person production instruction authorized this replacement. Only [the-human-variable](https://the-human-variable.web.app/) on project 944434674685 changed. Billing was disabled. No services were enabled. The default firebase.json targets an obsolete tree.
+
+The fresh export, tested snapshot and Hosting-only candidate under builds/shoulder2 matched. GET / returned 200. All nine HTTPS response bodies matched [the release hashes](production-022.sha256). Chrome and Firefox completed distinct local campaigns with normal and reduced motion, save recovery and isolated replay. The unskipped opening reached Elias automatically. On Hosting both routes finished. Firefox recovered the correct backup but sampled an eye-level frame on restore, prompting an immediate camera initialization fix. Automated results do not certify independent comprehension.
+
+**Rollback** — With explicit rollback authority open Firebase Hosting → the-human-variable → Release history and restore release **1798804085398000** (version **038f75eb4abd72f8**, v2.1.0, 3b97b47). Verify [all nine hashes](production-009.sha256), entry, gameplay and saves. Record the new release and UTC timestamp separately. The verified previous files and single-site configuration are retained locally under builds/shoulder/rollback and builds/shoulder/rollback.json. The two versions use isolated save keys.
+
+## Historical production · PROMPT 009 · v2.1.0
 
 The user explicitly superseded the competition freeze for this release only. The live URL is https://the-human-variable.web.app/ on Firebase project the-human-variable (944434674685). Only its default Hosting site changed. The separate thv-second-bell site and fallback were outside the target. Billing was disabled. No changes to gameplay or services.
 

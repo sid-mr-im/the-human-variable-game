@@ -1,4 +1,12 @@
-# 011 · local candidate, release pending
+# v2.2.0 · third-person campaign
+
+Live source f05cf38 includes 010 and 011. See [release history and rollback](DEPLOYMENT.md). The previous conditional handoff below is historical. The latest instruction explicitly authorized production after browser verification. Independent human acceptance is still unverified.
+
+Elias, Mara, Nia and Adrian use the same swept third-person camera and visible locomotion. Close inspection stays external. The public legacy prototype switch is retired. Spoken playback remains globally disabled with caption timing independent of media. No journal format or branching changes.
+
+Evidence in ignored builds/shoulder2, builds/film2 and builds/hosted22. Run tests/011.cjs --wall for compression and recovery and --firefox for the alternate route. During concurrent local runs cold startup took 41–43 seconds with 55.9 MB transferred, and occasional frame gaps exceeded a second. Tight walls can produce steep side angles. Staff animation is procedural and room sets repeat. Next test new-player comprehension without coaching and profile startup on ordinary hardware.
+
+# Historical 011 candidate
 
 Runtime **bb55ad1** on director-cut, recovery branch checkpoint-011-start at be351ac. A–F checkpoints 38d622f, af8e91a, 0697cc4, b2af005, 3a80a28, bb55ad1. Candidate v-bf41cebcbd8e83a1f180 and rollback copies in ignored builds/011/{candidate,rollback009} with adjacent SHA-256 manifests. Public v2.1.0 remains 3b97b47, Hosting release 1798804085398000. Conditional release authorized only after acceptance. No publish, push or tag.
 
