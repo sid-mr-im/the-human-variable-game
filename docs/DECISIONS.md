@@ -1,5 +1,7 @@
 # Decision log
 
+Permanent camera correction — Earlier instructions to enter participant eyes are superseded. Switching characters changes identity, framing and private knowledge while preserving embodied third-person movement. This avoids disappearing bodies and keeps spatial controls stable.
+
 011 replaces mandatory planning and destination choices with nearby actions. The fixed history establishes responsibility before free control. Isolate legacy saves because the physical journal has different prerequisites. Speech remains disabled pending complete independent verification. This supersedes the 010 implementation gap.
 
 ## Permanent direction after 010 · governance only

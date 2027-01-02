@@ -178,7 +178,7 @@ func _enter(instant: bool) -> void:
 	notes.hide()
 	_cursor(false)
 	var set_id: String = {"cart":"mara","press":"press","law":"adrian","floor":"walk"}.get(run.area,"")
-	game._bell_view(set_id,reduced or instant or run.actor()=="Elias")
+	game._bell_view(set_id,true)
 	if game.room: game.room.dress_for(run,reduced or instant)
 	game.player.global_position = Vector3(0,0.02,3.8)
 	game.player.velocity = Vector3.ZERO
@@ -200,7 +200,7 @@ func _enter(instant: bool) -> void:
 		interior.process_mode = PROCESS_MODE_PAUSABLE
 		interior.show()
 		game.eye_level = 1.53
-	game.player.figure.visible = run.actor()=="Elias"
+	_take_control(instant or reduced)
 	sound.change(0 if run.area in ["home","roof"] else 1)
 	_say(run.arrival)
 	if run.area=="home": sound.cue("phone")
@@ -313,15 +313,21 @@ func _interact() -> void:
 		_say(run.line)
 		if id in ["phone","nia","offer","protect","ruth","engineer","witness"]: sound.cue("phone")
 		if id=="inspect_tag": game.room.reveal_spool(true,reduced)
-		if run.actor()!="Elias" and id not in ["open_booth"]:
-			var look: Vector3 = site.at+Vector3.UP*(1.52 if id in ["inez","ask_leon"] else 0.99)
-			var cam: Camera3D = game.opening
-			var aim := cam.global_transform.looking_at(look)
-			yaw = aim.basis.get_euler().y
-			pitch = clampf(aim.basis.get_euler().x,-0.83,0.37)
+		if id not in ["open_booth","depart"]:
+			var focus: Vector3 = site.at-game.player.position
+			if Vector2(focus.x,focus.z).length()>0.42:
+				inspect_yaw = yaw+angle_difference(yaw,atan2(-focus.x,-focus.z))
+			else:
+				inspect_yaw = yaw
+			inspect_pitch = -0.12 if id in ["inez","ask_leon"] else -0.48
 			inspecting = true
+			var start := Vector2(yaw,pitch)
 			game.bell_move = game.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
-			game.bell_move.tween_property(cam,"global_transform",aim,0.01 if reduced else 0.33).set_trans(Tween.TRANS_SINE)
+			game.bell_move.tween_method(func(t: float) -> void:
+				yaw = lerpf(start.x,inspect_yaw,t)
+				pitch = lerpf(start.y,inspect_pitch,t)
+				_zoom = t
+				,0.0,1.0,0.01 if reduced else 0.34).set_trans(Tween.TRANS_SINE)
 		if id=="open_booth": game.room.open_door()
 		if id=="listen":
 			game.room.playback = true
@@ -343,37 +349,103 @@ func _process(delta: float) -> void:
 		source.text = ""
 		strip.hide()
 
-func _physics_process(dt: float) -> void:
-	if not visible or curtain.visible or _moving_camera(): return
-	var player: CharacterBody3D = game.player
+const Staff := preload("res://scripts/player/staff.gd")
+var subject: Node3D
+var _travel := 1.0
+var _zoom := 0.0
+var inspect_yaw := 0.0
+var inspect_pitch := 0.0
+var probe := SphereShape3D.new()
+var reach := 1.0
+
+func _take_control(instant: bool) -> void:
+	var role := run.actor().to_lower()
+	game.eye_level = {"elias":1.67,"mara":1.61,"nia":1.52,"adrian":1.69}[role]
+	if game.bell_move: game.bell_move.kill()
+	for other: Staff in game.bell_people.values(): other.hide()
+	game.player.figure.visible = role=="elias"
+	subject = game.player.figure if role=="elias" else game.bell_people[role]
+	if subject is Staff:
+		subject.position = game.player.position
+		subject.rotation.y = PI
+		subject.stride = 0.0
+		subject.attentive = false
+	subject.show()
+	nearby = ""
+	probe.radius = 0.13
+	reach = 1.0
+	_zoom = 0.0
+	_travel = 1.0 if instant else 0.0
+	if not instant:
+		game.bell_move = game.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+		game.bell_move.tween_property(self,"_travel",1.0,1.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _sweep(origin: Vector3, offset: Vector3) -> float:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = probe
+	query.transform = Transform3D(Basis.IDENTITY,origin)
+	query.motion = offset
+	query.collision_mask = 1
+	query.exclude = [game.player.get_rid()]
+	var space: PhysicsDirectSpaceState3D = game.player.get_world_3d().direct_space_state
+	return space.cast_motion(query)[0]
+
+func _follow(dt: float) -> void:
 	var cam: Camera3D = game.opening
+	var eye: Vector3 = game.player.position+Vector3.UP*game.eye_level
+	var view := Basis.from_euler(Vector3(pitch,yaw,0))
+	var offset := view*Vector3(0.58,0.31,2.68-_zoom*0.92)
+	offset = Vector3(1.94,0.53,0.92).lerp(offset,_travel)
+	var safe := _sweep(eye,offset)
+	reach = minf(safe,lerpf(reach,1.0,1.0-exp(-dt*7)))
+	var boom := offset*reach
+	# Rise over the near shoulder when a wall leaves no trailing space.
+	var tight := 1.0-smoothstep(0.42,1.15,boom.length())
+	if tight>0:
+		boom += Vector3.UP*tight*0.88
+		boom *= _sweep(eye,boom)
+		var lateral := view.x*tight*1.22
+		var slide := _sweep(eye+boom,lateral)
+		var adjusted := boom+lateral*slide
+		if _sweep(eye,adjusted)>=0.999: boom = adjusted
+	cam.position = eye+boom
+	var aim := eye+view*Vector3(0.58,-0.18,-2.2)
+	var close := eye-Vector3.UP*0.38-view.z*0.46
+	cam.look_at((eye-Vector3.UP*0.34).lerp(aim,_travel).lerp(close,tight))
+	cam.fov = lerpf(58.0,70.0,_travel)-_zoom*7.0
+
+func _physics_process(dt: float) -> void:
+	if not visible or curtain.visible or not subject: return
+	if _moving_camera():
+		_follow(dt)
+		return
+	var player: CharacterBody3D = game.player
 	var move := Input.get_vector("left","right","forward","back")
 	yaw -= Input.get_axis("ui_left","ui_right")*dt*1.9
 	pitch = clampf(pitch+Input.get_axis("ui_down","ui_up")*dt,-0.93,0.45)
 	if inspecting and move.length()>0:
+		_zoom = move_toward(_zoom,0.0,dt*5)
 		pitch = lerpf(pitch,-0.16,1.0-exp(-dt*9))
-		if absf(pitch+0.16)<0.02: inspecting = false
+		if _zoom==0 and absf(pitch+0.16)<0.02: inspecting = false
 	var direction := Vector3(move.x,0,move.y).rotated(Vector3.UP,yaw)
 	var pace := 4.4 if Input.is_key_pressed(KEY_SHIFT) else 2.45
 	player.velocity = player.velocity.move_toward(direction*pace,dt*12)
 	player.velocity.y = -0.55
 	player.move_and_slide()
 	var eye: Vector3 = player.position+Vector3.UP*game.eye_level
-	cam.rotation = Vector3(pitch,yaw,0)
-	cam.position = eye
-	cam.fov = 70
-	if run.actor()=="Elias":
-		var body: Node3D = game.player.figure
-		body.show()
-		if direction.length()>0.05:
-			body.rotation.y = rotate_toward(body.rotation.y,atan2(-direction.x,-direction.z),dt*8)
-		game.player.figure.animate(player.get_real_velocity().length(),dt)
-		var dest: Vector3 = eye+cam.basis*Vector3(0.49,0.44,2.5)
-		var query := PhysicsRayQueryParameters3D.create(eye,dest,1,[player.get_rid()])
-		var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
-		if hit: dest = eye.lerp(hit.position,0.83)
-		cam.position = dest
-		body.visible = dest.distance_to(eye)>0.48
+	var speed := Vector2(player.get_real_velocity().x,player.get_real_velocity().z).length()
+	if direction.length()>0.05:
+		var facing := atan2(-direction.x,-direction.z)+(PI if subject is Staff else 0.0)
+		subject.rotation.y = rotate_toward(subject.rotation.y,facing,dt*8)
+	if subject is Staff:
+		subject.position = player.position
+		subject.stride = move_toward(subject.stride,minf(1.35,speed/2.45),dt*7)
+		subject.foot_phase = fposmod(subject.foot_phase+speed*dt*TAU/1.68,TAU)
+		subject.attentive = inspecting
+		subject.aim = eye+Vector3.FORWARD.rotated(Vector3.UP,yaw)*2
+	else:
+		game.player.figure.animate(speed,dt)
+	_follow(dt)
 	if game.room: game.room.face_target = eye
 	if interior: interior.attend(eye,dt)
 	nearby = ""
@@ -390,5 +462,5 @@ func _physics_process(dt: float) -> void:
 
 func _report() -> void:
 	var p: Vector3 = game.player.position
-	var state := [run.area,index,film.size(),p.x,p.z,nearby,run.logbook.size(),_moving_camera(),run.actor(),notes.visible,yaw,pitch]
+	var state := [run.area,index,film.size(),p.x,p.z,nearby,run.logbook.size(),_moving_camera(),run.actor(),notes.visible,yaw,pitch,subject!=null and subject.is_visible_in_tree(),game.opening.position.distance_to(game.player.position+Vector3.UP*game.eye_level)]
 	JavaScriptBridge.eval("window.fieldQA="+JSON.stringify(state),true)

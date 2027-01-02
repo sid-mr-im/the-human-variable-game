@@ -1,5 +1,7 @@
 # Runtime boundaries
 
+FieldStage owns one external camera for Elias, Mara, Nia and Adrian. It sweeps a sphere from the actor toward the shoulder boom and raises the camera in tight quarters. Reach is measured from the actor. Mobile staff rigs persist across room changes. The legacy prototype is no longer selectable via the public query string.
+
 011 web campaign — scripts/architect/field.gd validates ordered events and reconstructs state. Field stage owns input and presentation, field film supplies history, field and transfer rooms supply spatial interactions. thv.field.1. isolates the journal from thv.bell.1. Keep replay writes separate.
 
 ## Permanent boundaries and migration
@@ -26,7 +28,7 @@ World events drive presentation. The 009/010 campaign uses scripts/architect/bel
 
 ## 002B ownership
 
-Main suspends terrace collision and uses the same walker with a first-person camera for participant rooms. TransferRoom composes reusable surfaces, interactable stations and the booth door. The door's position is set before attachment. Its motion uses physics ticks. Space and elapsed cut completion share the handoff. Session decisions remain authoritative. TransferStory reads actor receipts and public facts. Adrian’s investigation runs within RESOLVED, appends its own events and leaves prior commitments intact. The relay holds drafts and presents the player-only review.
+Historical prototype only — Main suspended terrace collision and used the same walker with a first-person camera for participant rooms. TransferRoom composes reusable surfaces, interactable stations and the booth door. The door's position is set before attachment. Its motion uses physics ticks. Space and elapsed cut completion share the handoff. Session decisions remain authoritative. TransferStory reads actor receipts and public facts. Adrian’s investigation runs within RESOLVED, appends its own events and leaves prior commitments intact. The relay holds drafts and presents the player-only review.
 
 Soundscape owns the transport, ambience and effects. Audio starts after the entry gesture. Browser suspension pauses the players. The shell caches only digest-versioned pack and runtime responses in secure contexts. Storage failure falls back to the network. The campaign uses separate local storage keys. No service worker is required.
 

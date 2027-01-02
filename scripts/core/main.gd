@@ -856,8 +856,8 @@ func _bell_view(scene: String, instant: bool) -> void:
 
 func _bell_person(set_state: Session) -> void:
 	bell_figure = Staff.new()
-	room.add_child(bell_figure)
-	bell_figure.setup(CAST[set_state.actor()],eye_level+0.13)
+	add_child(bell_figure)
+	bell_figure.setup(CAST[set_state.actor()],eye_level+0.13,true)
 	bell_figure.position = Vector3(0,0.02,3.8)
 	bell_figure.rotation.y = PI
 	bell_figure.aim = Vector3(0,1.4,0)

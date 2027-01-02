@@ -57,7 +57,7 @@ a{color:#d1dcdc}
 const canvas=document.querySelector('canvas'), start=document.querySelector('#start'), cover=document.querySelector('main'),
  meter=document.querySelector('progress'), notice=document.querySelector('#notice'), full=document.querySelector('#full')
 window.terraceActive=false
-window.bellMode=location.search!=='?archive'
+window.bellMode=true
 window.inRelay=window.bellMode
 // One persistent, sample-clocked transport. Overlap the original tail with
 // the introduction once at decode time so no scene or loop seeks the media.

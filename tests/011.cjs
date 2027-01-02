@@ -5,7 +5,8 @@ const b=await (ff?firefox.launch({headless:true}):chromium.launch({channel:'chro
 try{
 const capture=process.argv.includes('--video')
 const independent=process.argv.includes('--independent')
-const dir='builds/011/'
+const dir=process.env.REVIEW_DIR || 'builds/shoulder/'
+fs.mkdirSync(dir,{recursive:true})
 const epoch=Date.now()
 const p=await b.newPage({viewport:{width:1360,height:768},...(capture?{recordVideo:{dir:dir,size:{width:1360,height:768}}}:{})})
 const movie=p.video()
@@ -55,28 +56,45 @@ let prev=0
 function tick(t){if(prev)window.deltas.push(t-prev);if(prev && window.fieldQA && ['home','hall','cart','floor','law','press','studio','records','roof'].includes(fieldQA[0]))rooms.push(t-prev);if(prev && t-prev>100 && window.fieldQA)stalls.push([window.fieldQA[0],Math.round(t-prev)]);prev=t;requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
 },capture)
-if(ff)await p.addInitScript(()=>localStorage.setItem("thv.economy","true"))
+if(ff)await p.addInitScript(()=>{localStorage.setItem("thv.economy","true");localStorage.setItem("thv.motion","true")})
 let start=Date.now()
 await p.goto((process.env.BELL_URL || 'http://127.0.0.1:8072/')+'?qa')
-await p.waitForSelector('#start',{timeout:100000})
+await p.waitForSelector('#start',{timeout:180000})
 console.log('cold',Date.now()-start,await p.evaluate(()=>performance.getEntriesByType('resource').reduce((a,b)=>a+b.transferSize,0)))
 await shot('menu')
 await p.evaluate(()=>{for(const n of ['play','pause','waiting','seeking','ended'])theme.addEventListener(n,()=>scoreEvents.push([n,theme.currentTime]))})
 console.log('startOffset',Date.now()-epoch)
 await p.click('#start')
-const state=()=>p.evaluate(()=>window.fieldQA)
+const seen=new Set()
+const state=async()=>{
+ const s=await p.evaluate(()=>window.fieldQA)
+ if(s && !s[2] && !s[7] && !s[9] && s[0]!=='end'){
+  if(!s[12] || s[13]<0.35)throw Error('missing external body '+JSON.stringify(s))
+  seen.add(s[8])
+ }
+ return s
+}
 const press=key=>p.keyboard.press(key,{delay:85})
 const free=async()=>{await p.waitForFunction(()=>fieldQA && !fieldQA[7],null,{timeout:10000});await wait(180)}
 await wait(1400)
 console.log('intro',await state())
 await shot('intro')
 if(process.argv.includes('--full')){
- await p.waitForFunction(()=>fieldQA[2]===0,null,{timeout:260000})
+ await p.waitForFunction(()=>fieldQA[2]===0,null,{timeout:420000})
 }else{
  await p.keyboard.down('k');await wait(940);await p.keyboard.up('k')
 }
 await free()
 await shot('home')
+if(process.argv.includes('--wall')){
+ await p.keyboard.down('s');await wait(1750);await p.keyboard.up('s');await wait(300)
+ await shot('wall')
+ const pinned=await state()
+ if(pinned[4]<6 || pinned[13]>2.3)throw Error('wall clearance')
+ await p.keyboard.down('ArrowRight');await wait(1500);await p.keyboard.up('ArrowRight');await wait(550)
+ await shot('turn')
+ if((await state())[13]<2.4)throw Error('boom failed to recover')
+}
 const go=async(x,z,id='')=>{
  let keys=[],s
  for(let i=0;i<70;i++){
@@ -127,6 +145,8 @@ for(let i=0;i<250;i++){
  if(!process.argv.includes('--full'))await press('Space')
  await wait(610)
 }
+if(seen.size!==4 || (await state())[1] !== (await state())[2]-1)throw Error('incomplete campaign')
+console.log('actors',Array.from(seen))
 console.log('end',await state(),'ms',Date.now()-start)
 console.log('timing',await p.evaluate(()=>{const r=rooms.sort((a,b)=>a-b);return [targets,r.length,r[r.length>>1],r[Math.floor(r.length*.95)],r.at(-1),mixes.length,theme.currentTime,scoreEvents.slice(-6)]}))
 if(capture){
@@ -143,7 +163,7 @@ const original=await p.evaluate(()=>loadCampaign(0))
 async function reload(){
  start=Date.now()
  await p.reload()
- await p.waitForSelector('#continueGame',{timeout:100000})
+ await p.waitForSelector('#continueGame',{timeout:180000})
  console.log('warm',Date.now()-start)
 }
 await reload()
