@@ -376,6 +376,9 @@ func _take_control(instant: bool) -> void:
 	reach = 1.0
 	_zoom = 0.0
 	_travel = 1.0 if instant else 0.0
+	# Menu actions can arrive after physics but before the first visible frame.
+	# All rooms reserve the same clear spawn bay. Sweep once physics resumes.
+	_follow(0.0,true)
 	if not instant:
 		game.bell_move = game.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 		game.bell_move.tween_property(self,"_travel",1.0,1.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -390,13 +393,13 @@ func _sweep(origin: Vector3, offset: Vector3) -> float:
 	var space: PhysicsDirectSpaceState3D = game.player.get_world_3d().direct_space_state
 	return space.cast_motion(query)[0]
 
-func _follow(dt: float) -> void:
+func _follow(dt: float, spawning := false) -> void:
 	var cam: Camera3D = game.opening
 	var eye: Vector3 = game.player.position+Vector3.UP*game.eye_level
 	var view := Basis.from_euler(Vector3(pitch,yaw,0))
 	var offset := view*Vector3(0.58,0.31,2.68-_zoom*0.92)
 	offset = Vector3(1.94,0.53,0.92).lerp(offset,_travel)
-	var safe := _sweep(eye,offset)
+	var safe := 1.0 if spawning else _sweep(eye,offset)
 	reach = minf(safe,lerpf(reach,1.0,1.0-exp(-dt*7)))
 	var boom := offset*reach
 	# Rise over the near shoulder when a wall leaves no trailing space.

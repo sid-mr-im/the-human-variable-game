@@ -181,6 +181,10 @@ await reload()
 console.log('recovery',await p.locator('#notice').textContent())
 await p.click('#continueGame');await wait(1400)
 console.log('backup',await state())
+await shot('backup')
+await p.keyboard.down('w');await wait(850);await p.keyboard.up('w')
+await wait(300)
+if((await state())[4]>3.65)throw Error('recovery movement')
 if((await state())[0]!=='roof')throw Error('wrong backup')
 if(movie){await p.close();await movie.saveAs(dir+'playthrough.webm')}
 }finally{await b.close()}
